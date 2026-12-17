@@ -70,3 +70,35 @@ def test_unsupported_changes_report_why_they_cannot_be_applied():
         make_change(single, 4, rng, kind="swap")
     with pytest.raises(ValueError, match="unknown change kind"):
         make_change(single, 4, rng, kind="replace")
+
+
+def test_generated_change_recovers_with_full_family_and_eig():
+    from bbx.contracts import EpisodeTrace
+    from bbx.loop import SharedEIG, _candidate_belief, run_episode
+
+    family = enumerate_family()
+    sim = BoardSimulator()
+    probes = ProbeSpace().probes()
+    grid = sim.simulate_grid(family, probes)
+    prior = _candidate_belief(grid, probes)
+    selector = SharedEIG(prior)
+    hidden = family[0]
+    event = make_change(hidden, 4, np.random.default_rng(3))
+    options = dict(family=family, budget=8, seed=0, prior=prior)
+
+    changed = run_episode(hidden, sim, selector, change=event, scenario="change", **options)
+    control = run_episode(hidden, sim, selector, scenario="control", **options)
+
+    assert changed.steps[:4] == control.steps[:4]
+    assert changed.changed_at == 4
+    assert changed.detected_at is not None
+    assert 0 < changed.detected_at - changed.changed_at <= 2
+    assert changed.recovered_at is not None and changed.recovered_at <= 8
+    assert control.meta["invalid_steps"] == []
+    assert control.detected_at is control.recovered_at is None
+    target = sim.simulate_grid([event.world_after], probes)[0]
+    matches = np.all(np.abs(grid - target) <= 1e-6, axis=(1, 2))
+    posterior = changed.meta["posteriors"][-1]
+    assert matches[int(max(posterior, key=posterior.get))]
+    assert sum(posterior.get(str(i), 0.0) for i in np.flatnonzero(matches)) >= 0.9
+    assert EpisodeTrace.from_json(changed.to_json()) == changed
