@@ -1,5 +1,6 @@
 import json
 import math
+import re
 import socket
 import threading
 import time
@@ -163,6 +164,20 @@ def test_candidate_paths_match_physics():
                 assert view["timeout"]
             else:
                 assert view["path"][-1] == pytest.approx([obs.exit_x, sim.board.height])
+
+
+def test_ui_design_system_has_single_token_source_and_a11y_hooks():
+    text = (Path(__file__).parents[1] / "bbx" / "ui" / "index.html").read_text(encoding="utf8")
+    start = text.index(":root {")
+    end = text.index("}", start) + 1
+    root = text[start:end]
+    outside = text[:start] + text[end:]
+    assert re.search(r"#[0-9a-fA-F]{3,8}\b", outside) is None
+    for token in ("--color-bg", "--text-display", "--space-4", "--control-min"):
+        assert token in root
+    for hook in ("prefers-reduced-motion", ":focus-visible", 'class="secondary"', 'class="warning"'):
+        assert hook in text
+    assert "pathDash" in text and "pathGlyph" in text
 
 
 def test_stage_change_and_advice():
