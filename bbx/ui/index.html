@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Black Box · Episode replay</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:1160px; padding:3vw; background:#0a1016; color:#edf4fa; font:16px system-ui }
+header,nav,.line { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header { padding-bottom:22px; border-bottom:1px solid #34414a }
+strong { letter-spacing:.14em }
+strong:before { content:"◩"; color:#69f2cf; margin-right:12px }
+small,output,button,.line { font:14px ui-monospace,Consolas,monospace }
+small { color:#acbfce }
+h1 { margin:26px 0 6px; font-size:clamp(26px,4vw,46px); letter-spacing:-.04em }
+h2 { margin:0 0 16px; font-size:18px }
+main { display:grid; grid-template-columns:1.75fr 1fr; gap:18px; margin-top:24px }
+section { background:#111c26; border:1px solid #293743; border-radius:14px; padding:22px; min-width:0 }
+canvas { display:block; width:100%; margin-bottom:15px }
+button { border:none; border-radius:7px; background:#69f2cf; color:#09211d; padding:12px 16px; cursor:pointer }
+button:disabled { opacity:.4 }
+nav { margin-top:20px }
+.line { margin:10px 0; flex-wrap:wrap }
+b,output { color:#69f2cf }
+progress { display:block; width:100%; height:10px; accent-color:#69f2cf }
+#history { display:flex; align-items:end; gap:8px; height:120px }
+#history div { background:#ffb66d; flex:1; position:relative; min-height:2px; border-radius:4px 4px 0 0 }
+#history span { position:absolute; bottom:100%; width:100%; text-align:center; font:13px monospace; padding-bottom:4px }
+@media(max-width:780px){main{grid-template-columns:1fr}section{padding:16px}nav{gap:4px}button{padding:11px}}
+</style>
+<header><strong>BLACK BOX</strong><small id="source"></small></header>
+<h1 id="title">Loading episode…</h1>
+<small id="caption"></small>
+<main>
+<section>
+<h2>Candidate worlds</h2>
+<canvas width="1100" height="600" aria-label="Candidate probabilities by world index"></canvas>
+<small>Each square is a world. Brighter squares have more weight.</small>
+<nav><button id="back" disabled>Back</button><output id="position"></output><button id="next" disabled>Next probe</button></nav>
+</section>
+<section><h2>Posterior · top worlds</h2><div id="bars"></div></section>
+<section><h2>Entropy history · bits</h2><div id="history"></div><small>Prior → latest probe</small></section>
+<section><h2>Why this probe?</h2><div id="why"></div></section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+function line(parent, label, value) {
+  const row = document.createElement('div');
+  row.className = 'line';
+  row.textContent = label;
+  const number = document.createElement('b');
+  number.textContent = value;
+  row.append(number);
+  parent.append(row);
+}
+
+function replay({scenario, steps, meta}) {
+  // Sparse maps keyed by zero-based family index. The prior is uniform.
+  const n = meta.n_worlds;
+  if (!Number.isInteger(n) || n < 1 || meta.posteriors?.length !== steps.length)
+    throw Error('Missing candidate count or posterior history');
+  byId('source').textContent = scenario + (meta.fixture ? ' / fixture' : ' / replay');
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const cols = Math.ceil(Math.sqrt(n * 1.8));
+  canvas.width = cols * 20;
+  canvas.height = Math.ceil(n / cols) * 20;
+  const prior = Object.fromEntries(Array.from({length:n}, (_,i) => [i,1/n]));
+  const entropy = [Math.log2(n), ...steps.map(s => s.entropy_after)];
+  const scale = Math.max(...entropy, 1);
+  function show(k) {
+    const step = steps[k-1];
+    const weights = k ? meta.posteriors[k-1] : prior;
+    const ranked = Object.entries(weights).filter(([,p]) => p > 0).sort((a,b) => b[1]-a[1]);
+    byId('title').textContent = ranked.length.toLocaleString('en-US') + (ranked.length === 1 ? ' world' : ' worlds') + ' in play';
+    byId('caption').textContent = k ? 'Worlds with nonzero probability after probe ' + step.step : 'Before probing, every world is equally likely.';
+    for (let i=0; i<n; i++) {
+      ctx.fillStyle = '#273541';
+      const x = i%cols*20, y = Math.floor(i/cols)*20;
+      ctx.fillRect(x,y,15,15);
+      if (weights[i]) {
+        ctx.fillStyle = '#69f2cf';
+        ctx.globalAlpha = k ? .25 + .75*Math.sqrt(weights[i]/ranked[0][1]) : .55;
+        ctx.fillRect(x,y,15,15);
+        ctx.globalAlpha = 1;
+      }
+    }
+    const bars = byId('bars');
+    bars.replaceChildren();
+    for (const [id,p] of ranked.slice(0,6)) {
+      line(bars,'World '+id,(100*p).toFixed(2)+'%');
+      const bar = document.createElement('progress');
+      bar.value = p;
+      bar.setAttribute('aria-label','World '+id);
+      bars.append(bar);
+    }
+    const history = byId('history');
+    history.replaceChildren();
+    for (const h of entropy.slice(0,k+1)) {
+      const bar = document.createElement('div');
+      bar.style.height = (h/scale*80)+'%';
+      const label = document.createElement('span');
+      label.textContent = h.toFixed(2);
+      bar.append(label);
+      history.append(bar);
+    }
+    const why = byId('why');
+    why.textContent = 'Advance to see the first selection.';
+    if (step) {
+      const {entry,angle,speed} = step.probe;
+      why.textContent = 'Entry '+entry+' · '+angle+'° · speed '+speed;
+      line(why,'Selector',step.selector);
+      for (const [key,value] of Object.entries(step.rationale))
+        line(why,key.replaceAll('_',' '),String(value));
+    }
+    byId('position').textContent = 'Probe '+k+' / '+steps.length;
+    byId('back').disabled = !k;
+    byId('back').onclick = () => show(k-1);
+    byId('next').disabled = !steps.length;
+    byId('next').textContent = k === steps.length ? 'Restart' : 'Next probe';
+    byId('next').onclick = () => show(k === steps.length ? 0 : k+1);
+  }
+  show(0);
+}
+fetch('/trace').then(r => r.json()).then(replay).catch(error => {
+  byId('title').textContent = 'Cannot replay episode';
+  byId('caption').textContent = error.message;
+});
+</script>
+</html>
