@@ -14,3 +14,5 @@ NOTE Leader requested commits directly on main.
 CLAIM R-06 2026-12-17T06:54:43Z
 NOTE Mini uses seeded sample_family, uniform full family and EIG. Seed 0 MAP in true equivalence class after 6 probes. Chrome replay errors [].
 DONE R-06 76606f0 61 passed in 8.28s
+CLAIM R-07 2026-12-17T07:03:29Z
+NOTE Use common unexecuted probes per world, seeded repeats to reach 20 if necessary. MAP-only uses EIG with posterior collapse. Evaluate outside tracked docs per leader ownership rule.
