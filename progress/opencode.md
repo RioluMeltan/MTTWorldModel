@@ -36,3 +36,5 @@ NOTE R-39: tokens centralized in :root (no raw hex outside); before/after PNGs a
 DONE R-39 2026-12-17T14:53:17Z 47df1f5 pytest -q 87 passed
 CLAIM R-16 2026-12-17T14:54:09Z
 NOTE R-16: implement bbx/smc.py particle belief (jitter + ESS resampling); eval row smc integration depends on G eval harness.
+NOTE R-16: ParticleBelief supports 20,001 worlds, TV<0.1 on 2,000-world subset, systematic ESS resampling + lognormal jitter; eval smc row generated (eig-like: probes_to_identify 3.50, top1 1.00, cf_rmse 0.00); docs/RESULTS.md sha updated.
+DONE R-16 2026-12-17T14:58:36Z 674f423 pytest -q 92 passed
