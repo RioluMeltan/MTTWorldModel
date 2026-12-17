@@ -54,3 +54,5 @@ NOTE Leader directed Codex B to commit on main. Seat ownership and stage gates s
 SYNC 2026-12-17T06:55:26Z main=cd9add0 tree=clean
 BLOCKED R-13 waiting on R-06 (claimed by Codex A) and Stage 2. R-03 and R-05 now show complete on upstream main.
 NOTE Demo and learning-pack review: the physics concept table still describes fixed-step sim.DT. The merged simulator advances to collisions and slot boundaries; use that description when preparing the physics pack.
+SYNC 2026-12-17T06:57:31Z main=6429354 tree=clean
+NOTE Reviewed the information-cost update. Destructive probes remain parked; current physics acceptance and R-13 dependencies are unchanged.
