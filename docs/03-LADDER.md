@@ -46,7 +46,9 @@ reachable from **27 Dec, the WRAP day**. B's tier-2 work (including the R-13 inj
 **25 Dec**; if B is travelling on the 27th, their FINAL block goes in on the evening of the 26th
 (docs/09). The **physics laptop is the slowest machine** → R-04's timing gate is measured there; the
 eval harness runs on the **generalist's laptop**; the 90 s demo is recorded and played on the
-**user's RTX 5070 laptop**.
+**user's RTX 5070 laptop**. **GPUs (corrected 17 Dec): generalist = RTX 4080 (strongest), user =
+RTX 5070 Laptop 8 GB, physics home ≈ RTX 3070 from 27 Dec only.** Nothing in tiers 1–2 uses a GPU;
+the tier-3 learned rungs R-17/R-18 can train on the 4080.
 
 ---
 

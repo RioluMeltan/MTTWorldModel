@@ -7,7 +7,7 @@
 ## Context
 The boot scaffold assumed three seats: DeepSeek integrator (who wrote code), codex-a inference,
 codex-b physics. The user's actual team: **the user is the ML expert and the team's DeepSeek person** (the DeepSeek model runs both the Hermes seat and the OpenCode seat), and wants **Hermes to stop writing code**, running **OpenCode with DeepSeek** on their machine for coding instead; the two
-Codex teammates are **a generalist** and a **physics** person. *(Hardware, corrected 17 Dec: user — RTX 5070 Laptop 8 GB; generalist — work laptop, no GPU; physics — weak laptop now, home desktop ~RTX 3070. No GPU is needed before tier 3; see docs/08 Q4.)*
+Codex teammates are **a generalist** and a **physics** person. *(Hardware, corrected 17 Dec: user — RTX 5070 Laptop 8 GB; generalist — **RTX 4080** (not 'no GPU'); physics — weak laptop now, home desktop ~RTX 3070. No GPU is needed before tier 3; see docs/08 Q4.)*
 
 ## Decision
 Four owners on the same seam (`docs/02-CONTRACTS.md`):

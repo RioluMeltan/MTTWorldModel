@@ -54,7 +54,7 @@ the "two insides, one outside" story). But static: no flight time, no dynamics, 
 switch; spectacle is lowest.
 W1 2.5 · W2 4.0 · W3 5.0 · W4 2.0 · W5 4.0 → **3.53**
 
-### E — 3D robot / terrain playground (pybullet or similar; the team has one 8 GB laptop GPU, no 3D-sim box)
+### E — 3D robot / terrain playground (pybullet or similar; the team has a desktop RTX 4080 + an 8 GB laptop GPU, no 3D-sim box)
 A robot pushes a ball across hidden terrain (friction, obstacles) — the track page's own example
 ("robot simulation playground"). Strongest "step into" reading.
 **Cost:** a 3D physics scene, camera, non-determinism risk, GPU flipping under a 3-seat repo, and

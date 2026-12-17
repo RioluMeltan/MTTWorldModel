@@ -41,3 +41,5 @@
 2026-12-17T20:10Z COVER SYMMETRIC: docs/07 §Cover now says either Codex seat covers the other (G↔B), trigger includes out of credits/unreachable; owner=…/covering=… fields swap; AGENTS rule 10, prompts/06-cover.md, ADR-0007 amended 17 Dec.
 
 2026-12-17T20:40Z ADDED R-39 (stage 3, owner O): UI design pass with OpenCode's design skills — before/after screenshots in docs/ui/ at 1280/375, checklist (contrast, no clipping, hierarchy, type+spacing tokens, state not colour-only, reduced motion, console errors [], load <2s), S2 demo still ≤90 s / 60 fps, a non-reader can operate the judge-builder. Scope exception: O may edit bbx/ui/** + docs/ui/** for R-39 only. Ladder row + docs/11 stage-3 O queue + S3 gate line + prompts/opencode/p3-ui-design-pass.md. (UI so far is G's work, not OpenCode's — hence the rung.)
+
+2026-12-17T21:00Z HARDWARE CORRECTED (2): generalist codex-a has an RTX 4080 (not 'no GPU' — strongest GPU on the team). Updated docs/08 Q4, 00-BRIEF, 07 Machines, 03-LADDER note, ADR-0004/0005 amendments, 10-DOMAIN option E parenthetical, prompts/02. R-15 / in-progress + done rungs untouched.
