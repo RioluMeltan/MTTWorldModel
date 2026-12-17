@@ -1,3 +1,48 @@
 # progress/codex-b.md — physics seat (append only; one line per event, see progress/README.md)
 
 # grammar: JOIN / CLAIM / DONE / BLOCKED / SYNC / NOTE / FINAL
+JOIN codex-b 2026-12-17T05:11:12Z reading done
+CLAIM R-01 2026-12-17T05:11:12Z
+NOTE R-01: use continuous collision and slot-crossing times for the documented reflection and distance-based friction rules.
+NOTE R-01: a trajectory along a slot edge stays outside both interiors so mirrored worlds stay symmetric.
+BLOCKED R-01 waiting on integrator-owned tests/test_boot.py::test_stub_names_its_rung; simulator acceptance passes, but this boot check requires run to remain a stub.
+BLOCKED R-01 publication needs GitHub write access; local Git has no credentials and the connected account has read access.
+BLOCKED R-02 waiting on the R-01 PR (one-rung-at-a-time workflow).
+SYNC 2026-12-17T05:17:49Z main=8abb5a4 tree=dirty
+NOTE R-02: continue locally as directed while R-01 publication is blocked; the ladder lists R-00 as the only dependency.
+CLAIM R-02 2026-12-17T05:17:49Z
+DONE R-02 a4ab666 pytest -q: 24 passed (R-02 branch)
+SYNC 2026-12-17T05:20:37Z main=48cc305 tree=dirty
+NOTE R-01: rebased to 0c4fabe; combined physics tests passed, full suite still hits the integrator-owned boot assertion.
+DONE R-02 25917d4 pytest -q: 37 passed (rebased R-02 branch)
+BLOCKED R-02 publication needs GitHub write access.
+BLOCKED R-04 waiting on R-01 (codex-b; ladder status [ ]).
+BLOCKED R-13 waiting on R-06 (codex-a) and Stage 2.
+BLOCKED R-21 waiting on R-04 (codex-b) and Stage 3.
+BLOCKED R-22 waiting on R-21 (codex-b) and Stage 4.
+SYNC 2026-12-17T05:24:49Z main=72af92e tree=dirty
+NOTE R-01: rebased to 55fc2d2 after docs-only upstream update; publishing still requires GitHub device authorization.
+DONE R-02 ea81e62 pytest -q: 37 passed (rebased R-02 branch)
+NOTE ADR-0006 permits owner ladder ticks; the direct seat instructions reserve ladder edits. No ladder changes made.
+SYNC 2026-12-17T05:31:53Z main=585f70f tree=dirty
+NOTE R-01: ef3ae7d published as draft PR https://github.com/RioluMeltan/MTTWorldModel/pull/2; acceptance passes, full suite awaits the integrator-owned boot test update.
+DONE R-02 c42b701 pytest -q: 37 passed (draft PR https://github.com/RioluMeltan/MTTWorldModel/pull/3)
+BLOCKED R-04 waiting on R-01 to land and be marked [x].
+NOTE R-04 preflight on upstream fbe0c20 plus the published physics heads: all 14 physics tests passed; 35,640 scalar run + vector calls took 1.151 s. The grid timing gate still requires R-04.
+NOTE R-11/R-12 smoke on upstream 72b8f52 with both published physics heads: peg slots 1 vs 10, common wall slot 9 and friction slot 4, form a full two-member class on 27 defaults. The advisor split it with Probe(entry=1, angle=-45, speed=2). Combined suite: 53 passed, 1 failed (stale boot assertion).
+NOTE Merge preflight against upstream 72b8f52: R-02 clean, 45 passed (recorded in PR #3). R-01 clean, 48 passed and 1 failed (integrator-owned boot assertion).
+DONE R-01 c0e2fde pytest -q: 49 passed (PR https://github.com/RioluMeltan/MTTWorldModel/pull/2 ready for review)
+NOTE R-04: PRs for R-01 and R-02 are merged. Preparing the grid locally while the R-01 ladder tick is pending.
+NOTE R-04 fe076a7 local acceptance: 57 passed; full grid exactly matched 35,640 scalar predictions and ran in 0.445-0.564 s on Windows AMD64.
+NOTE R-04 smoke: the real grid works with merged ExactBelief, EIG, and sensor advisor. All 27 default probes preserve the verified pair tie, and the advised extra probe identifies either world.
+NOTE R-01/R-02: leader authorized the two status cells. Status-only draft PR https://github.com/RioluMeltan/MTTWorldModel/pull/5 awaits upstream merge.
+CLAIM R-04 2026-12-17T05:45:46Z
+DONE R-04 ef32451 pytest -q: 57 passed (draft PR https://github.com/RioluMeltan/MTTWorldModel/pull/6)
+NOTE R-04: authorized row tick published in aa5d83c; 57 tests pass. PR https://github.com/RioluMeltan/MTTWorldModel/pull/6 is ready for upstream review.
+NOTE R-13 preflight: on the R-04 grid, moving friction from slot 2 to slot 3 while retaining peg slot 0 and wall slot 1 stays in the default family and changes 15 of 27 allowed probes. Both worlds exit on those probes. R-13 awaits R-06 and Stage 2.
+NOTE R-04/R-06 integration smoke: EIG selected a legal probe using the real grid over all 1320 worlds and 27 probes. A seeded SensorConfig update retained a normalized posterior and reduced entropy; this was a single-step check, not the episode acceptance.
+NOTE R-13 9efa34d local physics acceptance: 5 change tests and all 62 tests passed. Swaps exchange two kinds to preserve family counts; removal rejects required features under the existing signature. Leader authorized local prep while the loop and stage gates are pending.
+NOTE R-13 handoff: make_change(enumerate_family()[0], 4, np.random.default_rng(3)) moves friction from slot 2 to slot 3. Probe(entry=1, angle=-30.0, speed=2.0) exits before and after, with exit speeds 1.576846045150099 and 2.0.
+SYNC 2026-12-17T06:38:58Z main=2fd06e7 tree=dirty
+NOTE Current status: R-01, R-02, and R-04 are merged and ticked. R-13 physics is tested locally at 9efa34d with 62 passing tests. End-to-end acceptance and publication await the loop and Stage 2.
+BLOCKED R-13 waiting on R-06 (Codex A) and Stage 2. The leader confirmed R-06 stays with Codex A.
