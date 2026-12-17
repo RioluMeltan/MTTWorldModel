@@ -92,10 +92,28 @@ def test_judge_seal_and_reveal(judge):
     for obj in (sealed, public):
         assert all(word not in json.dumps(obj) for word in ("peg", "wall", "friction", "slot"))
     trace = EpisodeTrace.from_json(json.dumps(public))
+    choice = trace.meta["available_probes"][0]
+    revision = sealed["revision"]
+    with pytest.raises(HTTPError) as exc:
+        judge(f"/run?expected={revision}", {})
+    assert exc.value.code == 409
+    prediction = judge(f"/predict?expected={revision}", choice)
+    assert "actual" not in prediction
+    assert judge("/trace")["meta"]["pending"] == prediction
+    result = judge(f"/run?expected={revision}", {})
+    assert result["mean"] == prediction["mean"]
+    assert judge("/trace")["meta"]["counterfactuals"][-1] == result
+    with pytest.raises(HTTPError) as exc:
+        judge(f"/predict?expected={revision}", choice)
+    assert exc.value.code == 409
     truth = WorldSpec.from_dict(judge("/reveal"))
     assert truth in enumerate_family()
     assert {f.kind: f.slot for f in truth.features} == layout
     sim = BoardSimulator()
+    from bbx.contracts import Probe
+    expected = sim.run(truth, Probe.from_dict(choice)).vector()
+    np.testing.assert_allclose(result["actual"], expected)
+    np.testing.assert_allclose(result["error"], expected - prediction["mean"])
     step, = trace.steps
     assert step.observation == SensorConfig().corrupt(
         sim.run(truth, step.probe), sim.board, np.random.default_rng(trace.seed)

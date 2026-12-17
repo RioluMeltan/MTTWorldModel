@@ -19,6 +19,9 @@
 #tools button { padding:10px }
 #tools button[aria-pressed=false] { background:#203243; color:#c4d6e4 }
 #notice { display:block; margin-top:10px; color:#ffb66d }
+#challenge { margin-top:20px; border-color:#69f2cf }
+#challenge select { max-width:100%; padding:10px; background:#203243; color:white; border-radius:6px }
+#challenge nav { flex-wrap:wrap }
 body { margin:0 auto; max-width:1160px; padding:3vw; background:#0a1016; color:#edf4fa; font:16px system-ui }
 header,nav,.line { display:flex; align-items:center; justify-content:space-between; gap:12px }
 header { padding-bottom:22px; border-bottom:1px solid #34414a }
@@ -46,6 +49,11 @@ progress { display:block; width:100%; height:10px; accent-color:#69f2cf }
 <h1 id="title">Loading episode…</h1>
 <small id="caption"></small>
 <output id="notice" role="status"></output>
+<section id="challenge" hidden>
+<h2>Test an unseen probe</h2>
+<nav><select id="probe" aria-label="Untried probe"></select><button id="predict">Predict</button></nav>
+<div id="forecast" aria-live="polite"></div>
+</section>
 <section id="builder" hidden>
 <div id="tools"></div>
 <div class="board" id="layout"></div>
@@ -161,12 +169,59 @@ async function reveal(revision) {
   const geometry = await request('/world');
   board('actual',geometry,Object.fromEntries(truth.features.map(f => [f.kind,f.slot])));
   byId('truth').hidden = false;
+  byId('challenge').hidden = true;
   byId('again').onclick = () => build().catch(fail);
   byId('title').textContent = 'Box opened';
   byId('caption').textContent = 'The judge’s layout is now visible.';
   byId('source').textContent = 'Judge / reveal';
   main.hidden = true;
   window.scrollTo(0,0);
+}
+function challenge(meta) {
+  const select = byId('probe');
+  const action = byId('predict');
+  const forecast = byId('forecast');
+  byId('challenge').hidden = false;
+  function render() {
+    const pending = meta.pending;
+    const probes = pending ? [pending.probe] : meta.available_probes;
+    select.replaceChildren();
+    for (const p of probes)
+      select.add(new Option('Entry '+p.entry+' · '+p.angle+'° · speed '+p.speed));
+    select.disabled = !!pending || !probes.length;
+    action.disabled = !probes.length;
+    action.textContent = pending ? 'Run probe' : probes.length ? 'Predict' : 'All probes used';
+    forecast.replaceChildren();
+    const record = pending || meta.counterfactuals.at(-1);
+    if (!record || (!pending && !record.error)) return;
+    const p = record.probe;
+    line(forecast,'Committed · entry '+p.entry+' · '+p.angle+'° · speed '+p.speed,
+      (record.level*100)+'% interval');
+    for (const [i,label] of ['Exit position','Exit speed','Flight time'].entries()) {
+      const range = record.interval[i].map(x=>x.toFixed(3)).join(', ');
+      line(forecast,label,record.mean[i].toFixed(3)+' ['+range+']');
+      if (record.actual)
+        line(forecast,'Actual · signed error',record.actual[i].toFixed(3)+' · '+record.error[i].toFixed(3));
+    }
+  }
+  action.onclick = async () => {
+    action.disabled = select.disabled = byId('next').disabled = byId('back').disabled = true;
+    try {
+      const path = meta.pending ? '/run' : '/predict';
+      const probe = meta.available_probes[select.selectedIndex];
+      const result = await request(path+'?expected='+meta.revision,{method:'POST',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify(meta.pending ? {} : probe)});
+      if (meta.pending) {
+        meta.counterfactuals.push(result);
+        meta.available_probes = meta.available_probes.filter(p =>
+          p.entry !== result.probe.entry || p.angle !== result.probe.angle || p.speed !== result.probe.speed);
+        delete meta.pending;
+      } else meta.pending = result;
+      render();
+    } catch (error) { fail(error); }
+    finally { byId('back').disabled = byId('next').disabled = false; }
+  };
+  render();
 }
 function replay({scenario, steps, meta}) {
   main.hidden = false;
@@ -233,7 +288,12 @@ function replay({scenario, steps, meta}) {
     byId('back').onclick = () => show(k-1);
     byId('next').disabled = !steps.length;
     const last = k === steps.length;
-    const open = last && scenario === 'all' && meta.revision;
+    const open = last && scenario === 'all' && meta.revision && meta.available_probes;
+    byId('challenge').hidden = !open;
+    if (open) {
+      challenge(meta);
+      window.scrollTo(0,0);
+    }
     byId('next').textContent = open ? 'Reveal' : last ? 'Restart' : 'Next probe';
     byId('next').onclick = () => open ? reveal(meta.revision).catch(fail) : show(last ? 0 : k+1);
   }

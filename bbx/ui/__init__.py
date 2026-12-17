@@ -3,11 +3,13 @@
 from pathlib import Path
 from threading import Lock
 
+import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict
 
-from ..contracts import EpisodeTrace, ProbeSpace, SensorConfig
+from ..belief import ExactBelief, complete_counterfactual, predict_counterfactual
+from ..contracts import EpisodeTrace, Probe, ProbeSpace, SensorConfig
 from ..family import enumerate_family
 from ..loop import SharedEIG, _candidate_belief, run_episode
 from ..sim import BoardSimulator
@@ -18,6 +20,13 @@ class Layout(BaseModel):
     peg: int
     wall: int
     friction: int
+
+
+class ProbeChoice(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    entry: int
+    angle: float
+    speed: float
 
 
 def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int = 6) -> FastAPI:
@@ -45,6 +54,7 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
     selector.select(prior, probes, SensorConfig(), prior.predictor)
     lock = Lock()
     hidden = None
+    current = None
     revision = 0
 
     @app.get("/world")
@@ -54,7 +64,7 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
 
     @app.post("/world")
     def seal(layout: Layout):
-        nonlocal hidden, payload, revision
+        nonlocal hidden, payload, revision, current
         world = layouts.get(frozenset(layout.model_dump().items()))
         if world is None:
             raise HTTPException(422, "Choose distinct positions on the board.")
@@ -63,9 +73,51 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
                                  seed=seed, budget=budget, scenario="all")
             revision += 1
             result.meta["revision"] = revision
+            used = {s.probe for s in result.steps}
+            used.update(Probe.from_dict(r["probe"]) for r in result.meta["counterfactuals"])
+            result.meta["available_probes"] = [p.to_dict() for p in probes if p not in used]
             payload = result.to_json()
+            current = result
             hidden = world
             return status()
+
+    def check_revision(expected):
+        if current is None or expected != revision:
+            raise HTTPException(409, "No matching sealed episode.")
+
+    @app.post("/predict")
+    def predict(choice: ProbeChoice, expected: int):
+        nonlocal payload
+        with lock:
+            check_revision(expected)
+            meta = current.meta
+            if "pending" in meta or choice.model_dump() not in meta["available_probes"]:
+                raise HTTPException(409, "Choose an unused probe after finishing the last one.")
+            row = meta["posteriors"][-1]
+            belief = ExactBelief([prior.worlds[int(i)] for i in row], prior.predictor,
+                                 np.log(list(row.values())))
+            probe = Probe.from_dict(choice.model_dump())
+            meta["pending"] = predict_counterfactual(belief, probe, prior.predictor)
+            payload = current.to_json()
+            return meta["pending"]
+
+    @app.post("/run")
+    def run(expected: int):
+        nonlocal payload
+        with lock:
+            check_revision(expected)
+            meta = current.meta
+            prediction = meta.get("pending")
+            if prediction is None:
+                raise HTTPException(409, "Commit a prediction first.")
+            probe = Probe.from_dict(prediction["probe"])
+            record = complete_counterfactual(prediction, sim.run(hidden, probe))
+            record["error"] = [a - m for a, m in zip(record["actual"], record["mean"], strict=True)]
+            meta["counterfactuals"].append(record)
+            meta["available_probes"].remove(prediction["probe"])
+            del meta["pending"]
+            payload = current.to_json()
+            return record
 
     @app.get("/reveal")
     def reveal(response: Response, expected: int | None = None):
