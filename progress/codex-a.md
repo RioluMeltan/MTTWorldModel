@@ -45,3 +45,5 @@ DONE R-15 89e6f26 86 passed in 52.40s
 GATE S2 OVERRIDE by leader, Stage 3 open. Local scripted Chrome 16.15s, 16.10s, 16.60s. Silent MP4 60.20s. No claim of full gate verification.
 CLAIM R-20 2026-12-17T14:47:55.4463921Z
 NOTE --all adds point forecasts using the identical EIG probe history to isolate prediction from probe choice. Report checks current Brief precision and generated file integrity.
+DONE R-20 194c48e 87 passed in 31.99s
+NOTE eval --all --out docs/RESULTS.md N=50 budget=8 seed=0 matched independent generation. report-check exit 0, edited Brief C1 and changed RESULTS copies each exit 1. C4 still a stale placeholder in Brief, integrator please update. K2 caution: eig vs eig_map_forecast tied at published precision. Do not attribute map_only differences solely to prediction. S3 still requires N=100 and remaining seat evidence.
