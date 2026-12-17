@@ -1,3 +1,12 @@
 # progress/codex-a.md — inference seat (append only; one line per event, see progress/README.md)
 
 # grammar: JOIN / CLAIM / DONE / BLOCKED / SYNC / NOTE / FINAL
+JOIN codex-a 2026-12-17T06:40:18Z reading done
+NOTE Current main green with 57 passed and 4 stubs. Using G ownership and ladder [~] per AGENTS.md. Store candidate count and indexed posterior weights in trace.meta.
+CLAIM R-08 2026-12-17T06:40:18Z
+NOTE R-08 ae19735 local acceptance green, 59 passed in 0.75s, Chrome replay errors []. GitHub sign-in pending before PR and DONE.
+BLOCKED R-06 waiting on R-03 (O)
+BLOCKED R-06 waiting on R-05 (O)
+NOTE OpenCode reports DONE but both ladder rows remain [~] on origin/main.
+BLOCKED R-07 waiting on R-06 (G)
+DONE R-08 ae19735 59 passed in 0.75s
