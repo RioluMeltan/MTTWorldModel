@@ -25,3 +25,4 @@ NOTE R-10: leader directed finishing loop wiring on this branch; run_episode com
 DONE R-10 2026-12-17T07:12:33Z 1303100 pytest -q 70 passed
 CLAIM R-13 2026-12-17T07:13:16Z
 NOTE R-13: O owns mismatch detection logic; changes.py (B) and loop/UI wiring (G) remain pending.
+NOTE R-13 handoff: bbx.belief.predictive_p_value(belief, probe, obs, sensor) + is_model_invalid(..., alpha=1e-3) ready; evaluate before belief.update, then reset/recover on flag.

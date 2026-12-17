@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Sequence
 
 import numpy as np
@@ -140,3 +141,72 @@ def complete_counterfactual(prediction: dict, actual: Observation | Sequence[flo
     record = dict(prediction)
     record["actual"] = [float(v) for v in actual_vec]
     return record
+
+
+def _chi2_sf(x: float, k: int) -> float:
+    """Survival function of chi-square with k degrees of freedom (k in 1..3)."""
+    if k <= 0 or x <= 0.0:
+        return 1.0
+    if k == 1:
+        return math.erfc(math.sqrt(x / 2.0))
+    if k == 2:
+        return math.exp(-x / 2.0)
+    if k == 3:
+        return math.erfc(math.sqrt(x / 2.0)) + math.sqrt(2.0 * x / math.pi) * math.exp(-x / 2.0)
+    raise ValueError(f"unsupported chi-square degrees of freedom: {k}")
+
+
+def predictive_p_value(belief, probe: Probe, obs: Observation, sensor: SensorConfig | None = None) -> float:
+    """Tail probability of an observation under the current belief. R-13 detection.
+
+    Call this with the belief *before* incorporating the new observation, then update
+    only if the model is still plausible. For each masked channel the posterior
+    predictive distribution is approximated by a Gaussian with mean equal to the
+    posterior-weighted prediction and variance equal to the posterior spread of
+    predicted means plus the sensor noise variance. Their squared standardized
+    residuals sum to a chi-square statistic with one degree of freedom per observed
+    channel; the returned p-value is its upper tail (1.0 when no channel is observed).
+    """
+    sensor = sensor or SensorConfig()
+    mask = sensor.mask()
+    k = int(np.sum(mask))
+    if k == 0:
+        return 1.0
+
+    n_worlds = len(belief.worlds)
+    raw = np.asarray(belief.predictor(belief.worlds, [probe]), dtype=np.float64)
+    if raw.shape != (n_worlds, 1, 3):
+        raise ValueError(f"predictor returned shape {raw.shape}, expected {(n_worlds, 1, 3)}")
+    predictions = raw[:, 0, :]
+    weights = np.asarray(belief.posterior(), dtype=np.float64)
+    mean = weights @ predictions
+    centred = predictions - mean[None, :]
+    var_world = weights @ (centred * centred)
+    sigma = sensor.sigma()
+    pred_var = var_world[mask] + sigma[mask] ** 2
+    residual = obs.vector()[mask] - mean[mask]
+    terms = np.zeros(k, dtype=np.float64)
+    positive = pred_var > 0.0
+    terms[positive] = residual[positive] ** 2 / pred_var[positive]
+    if np.any(~positive):
+        terms[~positive] = np.where(residual[~positive] == 0.0, 0.0, np.inf)
+    statistic = float(np.sum(terms))
+    return float(min(1.0, max(0.0, _chi2_sf(statistic, k))))
+
+
+def is_model_invalid(
+    belief,
+    probe: Probe,
+    obs: Observation,
+    sensor: SensorConfig | None = None,
+    alpha: float = 1e-3,
+) -> bool:
+    """Flag a change when the new observation is too unlikely under the old belief.
+
+    Uses `predictive_p_value` before the belief is updated; a p-value below `alpha`
+    means the observation is inconsistent with every world still in the belief.
+    R-13 mismatch detection.
+    """
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must be in (0, 1)")
+    return predictive_p_value(belief, probe, obs, sensor) < alpha

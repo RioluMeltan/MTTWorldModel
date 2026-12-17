@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from bbx.belief import ExactBelief
+from bbx.belief import ExactBelief, is_model_invalid, predictive_p_value
 from bbx.contracts import Observation, Probe, SensorConfig, WorldSpec
 
 PROBE = Probe(entry=0, angle=0.0, speed=2.0)
@@ -119,3 +119,32 @@ def test_timeout_observation_uses_vector_encoding():
     updated = ExactBelief(worlds, predictor).update(PROBE, obs, sensor)
     assert updated.map_index() == 0
     assert updated.posterior()[0] > 0.5
+
+
+def test_predictive_p_value_flags_observation_inconsistent_with_belief():
+    worlds, predictor = _two_world_fixture()
+    sensor = SensorConfig(sigma_x=1.0, sigma_speed=1.0, sigma_time=1.0)
+    belief = ExactBelief(worlds, predictor, log_prior=np.array([0.0, -1e9]))
+
+    in_model = Observation(exit_x=1.0, exit_speed=2.0, flight_time=3.0)
+    assert predictive_p_value(belief, PROBE, in_model, sensor) > 0.9
+    assert not is_model_invalid(belief, PROBE, in_model, sensor)
+
+    shifted = Observation(exit_x=9.0, exit_speed=2.0, flight_time=3.0)
+    assert predictive_p_value(belief, PROBE, shifted, sensor) < 1e-6
+    assert is_model_invalid(belief, PROBE, shifted, sensor)
+
+
+def test_predictive_p_value_ignores_unobserved_channels_and_honours_alpha():
+    worlds, predictor = _two_world_fixture()
+    sensor = SensorConfig(sigma_x=1.0, sigma_speed=1.0, sigma_time=1.0, observe=(True, False, False))
+    belief = ExactBelief(worlds, predictor, log_prior=np.array([0.0, -1e9]))
+    obs = Observation(exit_x=1.0, exit_speed=99.0, flight_time=99.0)
+    assert predictive_p_value(belief, PROBE, obs, sensor) == pytest.approx(1.0, abs=1e-12)
+    assert not is_model_invalid(belief, PROBE, obs, sensor)
+
+    two_sigma = Observation(exit_x=3.0, exit_speed=2.0, flight_time=3.0)
+    p = predictive_p_value(belief, PROBE, two_sigma, sensor)
+    assert p == pytest.approx(0.0455002638963584, abs=1e-12)
+    assert is_model_invalid(belief, PROBE, two_sigma, sensor, alpha=0.05)
+    assert not is_model_invalid(belief, PROBE, two_sigma, sensor, alpha=0.01)
