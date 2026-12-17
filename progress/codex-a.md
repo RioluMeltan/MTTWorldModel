@@ -30,3 +30,5 @@ BLOCKED R-14 waiting on R-13 (B + O + G)
 BLOCKED R-15 waiting on R-14 (G)
 NOTE R-10 G UI wired on top of O loop records. Predict commits in trace before Run probe, signed errors logged. 73 passed in 12.01s, Chrome desktop/mobile errors []. O owns status.
 NOTE R-13 G wiring against ChangeEvent and O detector on main, waiting on B make_change for live scenario.
+NOTE R-13 G loop/UI handles supplied ChangeEvent. 74 passed in 12.08s. Repeated-probe test: switch after 4, invalid and recovered at 5, control no flags. Chrome verified warning and recovery. Shared acceptance still pending generator, CLI and evaluation.
+BLOCKED R-13 waiting on R-13 make_change (B)

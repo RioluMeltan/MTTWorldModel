@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
-from .belief import ExactBelief, complete_counterfactual, predict_counterfactual
+from .belief import ExactBelief, complete_counterfactual, is_model_invalid, predict_counterfactual
 from .selectors import ExpectedInfoGainSelector
 from .contracts import (
     ChangeEvent, EpisodeTrace, Probe, ProbeSpace, Selector, SensorConfig,
@@ -64,8 +64,8 @@ def run_episode(
     map_only: bool = False,
 ) -> EpisodeTrace:
     """Record each decision, noisy observation and posterior in public family order."""
-    if change is not None:
-        raise ValueError("Change events require R-13")
+    if change is not None and not 0 <= change.at_step < budget:
+        raise ValueError("change must leave at least one probe after the switch")
     if budget < 0:
         raise ValueError("budget must be nonnegative")
     probes = (probe_space or ProbeSpace()).probes()
@@ -77,6 +77,8 @@ def run_episode(
     )
     if len(belief.worlds) != len(family):
         raise ValueError("prior and family must be aligned")
+    initial = belief
+    invalid_steps = []
     steps = []
     posteriors = []
     for step in range(1, budget + 1):
@@ -86,10 +88,17 @@ def run_episode(
             raise ValueError("selector chose a probe outside the allowed space")
 
         # Judge boundary. Only the sensor reading goes back to the agent.
+        if change is not None and step == change.at_step + 1:
+            hidden = change.world_after
         observation = sensor.corrupt(simulator.run(hidden, probe), simulator.board, rng)
         if observation.timeout:
             # corrupt() skips noise on timeout. Keep subsequent paired draws aligned.
             rng.normal(size=3)
+        # Score against the old posterior. The stationary benchmark keeps its
+        # original update protocol. Both change and control demos use this monitor.
+        if scenario != "eval" and is_model_invalid(belief, probe, observation, sensor):
+            invalid_steps.append(step)
+            belief = initial
         belief = belief.update(probe, observation, sensor)
         if map_only:
             point = np.full(len(family), -np.inf)
@@ -114,9 +123,25 @@ def run_episode(
         for prediction, probe in zip(predictions, selected, strict=True)
     ]
 
+    # Judge-only scoring after the agent has finished. Earlier flags are false alarms.
+    detected = recovered = None
+    if change is not None:
+        detected = next((k for k in invalid_steps if k > change.at_step), None)
+        if detected is not None:
+            grid = initial.predictor(initial.worlds, probes)
+            target = simulator.simulate_grid([hidden], probes)
+            matches = np.all(np.abs(grid - target) <= 1e-6, axis=(1, 2))
+            indices = [str(i) for i in np.flatnonzero(matches)]
+            for k in range(detected, budget + 1):
+                if sum(posteriors[k-1].get(i, 0.) for i in indices) >= .9:
+                    recovered = k
+                    break
     return EpisodeTrace(
         scenario=scenario, seed=seed, steps=tuple(steps),
+        changed_at=change.at_step if change is not None else None,
+        detected_at=detected, recovered_at=recovered,
         meta={
+            "invalid_steps": invalid_steps,
             "n_worlds": len(family),
             "posteriors": posteriors,
             "episode_index": episode_index,

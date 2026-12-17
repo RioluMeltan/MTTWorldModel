@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from bbx.cli import main
-from bbx.contracts import EpisodeTrace, ProbeSpace, Selection, SensorConfig
+from bbx.contracts import ChangeEvent, EpisodeTrace, ProbeSpace, Selection, SensorConfig
 from bbx.family import enumerate_family, sample_family
 from bbx.identify import equivalence_classes
 from bbx.loop import run_episode
@@ -55,3 +55,32 @@ def test_mini_demo(capsys):
     assert equivalence_classes(
         [hidden, inferred], ProbeSpace().probes(), BoardSimulator().simulate_grid
     ) == [[0, 1]]
+
+
+def test_change_and_control_use_the_same_monitor():
+    sim = BoardSimulator()
+    family = enumerate_family()[::110]
+    probes = ProbeSpace().probes()
+    grid = sim.simulate_grid(family, probes)
+    # Pick two real worlds with a clearly observable difference on a repeated probe.
+    i, j = np.unravel_index(np.argmax(abs(grid[:, :, 0] - grid[0, :, 0])), grid.shape[:2])
+    candidates = [family[0], family[i]]
+
+    class Repeat:
+        name = "repeat"
+
+        def select(self, belief, probes, sensor, predictor):
+            assert all(not world.features for world in belief.worlds)
+            return Selection(probes[j])
+
+    options = dict(family=candidates, budget=6, scenario="change")
+    control = run_episode(candidates[0], sim, Repeat(), **options)
+    changed = run_episode(candidates[0], sim, Repeat(), change=ChangeEvent(4, candidates[1]), **options)
+    assert control.meta["invalid_steps"] == []
+    assert control.detected_at is control.recovered_at is None
+    assert changed.steps[:4] == control.steps[:4]
+    assert changed.changed_at == 4
+    assert changed.meta["invalid_steps"] == [5]
+    assert changed.detected_at == changed.recovered_at == 5
+    assert changed.meta["posteriors"][-1]["1"] >= .9
+    assert changed == EpisodeTrace.from_json(changed.to_json())

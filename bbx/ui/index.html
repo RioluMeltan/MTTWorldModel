@@ -223,7 +223,7 @@ function challenge(meta) {
   };
   render();
 }
-function replay({scenario, steps, meta}) {
+function replay({scenario, steps, meta, recovered_at}) {
   main.hidden = false;
   // Sparse maps keyed by zero-based family index. The prior is uniform.
   const n = meta.n_worlds;
@@ -240,6 +240,9 @@ function replay({scenario, steps, meta}) {
   const scale = Math.max(...entropy, 1);
   function show(k) {
     const step = steps[k-1];
+    byId('notice').textContent = meta.invalid_steps?.includes(k)
+      ? 'UNEXPECTED — model may be invalid. Rebuilding from this observation.'
+      : recovered_at != null && k >= recovered_at ? 'Model recovered after probe '+recovered_at : '';
     const weights = k ? meta.posteriors[k-1] : prior;
     const ranked = Object.entries(weights).filter(([,p]) => p > 0).sort((a,b) => b[1]-a[1]);
     byId('title').textContent = ranked.length.toLocaleString('en-US') + (ranked.length === 1 ? ' world' : ' worlds') + ' in play';
