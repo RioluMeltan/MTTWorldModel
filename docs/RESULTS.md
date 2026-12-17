@@ -39,8 +39,19 @@ MLP trained on 50000 simulator pairs; held-out 100 worlds; required channel RMSE
 |---|---|---|---|---|---|---|
 | surrogate | 7.0970x | 0.97134 | 0.34979 | 0.68097 | False | losing |
 
+## amortised posterior
+
+Fixed-probe histories, 100 held-out worlds; 10000 training episodes.
+
+| posterior | top1_acc | ece |
+|---|---|---|
+| ExactBelief | 0.27000 | 0.15477 |
+| Amortised | 0.00000 | 0.96597 |
+
+Amortised posterior verdict: losing.
+
 ## Forecast ablations
 
 Rows ending in `_map_forecast` use only the most likely world for unseen probe predictions. Each shares its parent row’s observations, posterior and held-out probes, so identification and calibration scores stay the same. The `map_only` baseline collapses the belief after every observation.
 
-<!-- sha256: 23a4d43c57e9c3f75222da267df6f7276f2c3521bb215d1a51f9932d331c08f7 -->
+<!-- sha256: f47c84932ea8dd8730c87a6fb8289cfc10605a585daba04c7b2dd0191e200f2d -->

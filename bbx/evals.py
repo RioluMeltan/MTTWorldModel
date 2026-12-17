@@ -9,6 +9,7 @@ import re
 import numpy as np
 
 from . import __version__
+from .amortized import default_amortized
 from .belief import ExactBelief, complete_counterfactual, predict_counterfactual
 from .changes import make_change
 from .contracts import ProbeSpace, Selection
@@ -196,6 +197,22 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
         f"| surrogate | {float(sm.get('speedup', 0.0)):.4f}x | {rmse[0]:.5f} | "
         f"{rmse[1]:.5f} | {rmse[2]:.5f} | {bool(sm.get('accuracy_ok', False))} | "
         f"{sm.get('verdict', 'losing')} |",
+        "",
+    ])
+    amortized = default_amortized()
+    am = amortized.metadata
+    lines.extend([
+        "## amortised posterior",
+        "",
+        f"Fixed-probe histories, {am.get('n_worlds', 100)} held-out worlds; "
+        f"{am.get('n_episodes', '—')} training episodes.",
+        "",
+        "| posterior | top1_acc | ece |",
+        "|---|---|---|",
+        f"| ExactBelief | {float(am.get('exact_top1_acc', 0.0)):.5f} | {float(am.get('exact_ece', 0.0)):.5f} |",
+        f"| Amortised | {float(am.get('amortized_top1_acc', 0.0)):.5f} | {float(am.get('amortized_ece', 0.0)):.5f} |",
+        "",
+        f"Amortised posterior verdict: {am.get('verdict', 'losing')}.",
         "",
     ])
     if all_models:
