@@ -13,3 +13,5 @@ DONE R-12 2026-12-17T05:26:46Z a9243af pytest -q 40 passed
 SYNC 2026-12-17T05:33:51Z main=19bb080 tree=clean
 BLOCKED R-10 waiting on R-06 (codex-a)
 NOTE R-10 also requires Stage 2, but STATE is STAGE 1 open; O open-stage queue empty.
+SYNC 2026-12-17T06:49:40Z main=58246ac tree=clean
+NOTE R-03/R-05 Status cells were still [~] on main despite merged DONE lines; ticked [x] (own rows only) to unblock R-06.
