@@ -166,22 +166,31 @@ class ParticleBelief:
             cumulative = np.cumsum(weights)
             indices = np.searchsorted(cumulative, positions, side="left")
             indices = np.minimum(indices, n - 1)
-            drawn = [
-                _jitter_world(self.worlds[int(i)], rng, self.jitter) if self.jitter > 0.0
-                else self.worlds[int(i)]
-                for i in indices
-            ]
-            counts: dict[WorldSpec, int] = {}
-            order: list[WorldSpec] = []
-            for world in drawn:
-                if world in counts:
-                    counts[world] += 1
-                else:
-                    counts[world] = 1
-                    order.append(world)
-            new_weights = np.log(np.array([counts[w] / draws for w in order], dtype=np.float64))
+            if self.jitter > 0.0:
+                drawn = [_jitter_world(self.worlds[int(i)], rng, self.jitter) for i in indices]
+                counts: dict[WorldSpec, int] = {}
+                order: list[WorldSpec] = []
+                for world in drawn:
+                    if world in counts:
+                        counts[world] += 1
+                    else:
+                        counts[world] = 1
+                        order.append(world)
+                new_weights = np.log(np.array([counts[w] / draws for w in order], dtype=np.float64))
+                return ParticleBelief._from_state(
+                    order, self.predictor, new_weights,
+                    n_particles=self.n_particles, seed=self.seed, jitter=self.jitter,
+                    ess_threshold=self.ess_threshold, resample=self._resample_enabled,
+                    step=new_step,
+                )
+            # Discrete resampling keeps the support/index order stable; zero-count
+            # particles remain at zero weight so trace indices stay aligned with family.
+            counts_arr = np.bincount(indices, minlength=n).astype(np.float64)
+            new_weights = np.full(n, -np.inf, dtype=np.float64)
+            positive = counts_arr > 0
+            new_weights[positive] = np.log(counts_arr[positive] / draws)
             return ParticleBelief._from_state(
-                order, self.predictor, new_weights,
+                self.worlds, self.predictor, new_weights,
                 n_particles=self.n_particles, seed=self.seed, jitter=self.jitter,
                 ess_threshold=self.ess_threshold, resample=self._resample_enabled,
                 step=new_step,

@@ -107,3 +107,14 @@ def test_ess_resampling_jitters_params_and_leaves_old_belief_intact():
     assert updated.ess > 1.0
     params = [f.param for w in updated.worlds for f in w.features if f.kind == "peg"]
     assert any(abs(p - 0.45) > 1e-9 for p in params)
+
+
+def test_smc_has_generated_eval_row(tmp_path, monkeypatch):
+    from bbx.evals import run_eval
+    from bbx.family import enumerate_family
+
+    family = enumerate_family()[:12]
+    monkeypatch.setattr("bbx.evals.enumerate_family", lambda: family)
+    monkeypatch.setattr("bbx.evals.sample_family", lambda n, rng: family[:n])
+    table = run_eval(2, 2, 0, tmp_path / "results.md")
+    assert "| smc |" in table

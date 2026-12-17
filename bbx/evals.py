@@ -18,10 +18,11 @@ from .loop import SharedEIG, _candidate_belief, run_episode
 from .metrics import change_latency, episode_metrics, expected_calibration_error
 from .selectors import MaxDisagreementSelector, RandomSelector
 from .sim import BoardSimulator
+from .smc import ParticleBelief
 
 METRICS = ("probes_to_identify", "solved@B", "top1_acc", "cf_rmse_x",
            "cf_rmse_speed", "cf_coverage", "ece")
-BASELINES = ("random", "fixed", "map_only", "disagreement", "eig")
+BASELINES = ("random", "fixed", "map_only", "disagreement", "eig", "smc")
 
 
 class FixedSelector:
@@ -89,6 +90,8 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
     groups = equivalence_classes(prior.worlds, probes, prior.predictor)
     classes = {family[i]: group for group in groups for i in group}
     eig = SharedEIG(prior)
+    smc_prior = ParticleBelief(prior.worlds, prior.predictor, n_particles=len(prior.worlds), seed=seed)
+    smc_eig = SharedEIG(smc_prior)
     change_eig = SharedEIG(prior)
     change_at = 4 if budget >= 5 else budget - 1
     change_detected = []
@@ -104,9 +107,11 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
             "random": RandomSelector(int(np.random.SeedSequence((seed, i, 1)).generate_state(1)[0])),
             "fixed": FixedSelector(), "map_only": eig,
             "disagreement": MaxDisagreementSelector(), "eig": eig,
+            "smc": smc_eig,
         }
         traces = {
-            name: run_episode(hidden, sim, selector, family=family, prior=prior,
+            name: run_episode(hidden, sim, selector, family=family,
+                              prior=smc_prior if name == "smc" else prior,
                               budget=budget, seed=seed, episode_index=i,
                               scenario="eval", map_only=name == "map_only")
             for name, selector in selectors.items()
