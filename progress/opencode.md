@@ -32,3 +32,5 @@ DONE R-13 2026-12-17T13:42:32Z d62576f pytest -q 83 passed
 SYNC 2026-12-17T14:48:28Z main=7332d27 tree=clean
 CLAIM R-39 2026-12-17T14:48:28Z
 NOTE R-39: UI design pass per prompts/opencode/p3-ui-design-pass.md; design skills loaded.
+NOTE R-39: tokens centralized in :root (no raw hex outside); before/after PNGs at 1280/375 for 4 screens in docs/ui + INDEX; contrast 6.94-17.22:1, horizontal overflow 0 at 375, console errors [], first load 28-59 ms; 60fps on demo laptop and independent non-reader test unverified.
+DONE R-39 2026-12-17T14:53:17Z 47df1f5 pytest -q 87 passed
