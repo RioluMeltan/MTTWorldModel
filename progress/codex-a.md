@@ -34,3 +34,5 @@ NOTE R-13 G loop/UI handles supplied ChangeEvent. 74 passed in 12.08s. Repeated-
 BLOCKED R-13 waiting on R-13 make_change (B)
 NOTE R-13 verified 83 passed, 0 stubs. Change at 4 detected at 6 recovered at 8 MAP class correct, control 0 flags.
 REOPEN R-14 2026-12-17T14:24:30.2346347Z B claim ec542c5 only, no handback. demo --scenario all exited 2. Returning G extending existing reveal per docs/07.
+NOTE R-14 B cover ec542c5 was claim-only. No cover file or finished implementation to ACK. G completed reopened rung and cleared temporary reservation. Structural accuracy counts matching features, stripes below 90% posterior slot support, exit RMSE in board units over completed counterfactuals.
+DONE R-14 093acf1 84 passed in 48.39s. uv run bbx demo --scenario all served both boards, Chrome 1280/375 verified reveal timing, placement, shading, probes and RMSE with no errors. bbx verify 0 stubs.
