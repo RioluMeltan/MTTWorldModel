@@ -7,11 +7,12 @@ import numpy as np
 
 from . import __version__
 from .belief import ExactBelief, complete_counterfactual, predict_counterfactual
+from .changes import make_change
 from .contracts import ProbeSpace, Selection
 from .family import FamilyConfig, enumerate_family, sample_family
 from .identify import equivalence_classes
 from .loop import SharedEIG, _candidate_belief, run_episode
-from .metrics import episode_metrics, expected_calibration_error
+from .metrics import change_latency, episode_metrics, expected_calibration_error
 from .selectors import MaxDisagreementSelector, RandomSelector
 from .sim import BoardSimulator
 
@@ -83,6 +84,12 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
     groups = equivalence_classes(prior.worlds, probes, prior.predictor)
     classes = {family[i]: group for group in groups for i in group}
     eig = SharedEIG(prior)
+    change_eig = SharedEIG(prior)
+    change_at = 4 if budget >= 5 else budget - 1
+    change_detected = []
+    change_recovered = []
+    change_latencies = []
+    false_alarms = []
     scores = {name: [] for name in BASELINES}
     for i, hidden in enumerate(hidden_worlds):
         selectors = {
@@ -100,6 +107,21 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
         for name, trace in traces.items():
             scores[name].append(_score(trace, prior, held, sim, hidden, classes[hidden]))
 
+        event = make_change(hidden, change_at, np.random.default_rng((seed, i, 4)))
+        changed = run_episode(hidden, sim, change_eig, family=family, prior=prior,
+                              budget=budget, seed=seed, episode_index=i,
+                              scenario="change", change=event)
+        control = run_episode(hidden, sim, change_eig, family=family, prior=prior,
+                              budget=budget, seed=seed, episode_index=i,
+                              scenario="control")
+        latency = change_latency(changed)
+        change_detected.append(latency["detected_after"] is not None)
+        if latency["detected_after"] is not None:
+            change_latencies.append(latency["detected_after"])
+        if latency["recovered_after"] is not None:
+            change_recovered.append(latency["recovered_after"])
+        false_alarms.append(bool(control.meta["invalid_steps"]))
+
     lines = [
         "# BLACK BOX evaluation", "",
         f"seed={seed}  N={n_worlds}  B={budget}  bbx={__version__}  worlds={len(family)}",
@@ -116,6 +138,14 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
         lines.append(f"| {name} | {_cells(_summary(data), samples)} |")
     ambiguous = np.array([len(classes[w]) > 1 for w in hidden_worlds])
     rate = _cells([ambiguous.mean()], ambiguous[draws].mean(axis=1, keepdims=True))
+    mean_latency = (
+        f"{float(np.mean(change_latencies)):.5f}" if change_latencies else "—"
+    )
+    mean_recovery = (
+        f"{float(np.mean(change_recovered)):.5f}" if change_recovered else "—"
+    )
+    detected_rate = float(np.mean(change_detected)) if change_detected else 0.0
+    false_alarm_rate = float(np.mean(false_alarms)) if false_alarms else 0.0
     lines.extend([
         "", f"identifiability_rate = {rate}", "",
         "MAP-only uses EIG and collapses to its MAP after each observation. "
@@ -123,6 +153,14 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
         "Each world uses 20 shared unseen probes, repeating shuffled cycles when necessary. "
         "RMSE is normalized by board width or launch speed. Coverage averages the "
         "marginal 90% intervals across all three noiseless channels.", "",
+        "## change", "",
+        f"Change at step {change_at}; control is the same episode without a change event.",
+        "",
+        "| change scenario | detected_rate | change_latency | recovery_probes | false_alarm_rate |",
+        "|---|---|---|---|---|",
+        f"| change vs control | {detected_rate:.5f} | {mean_latency} | {mean_recovery} | "
+        f"{false_alarm_rate:.5f} |",
+        "",
     ])
     report = "\n".join(lines)
     path = Path(out)

@@ -19,3 +19,11 @@ identifiability_rate = 0.48000 [0.36000, 0.62000]
 MAP-only uses EIG and collapses to its MAP after each observation. Fixed cycles through the public probe order.
 
 Each world uses 20 shared unseen probes, repeating shuffled cycles when necessary. RMSE is normalized by board width or launch speed. Coverage averages the marginal 90% intervals across all three noiseless channels.
+
+## change
+
+Change at step 4; control is the same episode without a change event.
+
+| change scenario | detected_rate | change_latency | recovery_probes | false_alarm_rate |
+|---|---|---|---|---|
+| change vs control | 0.60000 | 1.23333 | 2.52381 | 0.00000 |
