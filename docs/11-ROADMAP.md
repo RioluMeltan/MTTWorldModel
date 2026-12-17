@@ -90,8 +90,8 @@ blocks, merge, `bbx eval` re-run, tag, submission package, **learning packs**.
 ### Stage 3 — depth · gate **S3** · R-16 … R-21, R-39
 | who | rungs, in order |
 |---|---|
-| O | R-39 UI design pass (first — deps R-14, R-15 are done) → R-16 SMC → R-17 surrogate → R-18 amortised posterior |
-| G | R-19 cost / value of information → R-20 ablations + report-check |
+| O | R-39 UI design pass (first — deps R-14, R-15 are done) → R-16 SMC → R-17 surrogate → R-18 amortised posterior → R-19 cost / value of information (was G) |
+| G | R-20 ablations + report-check (light — the one stage-3 rung G keeps) |
 | B | R-21 second domain (resistor network) |
 
 **Gate S3 evidence:** `uv run bbx eval --n-worlds 100 --budget 8 --seed 0 --all` regenerates every
@@ -102,9 +102,12 @@ row · R-16's row exists · R-17/R-18 have a verdict **either way** (win or hone
 leader opens them.
 
 ### Stage 4 — stretch · R-22 … R-27 · **leader-opened only, one rung at a time**
-R-22 live hardware (B, XL — only if the parts exist and were tested) · R-23 beat-the-AI (G) ·
-R-24 plain-language "why this probe" (G) · R-25 parallel probes (B; contract change → ADR first) ·
-R-26 3D box render (G) · R-27 real-anchor slide (G, labelled synthetic).
+R-22 live hardware (B, XL — only if the parts exist and were tested) · R-23 beat-the-AI (B, was G) ·
+R-24 plain-language "why this probe" (G, light) · R-25 parallel probes (B; contract change → ADR first) ·
+R-26 3D box render (O, was G) · R-27 real-anchor slide (G, light, labelled synthetic).
+**Staffing (18 Dec):** G is on vacation from 18 Dec on a much weaker laptop → G takes only light,
+one-sitting rungs (S/M, no GPU, no long eval): R-20 in stage 3 and R-24/R-27 in stage 4. R-19 → O,
+R-23 → B, R-26 → O.
 **Rule:** each acceptance passes **and the 90 s demo still runs ≤ 90 s after adding it**. Default: skip.
 
 ### Stage 5 — quality of life · R-28 … R-37 · **leader-opened only**
@@ -120,9 +123,9 @@ the leader opens a new stage to build one.
 ## Per-seat full queue (your whole path, start to finish)
 | seat | queue in stage order (`‖` = a stage gate — auto, but don't cross one on your own before its evidence is green) |
 |---|---|
-| **B** physics | R-01 · R-02 · R-04 ‖ R-13 (injection) ‖ R-21 ‖ R-22 · R-25 [stage 4, leader] |
-| **O** inference | R-03 · R-05 ‖ R-11 · R-12 · R-10 (code) ‖ R-39 (UI design pass) · R-16 · R-17 · R-18 |
-| **G** generalist | R-08 · R-06 · R-07 ‖ R-09 · R-14 · R-15 ‖ R-19 · R-20 ‖ R-23 · R-24 · R-26 · R-27 ‖ R-28…R-37 [leader] |
+| **B** physics | R-01 · R-02 · R-04 ‖ R-13 (injection) ‖ R-21 ‖ R-22 · R-23 · R-25 [stage 4, leader] |
+| **O** inference | R-03 · R-05 ‖ R-11 · R-12 · R-10 (code) ‖ R-39 (UI design pass) · R-16 · R-17 · R-18 · R-19 ‖ R-26 [stage 4, leader] |
+| **G** generalist | R-08 · R-06 · R-07 ‖ R-09 · R-14 · R-15 ‖ R-20 ‖ R-24 · R-27 [stage 4, leader] — light, one-sitting rungs only while on vacation from 18 Dec |
 | **I** integrator | ladder/state hygiene from progress files · ADRs · the S3 write-up table · R-38 pack · learning-pack prompt · reviews |
 
 After a seat's list ends: review, or the leader reassigns an Owner, or it reports `queue empty` and

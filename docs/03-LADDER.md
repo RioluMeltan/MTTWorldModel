@@ -49,6 +49,10 @@ eval harness runs on the **generalist's laptop**; the 90 s demo is recorded and 
 **user's RTX 5070 laptop**. **GPUs (corrected 17 Dec): generalist = RTX 4080 (strongest), user =
 RTX 5070 Laptop 8 GB, physics home ≈ RTX 3070 from 27 Dec only.** Nothing in tiers 1–2 uses a GPU;
 the tier-3 learned rungs R-17/R-18 can train on the 4080.
+**Staffing (18 Dec):** G goes on vacation from 18 Dec and its laptop will be significantly weaker —
+G holds only **light, one-sitting rungs** (S/M, no GPU, no long eval): **R-20**, and in stage 4 **R-24 ·
+**R-19 → O** (EIG-per-cost selector), **R-23 → B**, **R-26 → O** (3D render). The Owner column on
+those three rows now reads O / B / O (it was G).
 
 ---
 
@@ -96,7 +100,7 @@ can run the demo from the README in under 2 minutes.
 | R-16 | **smc** — particle belief for large / uncountable families (jitter + ESS resampling) | O | R-05 | works with `|family| > 20 000`; on a 2 000-world subset the particle posterior's total-variation distance from exact is < 0.1; eval row `smc` | L | [ ] |
 | R-17 | **surrogate** — learned forward model (MLP over (world, probe) features) trained on ≥ 50 k simulator samples | O | R-04 | eval row `surrogate`: speedup vs analytic `simulate_grid` at the same accuracy (≤ 2× sensor σ). **Report the verdict either way** — losing is a result | L | [ ] |
 | R-18 | **amortised posterior** — `q(world | observation history)` trained on episodes | A | R-17 | ECE and top-1 accuracy vs `ExactBelief` on 100 worlds, both columns in RESULTS.md; verdict recorded either way | L | [ ] |
-| R-19 | **cost / value of information** — EIG per probe cost + stop rule "remaining uncertainty cannot change the recommended action"; report beside it the anchor's arithmetic: *net VOI = E[decision improvement] − acquisition cost* | G | R-05 | selector `eig_per_cost` in RESULTS.md; new metric `probes_to_decision`; the write-up's economics paragraph quotes only those rows and the R-27 anchor numbers (no invented dollars) | M | [ ] |
+| R-19 | **cost / value of information** — EIG per probe cost + stop rule "remaining uncertainty cannot change the recommended action"; report beside it the anchor's arithmetic: *net VOI = E[decision improvement] − acquisition cost* | O | R-05 | selector `eig_per_cost` in RESULTS.md; new metric `probes_to_decision`; the write-up's economics paragraph quotes only those rows and the R-27 anchor numbers (no invented dollars) | M | [ ] |
 | R-20 | **ablations + report check** — every baseline/ablation in one generated table | G | R-07 | `uv run bbx eval --all --out docs/RESULTS.md` regenerates every number quoted in `docs/00-BRIEF.md` §Evidence; `uv run bbx report-check` exits 0 when they all match and non-zero when one is edited by hand | S | [ ] |
 | R-21 | **second domain** — 6-terminal linear resistor network (≤ 12 candidate topologies × resistances), same `Belief`/`Selector`/`run_episode` | B | R-04 | `uv run bbx eval --domain resistors` writes a RESULTS row set; nothing in `belief.py`/`selectors.py` imports `sim.py` (generality is real, not a fork) | L | [ ] |
 | R-39 | **UI design pass (O, design skills)** — review every judge-facing screen (posterior main · judge-builder · reveal · change warning) against a written checklist and fix what fails; before/after screenshots kept; uses OpenCode's installed design skills (`design`, `design-system`, `ui-styling`, `ui-ux-pro-max`). **Scope exception:** O may edit `bbx/ui/**` and `docs/ui/**` for this rung only (a standing cover-style exception, docs/07 §Cover) | O | R-14, R-15 | (a) `docs/ui/` holds `before-*` and `after-*` PNGs at 1280 and 375 wide for the four screens + an INDEX; (b) the PR body checklist ticked in full: text contrast ≥ 4.5:1 (≥ 3:1 at ≥ 24 px); nothing clipped or overflowing at 375; one primary action per screen; one type scale + one spacing scale, tokens in one place in `bbx/ui/`; state never carried by colour alone; `prefers-reduced-motion` honoured; console errors `[]`; first load < 2 s locally; (c) `uv run bbx demo --scenario all --seed 0` still ≤ 90 s and 60 fps on the demo laptop; (d) a person who has not read the docs operates the judge-builder without help (noted in the PR) | M | [ ] |
@@ -109,10 +113,10 @@ result table and can say what each row compares against.
 | ID | Rung | Owner | Deps | Acceptance | Est | Status |
 |---|---|---|---|---|---|---|
 | R-22 | **live hardware** — ESP32 + resistor board as a `Simulator` (PDF "Option B", budget HKD 260–710) | B | R-21 | `HardwareSimulator` satisfies `Simulator`; a live probe over USB returns an `Observation`; the bench demo identifies a physical board to class size 1 | XL | [ ] |
-| R-23 | **beat-the-AI** — judge picks the world they think will fool the agent; confidence vs truth shown | G | R-14 | the mode runs; the result is stored in the trace and shown on reveal | M | [ ] |
+| R-23 | **beat-the-AI** — judge picks the world they think will fool the agent; confidence vs truth shown | B | R-14 | the mode runs; the result is stored in the trace and shown on reveal | M | [ ] |
 | R-24 | **plain-language "why this probe"** — a sentence built only from `Selection.rationale` numbers (no invented numbers) | G | R-08 | the sentence changes when the rationale changes; a test asserts every numeral in it appears in the rationale | M | [ ] |
 | R-25 | **parallel probes** — two simultaneous launches | B | R-04 | contract change first (ADR); the episode still fits the same trace | L | [ ] |
-| R-26 | **3D render** — the box in three.js, lid opens at reveal | G | R-15 | 30 fps; no regression in the 90-second run | L | [ ] |
+| R-26 | **3D render** — the box in three.js, lid opens at reveal | O | R-15 | 30 fps; no regression in the 90-second run | L | [ ] |
 | R-27 | **real-anchor slide** — underground service-line survey (EPA 2024: $40.50 visual / $371.81 vacuum / $1,490 mechanical per pipe; 100 000 pipes ≈ $30 M) or geothermal ($6–10 M per well; most probable spot ≠ most informative next hole): probes of different cost, a decision at the end | G | R-19 | one slide, one number from RESULTS.md, the words "analogue / synthetic" on it, sources cited [K11][K13], no field-accuracy claim | M | [ ] |
 
 ## Tier 5 — Quality of life (only when ahead of a ship line, never mid-tier)
@@ -121,7 +125,8 @@ R-28 replay scrubber · R-29 export trace JSON/CSV · R-30 seed box + "random wo
 R-31 speed 0.5–4× · R-32 keyboard shortcuts · R-33 glossary overlay · R-34 projector/offline mode ·
 R-35 one-page PDF report · R-36 `--profile` timing pane · R-37 multi-world gallery.
 Acceptance for every QoL rung: *a judge uses it in the demo without being told it exists, and the
-90-second run does not get slower.* Owner G. All `[ ]`, none ranked above tier 2.
+90-second run does not get slower.* Owner: whoever is free (O or B while G travels); G only if it
+fits in one sitting (S/M, no GPU, no long eval). All `[ ]`, none ranked above tier 2.
 
 ## The final rung
 
