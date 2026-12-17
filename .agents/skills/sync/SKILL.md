@@ -22,7 +22,9 @@ open a PR, before you merge, and after any long run — not only at the clock sl
    not yours to build. Re-read the STATE line in docs/03-LADDER.md. If the open stage changed (a
    gate opened), its rungs are now claimable. Pick the highest one for your letter (`[ ]`, deps `[x]`),
    tick your row `[~]`, append `CLAIM R-xx <UTC>`.
-6. Reply in 5 lines: current rung · what passed · what is unverified · next rung · blocker.
+6. **Back after an absence?** Run the checklist in docs/07 §Returning after an absence first: read the
+   COVERS block, `git log` for `[cover <you>]`, run the acceptance of each covered row, ACK or REOPEN.
+7. Reply in 5 lines: current rung · what passed · what is unverified · next rung · blocker.
 
 Sync points: 09:30, 14:00, 21:00 HKT every day of the MVP sprint; 12:00 and 20:00 after the MVP; and
 any time main has moved, before a new rung, or before a PR. See docs/07-WORKFLOW.md.

@@ -8,7 +8,8 @@ description: Use when starting, working on, or finishing a rung in docs/03-LADDE
 0. **Sync first.** `git fetch origin && git status -sb` — if `behind`, `git pull --rebase`. Re-read the
    STATE line and your rung's acceptance cell after the pull; the new text is the spec. Repeat
    (`git fetch` — never merge while behind) right before you open and before you merge the PR.
-1. **Read the STATE line** at the top of docs/03-LADDER.md — it names the open stage. Then **pick**:
+1. **Read the STATE line and the COVERS block** at the top of docs/03-LADDER.md — they name the open
+   stage and any rung that another seat has covered. Then **pick**:
    the highest row in that stage with your owner letter, status `[ ]`, all deps `[x]`. If the top one
    is blocked, append `BLOCKED R-xx waiting on R-yy (<seat>)` to progress/<you>.md and take the next
    unblocked one. Do not claim from a closed or held stage.

@@ -131,6 +131,52 @@ wait for another seat to be at a keyboard.
   your `knowledge/CONCEPTS.md` rows, re-read `docs/06-DEMO-90S.md` against what exists. Report
   `queue empty — awaiting gate` in your 5-line report and pick up again at the next slot.
 
+## Cover — when a seat is offline
+A seat that has not touched the repo across **two sync slots**, or has not answered a `BLOCKED` that
+needs it, can have its work covered by a seat whose own queue is empty. The default cover seat is
+**B (physics)**; any seat with an empty queue may be asked. A cover is temporary, recorded in one
+place, and reversible.
+
+**Eligible to cover** — a rung in the **open stage** whose owner is the absent seat and which is
+- `[ ]` and unblocked (deps `[x]`): always coverable; or
+- `[~]` with no commit in the last two sync slots: only when the leader says `COVER R-xx → <seat>`.
+
+**Not eligible** — a row that is `[x]`, a stage that is closed, a rung already being covered by
+someone else, a `[!]` cut rung.
+
+**How a cover is recorded (all in the same commit):**
+1. `progress/<covering-seat>.md`: `COVER R-14 2026-12-17T19:00Z owner=G covering=B scope=<files> gate=<command>`,
+   then `CLAIM R-14 …` as usual; `DONE R-14 …` when the acceptance passes.
+2. `docs/03-LADDER.md` → the `COVERS` block under the `STATE` line: one line —
+   `R-14 · owner G · covered by B since <UTC> · scope <files> · back-to-owner: <acceptance command>`.
+3. The covered row's Status cell: tick as usual and add the marker — `[x] (cover G)`; the Owner
+   column is not changed.
+4. Commit prefix `[R-14][cover G] <summary>` (so `git log` shows the cover at a glance).
+
+**Ownership exception.** While a row is covered, the covering seat may edit the covered owner's files
+**only** as far as that rung needs (`git diff --stat` shows only that); it never edits the covered
+seat's `progress/<seat>.md` — its own log carries the notes. Everything else in docs/01 still holds:
+same acceptance cell, same tests, no number without a command.
+
+**Why one place matters.** The `COVERS` block is the single thing every seat checks before claiming —
+that is what stops two seats building the same rung.
+
+## Returning after an absence
+A seat that was offline runs this **before** claiming anything:
+1. `git fetch origin && git checkout main && git pull --rebase`; `uv run pytest -q`; `uv run bbx verify`.
+2. Read the `STATE` line and the **`COVERS` block** in `docs/03-LADDER.md`; read the tail of your own
+   `progress/<you>.md` (notes about your rungs from other seats).
+3. `git log --oneline | head -20` — every covered commit carries `[cover <you>]`.
+4. For each covered row: run its acceptance command.
+   - **passes** → append `ACK COVER R-14 (B, <sha>) — verified <command>` to `progress/<you>.md` and
+     delete that line from `COVERS`. The row stays `[x]`; ownership stays yours.
+   - **fails or partial** → set its Status cell back to `[~]` (it is yours again); keep the COVER
+     line, add `REOPEN R-14` to it and write what is missing; fix it or tell the leader.
+5. **Never redo a covered rung from scratch and never revert another seat's tick.** A row you
+   remember claiming may be `[x]` now — read it, do not re-claim.
+6. Re-read all rows you own: some may be `[!]`-cut, reassigned, or advanced. If your queue is empty,
+   report `queue empty — awaiting gate` as usual.
+
 ## Failure modes we expect (and the antidote in this repo)
 - **Agents re-litigate the design mid-build.** → `docs/08-OPEN-QUESTIONS.md` is the only place a
   doubt goes; the direction is closed until the integrator moves it.

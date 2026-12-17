@@ -129,7 +129,7 @@ waits for the next gate/WRAP. A rung's Owner cell may change; the queue is a def
 
 ## The leader's loop — what stays with the user
 - **Always available, always optional:** `HOLD STAGE N` · `RELEASE` · `CUT R-xx` · `PARK <idea>` ·
-  `REASSIGN R-xx → <seat>` · `WRAP` · `DOMAIN: A|B` (at S1).
+  `REASSIGN R-xx → <seat>` · `COVER R-xx → <seat>` (docs/07 §Cover) · `WRAP` · `DOMAIN: A|B` (at S1).
 - **Exclusive to the leader:** opening Stage 4 or 5 (and pulling one rung at a time), accepting a
   negative result into the write-up as a claim, and the final freeze call.
 - **Between gates:** read the 5-line reports (rung · passed · unverified · next · blocker); answer a

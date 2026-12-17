@@ -34,6 +34,8 @@ Skills in `.agents/skills/` load on demand: `rung` (claim → branch → accepta
 
 ## Hard rules
 1. Edit only files you own. A contract change starts as `docs/adr/NNNN-*.md` and the integrator lands it first.
+   *Exception:* a seat **covering** another seat's rung (rule 10, docs/07 §Cover) may edit the covered
+   owner's files for that rung only.
 2. Tick **your own** ladder row's Status cell: `[ ]` → `[~]` in your claim commit, `[~]` → `[x]` when
    the acceptance test passes. Never touch another row; never edit another seat's progress file.
    Claim by appending `CLAIM R-xx <UTC>` to `progress/<you>.md`.
@@ -51,8 +53,16 @@ Skills in `.agents/skills/` load on demand: `rung` (claim → branch → accepta
    the `STATE` line to the next stage — the next stage is then open for everyone. Evidence not green
    → write `GATE Sx FAILED <what is missing>` and do not open. Do not do this if the leader posted `HOLD`.
 9. The leader's one-line calls in chat override the default: `HOLD STAGE N` · `RELEASE` · `CUT R-xx` ·
-   `PARK <idea>` · `REASSIGN R-xx → <seat>` · `WRAP` · `DOMAIN: A|B` · `OPEN STAGE 4|5` · `PULL R-xx`.
-   Obey them and record a `NOTE` line in your progress file.
+   `PARK <idea>` · `REASSIGN R-xx → <seat>` · `COVER R-xx → <seat>` · `WRAP` · `DOMAIN: A|B` ·
+   `OPEN STAGE 4|5` · `PULL R-xx`. Obey them and record a `NOTE` line in your progress file.
+10. **Cover (a seat is offline).** When the owner of a rung is offline past two sync slots and your own
+    queue is empty, you may cover it: an unblocked `[ ]` rung of the open stage always; a `[~]` rung
+    only if the leader said `COVER R-xx → <seat>`. Record it in three places in the same commit —
+    `progress/<you>.md` (`COVER R-xx <UTC> owner=<G> covering=<B> scope=<files>`), the `COVERS` block
+    under the `STATE` line in `docs/03-LADDER.md`, and the ticked row's Status cell as
+    `[x] (cover G)`; commit `[R-xx][cover G] <summary>`. The Owner column is **not** changed. Never
+    edit the covered seat's progress file. When the owner returns it runs the checklist in docs/07
+    §Returning — and never redoes a covered rung from scratch.
 
 ## Async working — branches land out of order
 Three machines, no shared clock: your clone is a snapshot, and a rung may be claimed, mid-build or
