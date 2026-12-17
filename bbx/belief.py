@@ -8,6 +8,8 @@ import numpy as np
 
 from .contracts import Observation, Predictor, Probe, SensorConfig, WorldSpec
 
+_Z90 = 1.6448536269514722  # standard-normal 95th percentile -> equal-tailed 90% interval
+
 
 def _entropy_bits(probs: np.ndarray) -> float:
     """Shannon entropy in bits, with 0 * log2(0) = 0."""
@@ -78,3 +80,63 @@ class ExactBelief:
     def map_index(self) -> int:
         """Index of the maximum a posteriori world."""
         return int(np.argmax(self._log_weights))
+
+
+def predict_counterfactual(
+    belief,
+    probe: Probe,
+    predictor: Predictor,
+    sensor: SensorConfig | None = None,
+) -> dict:
+    """Commit a posterior-predictive mean and 90% interval for an unexecuted probe. R-10.
+
+    Uses only the belief posterior and `predictor`, never the hidden world or simulator,
+    so the record can be created before the probe is simulated. For each channel c:
+
+        mean_c = sum_i p_i * pred_i,c
+        half_c = 1.6448536269514722 * sqrt(sum_i p_i*(pred_i,c - mean_c)^2 + sigma_c^2)
+
+    where ``sigma_c`` is zero on channels the sensor does not observe (and comes from
+    ``sensor.sigma()`` on observed channels). Returns a JSON-serialisable dict with
+    ``probe`` (dict), ``mean`` (3 floats), ``interval`` (3 x [lo, hi] floats), and
+    ``level`` = 0.9.
+    """
+    sensor = sensor or SensorConfig()
+    worlds = belief.worlds
+    n_worlds = len(worlds)
+    raw = np.asarray(predictor(worlds, [probe]), dtype=np.float64)
+    if raw.shape != (n_worlds, 1, 3):
+        raise ValueError(f"predictor returned shape {raw.shape}, expected {(n_worlds, 1, 3)}")
+    predictions = raw[:, 0, :]  # (W, 3)
+
+    weights = np.asarray(belief.posterior(), dtype=np.float64)
+    if weights.shape != (n_worlds,):
+        raise ValueError(f"posterior shape {weights.shape} != ({n_worlds},)")
+    mean = weights @ predictions
+    centred = predictions - mean[None, :]
+    var_world = weights @ (centred * centred)
+    noise_var = np.where(sensor.mask(), sensor.sigma() ** 2, 0.0)
+    half = _Z90 * np.sqrt(np.maximum(var_world + noise_var, 0.0))
+    interval = [
+        [float(mean[c] - half[c]), float(mean[c] + half[c])]
+        for c in range(3)
+    ]
+    return {
+        "probe": probe.to_dict(),
+        "mean": [float(v) for v in mean],
+        "interval": interval,
+        "level": 0.9,
+    }
+
+
+def complete_counterfactual(prediction: dict, actual: Observation | Sequence[float] | np.ndarray) -> dict:
+    """Return a copy of a committed counterfactual with the observed actual vector added."""
+    if isinstance(actual, Observation):
+        actual_vec = actual.vector()
+    else:
+        actual_vec = np.asarray(actual, dtype=np.float64)
+        if actual_vec.shape != (3,):
+            raise ValueError(f"actual must be a 3-vector, got shape {actual_vec.shape}")
+    record = dict(prediction)
+    record["actual"] = [float(v) for v in actual_vec]
+    return record
