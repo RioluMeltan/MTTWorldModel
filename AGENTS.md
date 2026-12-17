@@ -55,9 +55,11 @@ Skills in `.agents/skills/` load on demand: `rung` (claim → branch → accepta
 9. The leader's one-line calls in chat override the default: `HOLD STAGE N` · `RELEASE` · `CUT R-xx` ·
    `PARK <idea>` · `REASSIGN R-xx → <seat>` · `COVER R-xx → <seat>` · `WRAP` · `DOMAIN: A|B` ·
    `OPEN STAGE 4|5` · `PULL R-xx`. Obey them and record a `NOTE` line in your progress file.
-10. **Cover (a seat is offline).** When the owner of a rung is offline past two sync slots and your own
-    queue is empty, you may cover it: an unblocked `[ ]` rung of the open stage always; a `[~]` rung
-    only if the leader said `COVER R-xx → <seat>`. Record it in three places in the same commit —
+10. **Cover (the other seat is offline or out of credits).** Cover is **symmetric** — the owner who is
+    still online covers the other Codex seat's rung (G covers B's, B covers G's; O may be asked).
+    When the owner of a rung is offline past two sync slots / out of credits and your own queue is
+    empty, you may cover it: an unblocked `[ ]` rung of the open stage always; a `[~]` rung only if
+    the leader said `COVER R-xx → <seat>`. Record it in three places in the same commit —
     `progress/<you>.md` (`COVER R-xx <UTC> owner=<G> covering=<B> scope=<files>`), the `COVERS` block
     under the `STATE` line in `docs/03-LADDER.md`, and the ticked row's Status cell as
     `[x] (cover G)`; commit `[R-xx][cover G] <summary>`; and write `covers/R-xx.md` from

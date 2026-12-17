@@ -1,6 +1,8 @@
 # 0007 · Cover — a temporarily offline seat's rung can be worked by another seat
 
-**Status:** accepted — amends 0002 (file ownership) and 0006 (owner ticks own row) with one exception
+**Status:** accepted — amends 0002 (file ownership) and 0006 (owner ticks own row) with one exception.
+*Amended 17 Dec: cover is symmetric — the trigger includes "out of credits / unreachable", and either
+Codex seat may be the coverer (G covers B as B covers G).*
 **Date:** 2026-12-17
 **Owner:** integrator · requested by: user (codex-a is offline for long stretches)
 

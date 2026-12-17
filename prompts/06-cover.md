@@ -1,5 +1,7 @@
-COVER <RUNG> → <YOU>. <OWNER> is offline and <RUNG> (<rung name>) is still `[ ]` in the open stage,
-unblocked (deps `[x]`); your own queue is empty. Fill the placeholders yourself from docs/03-LADDER.md.
+COVER <RUNG> → <YOU>. <OWNER> is offline (or out of credits) and <RUNG> (<rung name>) is still `[ ]`
+in the open stage, unblocked (deps `[x]`); your own queue is empty. Fill the placeholders yourself
+from docs/03-LADDER.md. This template is symmetric: the same prompt covers G→B (`owner=B`, `YOU=G`)
+and B→G — copy it as-is and fill the two letters.
 
 1. Sync: `git fetch origin && git checkout main && git pull --rebase`, then `uv run pytest -q` and
    `uv run bbx verify`. Read the STATE line and the COVERS block at the top of docs/03-LADDER.md.

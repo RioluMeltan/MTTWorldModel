@@ -131,13 +131,15 @@ wait for another seat to be at a keyboard.
   your `knowledge/CONCEPTS.md` rows, re-read `docs/06-DEMO-90S.md` against what exists. Report
   `queue empty — awaiting gate` in your 5-line report and pick up again at the next slot.
 
-## Cover — when a seat is offline
-A seat that has not touched the repo across **two sync slots**, or has not answered a `BLOCKED` that
-needs it, can have its work covered by a seat whose own queue is empty. The default cover seat is
-**B (physics)**; any seat with an empty queue may be asked. A cover is temporary, recorded in one
-place, and reversible.
+## Cover — when a seat is offline (either direction)
+A seat that has not touched the repo across **two sync slots**, has not answered a `BLOCKED` that
+needs it, or is **out of credits / unreachable** (the leader says so), can have its work covered by a
+seat whose own queue is empty. **Cover is symmetric**: whichever Codex seat is online covers the
+other's rung — **G covers B's rungs** while B is out of credits, **B covers G's rungs** while G is
+offline; the `O` seat may be asked too. No seat is "the cover seat"; the same three-step record works
+in both directions (`owner=B covering=G`). A cover is temporary, recorded in one place, and reversible.
 
-**Eligible to cover** — a rung in the **open stage** whose owner is the absent seat and which is
+**Eligible to cover** — a rung in the **open stage** whose owner is the absent/out-of-credit seat and which is
 - `[ ]` and unblocked (deps `[x]`): always coverable; or
 - `[~]` with no commit in the last two sync slots: only when the leader says `COVER R-xx → <seat>`.
 
@@ -146,7 +148,8 @@ someone else, a `[!]` cut rung.
 
 **How a cover is recorded (all in the same commit):**
 1. `progress/<covering-seat>.md`: `COVER R-14 2026-12-17T19:00Z owner=G covering=B scope=<files> gate=<command>`,
-   then `CLAIM R-14 …` as usual; `DONE R-14 …` when the acceptance passes.
+   then `CLAIM R-14 …` as usual; `DONE R-14 …` when the acceptance passes. (The other direction is
+   `owner=B covering=G` — the fields simply swap.)
 2. `docs/03-LADDER.md` → the `COVERS` block under the `STATE` line: one line —
    `R-14 · owner G · covered by B since <UTC> · scope <files> · back-to-owner: <acceptance command>`.
 3. The covered row's Status cell: tick as usual and add the marker — `[x] (cover G)`; the Owner
