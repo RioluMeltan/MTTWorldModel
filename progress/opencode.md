@@ -48,3 +48,5 @@ NOTE R-18: MLP trained on 10,000 fixed-probe episodes; 100 held-out worlds: Exac
 DONE R-18 2026-12-17T15:06:58Z afc360b pytest -q 99 passed
 CLAIM R-19 2026-12-17T15:07:24Z
 NOTE R-19: eig_per_cost selector (uniform cost=1; heterogeneous costs parked R-42) + probes_to_decision metric + RESULTS row/section.
+NOTE R-19: RESULTS row eig_per_cost matches eig (3.48 probes, cf_rmse 0, top1 1.0); probes_to_decision mean 5.98; cost-section states net VOI arithmetic and defers dollar anchors to R-27.
+DONE R-19 2026-12-17T15:13:11Z ec2b754 pytest -q 101 passed
