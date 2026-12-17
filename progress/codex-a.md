@@ -23,3 +23,8 @@ BLOCKED R-09 waiting on S1 independent timing (non-author)
 GATE S1 PASSED origin/main 637638e R-01 through R-08 [x]. B independent README demo=8.35788s total=21.060083s. G mini seed 0 budget 6 exit 0 MAP class green, fixture Chrome errors [], 69 passed, verify contracts OK only R-13 stub, eval N=50 B=8 seed=0 identical in 25.8198325s and 37.8175706s. Stage 2 open.
 CLAIM R-09 2026-12-17T07:14:57Z
 NOTE Use demo --serve --scenario all for judge mode. Fixture replay remains read-only.
+DONE R-09 cffa535 73 passed in 10.69s
+NOTE Upstream dc1923f duplicated R-09/R-10. Integrator please deduplicate, retaining completed statuses. Updated only R-09 status cells.
+NOTE Headless Chrome judge mode at widths 1280 and 375: sealed placements, 6 probes, one reveal on demand, reset, errors [].
+BLOCKED R-14 waiting on R-13 (B + O + G)
+BLOCKED R-15 waiting on R-14 (G)
