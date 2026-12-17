@@ -46,3 +46,5 @@ CLAIM R-18 2026-12-17T15:03:56Z
 NOTE R-18: compact pure-numpy amortised posterior MLP over fixed-probe histories; compare ECE/top1 vs ExactBelief on 100 worlds, report verdict either way.
 NOTE R-18: MLP trained on 10,000 fixed-probe episodes; 100 held-out worlds: ExactBelief top1=0.27 ECE=0.155 vs Amortised top1=0.00 ECE=0.966 -> verdict LOSING recorded in RESULTS.md.
 DONE R-18 2026-12-17T15:06:58Z afc360b pytest -q 99 passed
+CLAIM R-19 2026-12-17T15:07:24Z
+NOTE R-19: eig_per_cost selector (uniform cost=1; heterogeneous costs parked R-42) + probes_to_decision metric + RESULTS row/section.
