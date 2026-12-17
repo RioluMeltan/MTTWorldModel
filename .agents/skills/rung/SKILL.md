@@ -35,7 +35,9 @@ description: Use when starting, working on, or finishing a rung in docs/03-LADDE
    Push, open, **squash-merge it yourself** (the leader or integrator may block with a comment).
    Reply in 5 lines: rung id · what passed · what is unverified · next rung · blocker.
 8. **One rung at a time.** Do not open a second branch until the first is merged.
-9. **Was this the stage's last rung?** (every row of the stage is `[x]` or `[!]`): run the gate
+9. **Covered this rung for an absent owner?** Write `covers/<RUNG>.md` from covers/TEMPLATE.md before
+   you close it; record the COVERS line (docs/07 §Cover).
+10. **Was this the stage's last rung?** (every row of the stage is `[x]` or `[!]`): run the gate
    evidence from docs/11-ROADMAP.md, paste its output as a `GATE Sx …` line in progress/<you>.md,
    and rewrite the STATE line to the next stage — that opens it for everyone. If the evidence is not
    green, write `GATE Sx FAILED <what is missing>` and do not open. Skip if the leader posted `HOLD`.

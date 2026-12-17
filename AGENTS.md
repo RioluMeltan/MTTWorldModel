@@ -60,7 +60,8 @@ Skills in `.agents/skills/` load on demand: `rung` (claim → branch → accepta
     only if the leader said `COVER R-xx → <seat>`. Record it in three places in the same commit —
     `progress/<you>.md` (`COVER R-xx <UTC> owner=<G> covering=<B> scope=<files>`), the `COVERS` block
     under the `STATE` line in `docs/03-LADDER.md`, and the ticked row's Status cell as
-    `[x] (cover G)`; commit `[R-xx][cover G] <summary>`. The Owner column is **not** changed. Never
+    `[x] (cover G)`; commit `[R-xx][cover G] <summary>`; and write `covers/R-xx.md` from
+    `covers/TEMPLATE.md` (the returning owner's handback). The Owner column is **not** changed. Never
     edit the covered seat's progress file. When the owner returns it runs the checklist in docs/07
     §Returning — and never redoes a covered rung from scratch.
 

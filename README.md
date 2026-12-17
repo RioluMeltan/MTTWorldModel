@@ -35,9 +35,10 @@ the truth is put next to the inference.
 | `docs/11-ROADMAP.md` | gate-by-gate roadmap from boot to the last rung (R-38): what opens a stage, who opens it, what each seat does next |
 | `docs/RESULTS.md` | generated numbers — the only place a slide number may come from |
 | `docs/adr/` | decisions that changed a contract or the direction |
-| `prompts/` | what to paste to each seat: `01-start-codex-a.md` (generalist), `02-start-codex-b.md` (physics), `03-sync.md`, `04-end.md`, `opencode/` (the user's machine: module prompts + run guide) |
+| `prompts/` | what to paste to each seat: `06-cover.md` / `07-return.md` are the repeatable cover + return templates; `01-start-codex-a.md` (generalist), `02-start-codex-b.md` (physics), `03-sync.md`, `04-end.md`, `opencode/` (the user's machine: module prompts + run guide) |
 | `.agents/skills/` | repo skills (Codex loads them automatically): rung, sync, eval-gate, domain, demo |
 | `progress/` | append-only per-agent logs — the claim ledger |
+| `covers/` | `covers/<RUNG>.md` handbacks written by whoever covers an offline seat's rung (docs/07 §Cover) |
 | `knowledge/` | `SOURCES.md` (K1–K17), `INFORMATION-COST.md`, `GLOSSARY.md`, **`CONCEPTS.md`** — what each seat must be able to explain |
 | `docs/learn/` | per-seat learning PDFs, written at each WRAP so a senior high school student can follow |
 | `bbx/` | the package; `bbx/contracts.py` is the seam |

@@ -3,7 +3,7 @@
 **STATE (the first thing a seat reads; any seat may update it only per the rule below):**
 `STAGE 2 open · gate passed: S1 · next gate: S2 · last evidence: progress/codex-a.md + progress/codex-b.md`
 
-**COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover):**
+**COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
 `R-xx · owner G · covered by B since <UTC> · scope <files> · back-to-owner: <acceptance command>` — _none_
 
 **How to read this file.** Every rung has a permanent ID, one owner, the rungs it depends on, and

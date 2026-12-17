@@ -152,6 +152,9 @@ someone else, a `[!]` cut rung.
 3. The covered row's Status cell: tick as usual and add the marker — `[x] (cover G)`; the Owner
    column is not changed.
 4. Commit prefix `[R-14][cover G] <summary>` (so `git log` shows the cover at a glance).
+5. `covers/R-14.md` from `covers/TEMPLATE.md` — the handback the owner reads on return: what was
+   built, the acceptance output, what was decided, what is unverified. It is part of the cover's
+   definition of done and lives in the same commit.
 
 **Ownership exception.** While a row is covered, the covering seat may edit the covered owner's files
 **only** as far as that rung needs (`git diff --stat` shows only that); it never edits the covered
@@ -164,8 +167,10 @@ that is what stops two seats building the same rung.
 ## Returning after an absence
 A seat that was offline runs this **before** claiming anything:
 1. `git fetch origin && git checkout main && git pull --rebase`; `uv run pytest -q`; `uv run bbx verify`.
-2. Read the `STATE` line and the **`COVERS` block** in `docs/03-LADDER.md`; read the tail of your own
-   `progress/<you>.md` (notes about your rungs from other seats).
+2. Read the `STATE` line and the **`COVERS` block** in `docs/03-LADDER.md`, every `covers/<RUNG>.md`
+   that names you as owner, and the tail of your own `progress/<you>.md` (notes about your rungs from
+   other seats). The cover file is the handback: what was built, the acceptance output, what was
+   decided, what is still open.
 3. `git log --oneline | head -20` — every covered commit carries `[cover <you>]`.
 4. For each covered row: run its acceptance command.
    - **passes** → append `ACK COVER R-14 (B, <sha>) — verified <command>` to `progress/<you>.md` and
@@ -176,6 +181,10 @@ A seat that was offline runs this **before** claiming anything:
    remember claiming may be `[x]` now — read it, do not re-claim.
 6. Re-read all rows you own: some may be `[!]`-cut, reassigned, or advanced. If your queue is empty,
    report `queue empty — awaiting gate` as usual.
+
+**Repeatable prompts.** `prompts/06-cover.md` (what the leader sends the covering seat) and
+`prompts/07-return.md` (what the leader sends the returning owner) — both are templates: fill the
+`<RUNG>`, `<OWNER>`, `<YOU>` placeholders from the ladder. Nothing else is needed in chat.
 
 ## Failure modes we expect (and the antidote in this repo)
 - **Agents re-litigate the design mid-build.** → `docs/08-OPEN-QUESTIONS.md` is the only place a
