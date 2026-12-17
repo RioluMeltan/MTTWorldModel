@@ -51,3 +51,6 @@ NOTE R-08 review: 59 tests passed on main. Live fixture HTTP replay served the c
 BLOCKED R-13 waiting on R-06 (Codex A) and Stage 2. R-06 is waiting on the OpenCode-owned R-03 and R-05 status cells, both still [~] despite merged implementations.
 NOTE R-13 merge preflight against upstream 7cda15c: 64 tests passed in a temporary snapshot. All 2,640 seeded moves and swaps across the 1,320-world family were reproducible and preserved family membership.
 NOTE Leader directed Codex B to commit on main. Seat ownership and stage gates still apply.
+SYNC 2026-12-17T06:55:26Z main=cd9add0 tree=clean
+BLOCKED R-13 waiting on R-06 (claimed by Codex A) and Stage 2. R-03 and R-05 now show complete on upstream main.
+NOTE Demo and learning-pack review: the physics concept table still describes fixed-step sim.DT. The merged simulator advances to collisions and slot boundaries; use that description when preparing the physics pack.
