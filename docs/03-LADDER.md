@@ -20,7 +20,7 @@ The leader may set `[!]` (cut) or `HOLD`; the integrator spot-checks. Nobody wai
 leader opens. Seats obey a `HOLD` / `CUT` / `REASSIGN` line from the leader; the integrator records it.
 
 **Estimate:** S ≤ 1 h · M 2–4 h · L half a day to a day · XL multi-day.
-**Owner:** `O` opencode seat (inference — the user's machine, DeepSeek via OpenCode; `prompts/opencode/`) · `G` generalist (`codex-a`, Codex — product surface) · `B` physics (`codex-b`, Codex) · `I` integrator (`deepseek`, docs only, no code).
+**Owner:** `O` opencode seat (inference + the R-39 UI design pass — the user's machine, DeepSeek via OpenCode; `prompts/opencode/`) · `G` generalist (`codex-a`, Codex — product surface) · `B` physics (`codex-b`, Codex) · `I` integrator (`deepseek`, docs only, no code).
 
 **Ship lines.** A ship line is a state of the *product*, not of the code.
 - **S1** (after R-08) — one command runs the loop; `docs/RESULTS.md` shows the four baselines side by
@@ -97,6 +97,7 @@ can run the demo from the README in under 2 minutes.
 | R-19 | **cost / value of information** — EIG per probe cost + stop rule "remaining uncertainty cannot change the recommended action"; report beside it the anchor's arithmetic: *net VOI = E[decision improvement] − acquisition cost* | G | R-05 | selector `eig_per_cost` in RESULTS.md; new metric `probes_to_decision`; the write-up's economics paragraph quotes only those rows and the R-27 anchor numbers (no invented dollars) | M | [ ] |
 | R-20 | **ablations + report check** — every baseline/ablation in one generated table | G | R-07 | `uv run bbx eval --all --out docs/RESULTS.md` regenerates every number quoted in `docs/00-BRIEF.md` §Evidence; `uv run bbx report-check` exits 0 when they all match and non-zero when one is edited by hand | S | [ ] |
 | R-21 | **second domain** — 6-terminal linear resistor network (≤ 12 candidate topologies × resistances), same `Belief`/`Selector`/`run_episode` | B | R-04 | `uv run bbx eval --domain resistors` writes a RESULTS row set; nothing in `belief.py`/`selectors.py` imports `sim.py` (generality is real, not a fork) | L | [ ] |
+| R-39 | **UI design pass (O, design skills)** — review every judge-facing screen (posterior main · judge-builder · reveal · change warning) against a written checklist and fix what fails; before/after screenshots kept; uses OpenCode's installed design skills (`design`, `design-system`, `ui-styling`, `ui-ux-pro-max`). **Scope exception:** O may edit `bbx/ui/**` and `docs/ui/**` for this rung only (a standing cover-style exception, docs/07 §Cover) | O | R-14, R-15 | (a) `docs/ui/` holds `before-*` and `after-*` PNGs at 1280 and 375 wide for the four screens + an INDEX; (b) the PR body checklist ticked in full: text contrast ≥ 4.5:1 (≥ 3:1 at ≥ 24 px); nothing clipped or overflowing at 375; one primary action per screen; one type scale + one spacing scale, tokens in one place in `bbx/ui/`; state never carried by colour alone; `prefers-reduced-motion` honoured; console errors `[]`; first load < 2 s locally; (c) `uv run bbx demo --scenario all --seed 0` still ≤ 90 s and 60 fps on the demo laptop; (d) a person who has not read the docs operates the judge-builder without help (noted in the PR) | M | [ ] |
 
 **S3 gate:** `uv run bbx report-check` → 0, and someone who is not the author reads the write-up's
 result table and can say what each row compares against.
@@ -126,7 +127,7 @@ Acceptance for every QoL rung: *a judge uses it in the demo without being told i
 |---|---|---|---|---|---|---|
 | R-38 | **final pack & freeze** — the end rung: submission package + learning packs + rehearsal + tag (`docs/09` steps 1–4) | I (with every seat's `FINAL`) | S3 passed (or the leader calls WRAP earlier) | `docs/09` step 3 checklist ticked; `bbx report-check` exits 0; `demo-out/90s.mp4` ≤ 90 s; `docs/learn/*.pdf` exist for every seat; `v<date>` tag pushed; **one** link submitted | M | [ ] |
 
-**R-38 is the last rung.** When it is `[x]` the ladder is done; after that only a demo-breaking fix or a README link changes. The ladder stays open for the future through **Parking** (R-40+) — the leader appends and opens a stage (docs/11).
+**R-38 is the end rung.** When it is `[x]` the ladder is done; after that only a demo-breaking fix or a README link changes. (R-39 exists but sits in **stage 3** — IDs are never renumbered; the tier decides the order, not the number.) The ladder stays open for the future through **Parking** (R-40+) — the leader appends and opens a stage (docs/11).
 
 ## Parking (unplaced ideas)
 **Rule:** a new idea never edits an existing rung. Append it here with the next free ID (R-40+), one
