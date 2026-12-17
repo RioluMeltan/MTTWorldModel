@@ -46,3 +46,6 @@ NOTE R-13 handoff: make_change(enumerate_family()[0], 4, np.random.default_rng(3
 SYNC 2026-12-17T06:38:58Z main=2fd06e7 tree=dirty
 NOTE Current status: R-01, R-02, and R-04 are merged and ticked. R-13 physics is tested locally at 9efa34d with 62 passing tests. End-to-end acceptance and publication await the loop and Stage 2.
 BLOCKED R-13 waiting on R-06 (Codex A) and Stage 2. The leader confirmed R-06 stays with Codex A.
+SYNC 2026-12-17T06:50:52Z main=58246ac tree=clean
+NOTE R-08 review: 59 tests passed on main. Live fixture HTTP replay served the canvas and the unchanged 5-step public trace; /world and /reveal returned 404.
+BLOCKED R-13 waiting on R-06 (Codex A) and Stage 2. R-06 is waiting on the OpenCode-owned R-03 and R-05 status cells, both still [~] despite merged implementations.
