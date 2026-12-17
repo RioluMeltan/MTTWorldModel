@@ -13,6 +13,8 @@ Means over worlds with paired 95% bootstrap intervals (1,000 resamples). ECE use
 | map_only | 7.40000 [6.44000, 8.20000] | 0.20000 [0.10000, 0.32000] | 0.20000 [0.10000, 0.32000] | 0.22364 [0.16443, 0.28468] | 0.24052 [0.18525, 0.29739] | 0.71233 [0.64599, 0.77602] | 0.80000 [0.68000, 0.90000] |
 | disagreement | 5.36000 [4.98000, 5.78000] | 0.92000 [0.84000, 0.98000] | 0.98000 [0.94000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00760 [0.00021, 0.01633] | 1.00000 [1.00000, 1.00000] | 0.38810 [0.28648, 0.49410] |
 | eig | 3.48000 [3.24000, 3.74000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.38143 [0.27781, 0.49178] |
+| random_map_forecast | 7.94000 [7.38000, 8.40050] | 0.30000 [0.18000, 0.42000] | 0.72000 [0.60000, 0.84000] | 0.03727 [0.01184, 0.06922] | 0.04048 [0.01039, 0.07614] | 0.96267 [0.93367, 0.98767] | 0.37973 [0.26134, 0.50215] |
+| eig_map_forecast | 3.48000 [3.24000, 3.74000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.38143 [0.27781, 0.49178] |
 
 identifiability_rate = 0.48000 [0.36000, 0.62000]
 
@@ -27,3 +29,9 @@ Change at step 4; control is the same episode without a change event.
 | change scenario | detected_rate | change_latency | recovery_probes | false_alarm_rate |
 |---|---|---|---|---|
 | change vs control | 0.60000 | 1.23333 | 2.52381 | 0.00000 |
+
+## Forecast ablations
+
+Rows ending in `_map_forecast` use only the most likely world for unseen probe predictions. Each shares its parent row’s observations, posterior and held-out probes, so identification and calibration scores stay the same. The `map_only` baseline collapses the belief after every observation.
+
+<!-- sha256: 09f1486c4ef40ae5ea3b79faee7534b6c0306c748af646e9ddaef704fff279f9 -->

@@ -1,7 +1,10 @@
 """Paired, seeded evaluation over the full public family."""
 
 from dataclasses import replace
+from decimal import Decimal
+from hashlib import sha256
 from pathlib import Path
+import re
 
 import numpy as np
 
@@ -45,10 +48,12 @@ def held_out(traces, probes, rng):
     return result[:20]
 
 
-def _score(trace, prior, held, simulator, hidden, true_class):
+def _score(trace, prior, held, simulator, hidden, true_class, *, point_forecast=False):
     # Commit all predictions before querying judge outcomes. Evaluation-only metadata
     # stays on this local copy and never enters a selector or a replay endpoint.
     row = trace.meta["posteriors"][-1]
+    if point_forecast:
+        row = {max(row, key=row.get): 1.0}
     belief = ExactBelief([prior.worlds[int(i)] for i in row], prior.predictor,
                          np.log(list(row.values())))
     predictions = [predict_counterfactual(belief, p, prior.predictor) for p in held]
@@ -72,7 +77,7 @@ def _cells(values, samples):
 
 
 def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
-             out: str | Path = "docs/RESULTS.md") -> str:
+             out: str | Path = "docs/RESULTS.md", *, all_models: bool = False) -> str:
     """Write the paired comparison with percentile intervals bootstrapped by world."""
     if n_worlds < 1 or budget < 1 or seed < 0:
         raise ValueError("expected positive world count and budget, nonnegative seed")
@@ -91,6 +96,9 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
     change_latencies = []
     false_alarms = []
     scores = {name: [] for name in BASELINES}
+    ablations = ("random", "eig") if all_models else ()
+    for name in ablations:
+        scores[name + "_map_forecast"] = []
     for i, hidden in enumerate(hidden_worlds):
         selectors = {
             "random": RandomSelector(int(np.random.SeedSequence((seed, i, 1)).generate_state(1)[0])),
@@ -106,6 +114,10 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
         held = held_out(traces.values(), probes, np.random.default_rng((seed, i, 2)))
         for name, trace in traces.items():
             scores[name].append(_score(trace, prior, held, sim, hidden, classes[hidden]))
+        for name in ablations:
+            scores[name + "_map_forecast"].append(
+                _score(traces[name], prior, held, sim, hidden, classes[hidden], point_forecast=True)
+            )
 
         event = make_change(hidden, change_at, np.random.default_rng((seed, i, 4)))
         changed = run_episode(hidden, sim, change_eig, family=family, prior=prior,
@@ -162,8 +174,81 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
         f"{false_alarm_rate:.5f} |",
         "",
     ])
+    if all_models:
+        lines.extend([
+            "## Forecast ablations", "",
+            "Rows ending in `_map_forecast` use only the most likely world for unseen "
+            "probe predictions. Each shares its parent row’s observations, posterior and "
+            "held-out probes, so identification and calibration scores stay the same. "
+            "The `map_only` baseline collapses the belief after every observation.", "",
+        ])
     report = "\n".join(lines)
+    report += f"\n<!-- sha256: {sha256(report.encode()).hexdigest()} -->\n"
     path = Path(out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(report, encoding="utf8")
     return report
+
+
+def _numbers(text):
+    # Exclude digits inside names such as top1_acc and rung IDs such as R-13.
+    return re.findall(r"(?<![\w-])-?\d+(?:\.\d+)?(?!\w)", text)
+
+
+def _rows(text):
+    rows = {}
+    for line in text.splitlines():
+        if line.startswith("| "):
+            key, *cells = [s.strip() for s in line.strip("|").split("|")]
+            if key in rows:
+                raise ValueError(f"duplicate row {key}")
+            rows[key] = cells
+    return rows
+
+
+def _compare(label, quoted, expected):
+    if len(quoted) != len(expected):
+        raise ValueError(f"{label}: expected {len(expected)} values, found {len(quoted)}")
+    for value, source in zip(quoted, expected, strict=True):
+        # The brief rounds some bootstrap endpoints to two places.
+        number = Decimal(value)
+        if Decimal(source).quantize(number) != number:
+            raise ValueError(f"{label}: quoted {value}, generated {source}")
+
+
+def check_report(brief: Path, results: Path) -> None:
+    """Check file integrity and each published claim at the precision it quotes."""
+    body, marker, footer = results.read_text(encoding="utf8").rpartition("\n<!-- sha256: ")
+    if not marker or footer.strip() != sha256(body.encode()).hexdigest() + " -->":
+        raise ValueError("results changed or unsigned, regenerate with bbx eval --all")
+    section = brief.read_text(encoding="utf8").partition("## Evidence")[2].split("\n## ", 1)[0]
+    claims = _rows(section)
+    table = _rows(body)
+    config = re.search(r"seed=(\d+)  N=(\d+)  B=(\d+)", body)
+    bootstrap = re.search(r"(\d+)% bootstrap intervals \(([\d,]+) resamples\)", body)
+    rate = re.search(r"identifiability_rate = (.+)", body)
+    if not (config and bootstrap and rate):
+        raise ValueError("missing run metadata or identifiability rate")
+    header = section.partition("Source:")[2].partition("| Claim")[0]
+    _compare("protocol", _numbers(re.sub(r"(?<=\d) (?=\d{3})", "", header)),
+             [*config.groups(), bootstrap[1], bootstrap[2].replace(",", "")])
+    try:
+        if tuple(table["baseline"]) != METRICS:
+            raise ValueError("unexpected metric columns")
+        eig, random, point = ([_numbers(cell) for cell in table[key]]
+                              for key in ("eig", "random", "map_only"))
+        expected = {
+            "C1": [*eig[0], *random[0], config[3], eig[1][0], random[1][0],
+                   eig[2][0], random[2][0]],
+            "C2": [eig[3][0], *point[3], eig[4][0], *point[4], eig[5][0], point[5][0]],
+            "C3": _numbers(rate[1]),
+        }
+        for key, values in expected.items():
+            _compare(key, _numbers(claims[key][1]), values)
+        # The original C4 cell is a placeholder. Check named metrics when quoted.
+        change = dict(zip(table["change scenario"], table["change vs control"], strict=True))
+        cell = claims["C4"][1]
+        labels = re.findall(r"\b(?:detected_rate|change_latency|recovery_probes|false_alarm_rate)\b", cell)
+        _compare("C4", _numbers(cell), [change[name] for name in labels])
+    except (KeyError, IndexError, ArithmeticError) as exc:
+        raise ValueError(f"missing or malformed evidence: {exc}") from exc

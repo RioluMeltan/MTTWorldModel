@@ -1,7 +1,11 @@
+from pathlib import Path
+import re
+
 import numpy as np
 import pytest
 
 from bbx.contracts import EpisodeTrace, ProbeSpace
+from bbx.cli import main
 from bbx.evals import BASELINES, held_out, run_eval
 from bbx.family import enumerate_family
 from bbx.loop import run_episode
@@ -57,3 +61,34 @@ def test_small_eval_repeats(tmp_path, monkeypatch):
     for name in BASELINES:
         assert f"| {name} |" in table
     assert "nan" not in table.lower()
+    expanded = run_eval(3, 2, 1, out, all_models=True)
+    rows = {r.split("|")[1].strip(): r.split("|")[2:-1]
+            for r in expanded.splitlines() if r.startswith("| ")}
+    for name in ("eig", "random"):
+        point = rows[name + "_map_forecast"]
+        assert point[:3] == rows[name][:3]
+        assert point[-1] == rows[name][-1]
+    assert expanded == run_eval(3, 2, 1, out, all_models=True)
+
+
+def test_report_check_rejects_edited_evidence_and_results(tmp_path, capsys):
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    brief = tmp_path / "brief.md"
+    report = tmp_path / "results.md"
+    original = (docs / "00-BRIEF.md").read_text(encoding="utf8")
+    report.write_text((docs / "RESULTS.md").read_text(encoding="utf8"), encoding="utf8")
+    args = ["report-check", "--brief", str(brief), "--results", str(report)]
+    brief.write_text(original, encoding="utf8")
+    assert main(args) == 0
+    head, evidence = original.split("## Evidence", 1)
+    for label in ("Source:", "| C1 |", "| C2 |", "| C3 |"):
+        line = next(s for s in evidence.splitlines() if s.startswith(label))
+        changed = re.sub(r"(?<!\w)\d+(?:\.\d+)?", "999", line, count=1)
+        brief.write_text(head + "## Evidence" + evidence.replace(line, changed), encoding="utf8")
+        assert main(args) == 1
+        assert "failed" in capsys.readouterr().err
+    brief.write_text(original, encoding="utf8")
+    edited = report.read_text(encoding="utf8").replace("seed=", "seed=9", 1)
+    report.write_text(edited, encoding="utf8")
+    assert main(args) == 1
+    assert "changed" in capsys.readouterr().err
