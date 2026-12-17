@@ -37,6 +37,9 @@ def run_episode(
     seed: int = 0,
     change: ChangeEvent | None = None,
     scenario: str = "mini",
+    episode_index: int | None = None,
+    prior: ExactBelief | None = None,
+    map_only: bool = False,
 ) -> EpisodeTrace:
     """Record each decision, noisy observation and posterior in public family order."""
     if change is not None:
@@ -45,8 +48,13 @@ def run_episode(
         raise ValueError("budget must be nonnegative")
     probes = (probe_space or ProbeSpace()).probes()
     sensor = sensor or SensorConfig()
-    rng = np.random.default_rng(seed)
-    belief = _candidate_belief(simulator.simulate_grid(family, probes), probes)
+    rng = np.random.default_rng(seed if episode_index is None else (seed, episode_index))
+    # Evaluation shares the immutable uniform prior and its public grid across episodes.
+    belief = prior if prior is not None else _candidate_belief(
+        simulator.simulate_grid(family, probes), probes
+    )
+    if len(belief.worlds) != len(family):
+        raise ValueError("prior and family must be aligned")
     steps = []
     posteriors = []
     for step in range(1, budget + 1):
@@ -57,7 +65,14 @@ def run_episode(
 
         # Judge boundary. Only the sensor reading goes back to the agent.
         observation = sensor.corrupt(simulator.run(hidden, probe), simulator.board, rng)
+        if observation.timeout:
+            # corrupt() skips noise on timeout. Keep subsequent paired draws aligned.
+            rng.normal(size=3)
         belief = belief.update(probe, observation, sensor)
+        if map_only:
+            point = np.full(len(family), -np.inf)
+            point[belief.map_index()] = 0.0
+            belief = ExactBelief(belief.worlds, belief.predictor, point)
         steps.append(StepRecord(
             step, probe, observation, selector.name, selection.rationale, belief.entropy()
         ))
@@ -66,5 +81,5 @@ def run_episode(
 
     return EpisodeTrace(
         scenario=scenario, seed=seed, steps=tuple(steps),
-        meta={"n_worlds": len(family), "posteriors": posteriors},
+        meta={"n_worlds": len(family), "posteriors": posteriors, "episode_index": episode_index},
     )

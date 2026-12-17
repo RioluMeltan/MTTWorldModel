@@ -1,29 +1,60 @@
-"""Metrics computed from a trace (or a batch of traces). Owner: integrator. R-07, R-20."""
-
-from __future__ import annotations
-
-from typing import Sequence
+"""Evaluation metrics on completed judge-side traces."""
 
 import numpy as np
 
 from .contracts import EpisodeTrace
 
 
-def probes_to_identify(trace: EpisodeTrace, threshold: float = 0.9) -> int | None:
-    """First step at which the MAP posterior crosses `threshold` (None if never)."""
-    raise NotImplementedError("R-07 (integrator): probes_to_identify")
+def probes_to_identify(trace: EpisodeTrace, threshold: float = 0.9) -> int:
+    """First probe reaching threshold on the true class, or budget plus one."""
+    indices = [str(i) for i in trace.meta["true_class"]]
+    rows = trace.meta["posteriors"]
+    for step, row in enumerate(rows, 1):
+        if sum(row.get(i, 0.0) for i in indices) >= threshold:
+            return step
+    return len(rows) + 1
 
 
 def counterfactual_error(predictions: np.ndarray, actuals: np.ndarray) -> float:
-    """RMSE over held-out probes of the posterior-predictive mean vs the true simulator."""
-    raise NotImplementedError("R-07 (integrator): counterfactual_error")
+    """RMSE for a single channel in normalized units."""
+    return float(np.sqrt(np.mean(np.square(predictions - actuals))))
 
 
 def expected_calibration_error(probs: np.ndarray, hits: np.ndarray, bins: int = 10) -> float:
-    """ECE of the MAP confidence against whether the MAP world is the true world."""
-    raise NotImplementedError("R-07 (integrator): expected_calibration_error")
+    """Equal-width confidence bins, with confidence one in the last bin."""
+    if bins < 1 or not probs.size or probs.shape != hits.shape:
+        raise ValueError("expected paired nonempty scores and a positive bin count")
+    indices = np.minimum((probs * bins).astype(int), bins - 1)
+    gaps = np.bincount(indices, weights=probs - hits, minlength=bins)
+    return float(np.abs(gaps).sum() / len(probs))
+
+
+def episode_metrics(trace: EpisodeTrace) -> list[float]:
+    """Per-world scores followed by MAP confidence for cross-world calibration."""
+    k = probes_to_identify(trace)
+    row = trace.meta["posteriors"][-1]
+    best = max(row, key=row.get)
+    records = trace.meta["counterfactuals"]
+    mean = np.array([r["mean"] for r in records])
+    actual = np.array([r["actual"] for r in records])
+    bounds = np.array([r["interval"] for r in records])
+    covered = (bounds[:, :, 0] <= actual) & (actual <= bounds[:, :, 1])
+    width = trace.meta["board_width"]
+    speed = np.array([r["probe"]["speed"] for r in records])
+    return [
+        k, k <= len(trace.steps), int(best) in trace.meta["true_class"],
+        counterfactual_error(mean[:, 0] / width, actual[:, 0] / width),
+        counterfactual_error(mean[:, 1] / speed, actual[:, 1] / speed),
+        float(covered.mean()), row[best],
+    ]
 
 
 def change_latency(trace: EpisodeTrace) -> dict[str, int | None]:
-    """{"detected_after": int|None, "recovered_after": int|None} relative to changed_at."""
-    raise NotImplementedError("R-13 (integrator): change_latency")
+    """Count probes from change to detection and from detection to recovery."""
+    changed, detected, recovered = trace.changed_at, trace.detected_at, trace.recovered_at
+    if changed is None or detected is None:
+        return {"detected_after": None, "recovered_after": None}
+    return {
+        "detected_after": detected - changed,
+        "recovered_after": None if recovered is None else recovered - detected,
+    }
