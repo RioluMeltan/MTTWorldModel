@@ -9,3 +9,4 @@ BLOCKED R-06 waiting on R-03 (O)
 BLOCKED R-06 waiting on R-05 (O)
 NOTE OpenCode reports DONE but both ladder rows remain [~] on origin/main.
 BLOCKED R-07 waiting on R-06 (G)
+DONE R-08 ae19735 59 passed in 0.75s
