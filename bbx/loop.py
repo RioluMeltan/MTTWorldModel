@@ -1,24 +1,34 @@
-"""The closed loop. Owner: integrator (deepseek). Rungs R-06, R-13 hooks.
-
-One episode = the judge's simulator + a belief over `family` + a selector.
-Rules (docs/01-PRINCIPLES.md rule 2): the selector and belief only ever receive observations.
-`hidden` is touched only by this function's judge side.
-"""
+"""Closed-loop experiments. Only the judge runs the sealed world."""
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 
-from .contracts import (ChangeEvent, EpisodeTrace, Probe, ProbeSpace, SensorConfig, Simulator,
-                        WorldSpec)
+from .belief import ExactBelief
+from .contracts import (
+    ChangeEvent, EpisodeTrace, Probe, ProbeSpace, Selector, SensorConfig,
+    Simulator, StepRecord, WorldSpec,
+)
+
+
+def _candidate_belief(grid: np.ndarray, probes: Sequence[Probe]) -> ExactBelief:
+    """Expose public predictions by opaque ID, without simulator or world features."""
+    ids = tuple(WorldSpec(label=f"candidate-{i}") for i in range(len(grid)))
+    rows = {world: i for i, world in enumerate(ids)}
+    cols = {probe: i for i, probe in enumerate(probes)}
+
+    def predict(worlds, actions):
+        return grid[np.ix_([rows[w] for w in worlds], [cols[a] for a in actions])]
+
+    return ExactBelief(ids, predict)
 
 
 def run_episode(
     hidden: WorldSpec,
     simulator: Simulator,
-    selector,
+    selector: Selector,
     *,
     family: Sequence[WorldSpec],
     probe_space: ProbeSpace | None = None,
@@ -28,9 +38,33 @@ def run_episode(
     change: ChangeEvent | None = None,
     scenario: str = "mini",
 ) -> EpisodeTrace:
-    """Run one closed-loop episode and return its trace. R-06 (change: R-13).
+    """Record each decision, noisy observation and posterior in public family order."""
+    if change is not None:
+        raise ValueError("Change events require R-13")
+    if budget < 0:
+        raise ValueError("budget must be nonnegative")
+    probes = (probe_space or ProbeSpace()).probes()
+    sensor = sensor or SensorConfig()
+    rng = np.random.default_rng(seed)
+    belief = _candidate_belief(simulator.simulate_grid(family, probes), probes)
+    steps = []
+    posteriors = []
+    for step in range(1, budget + 1):
+        selection = selector.select(belief, probes, sensor, belief.predictor)
+        probe = selection.probe
+        if probe not in probes:
+            raise ValueError("selector chose a probe outside the allowed space")
 
-    Acceptance: a spy selector asserts it never receives a WorldSpec for the hidden world;
-    with the default scenario `mini` and seed 0, MAP == hidden in <= 6 probes.
-    """
-    raise NotImplementedError("R-06 (integrator): run_episode")
+        # Judge boundary. Only the sensor reading goes back to the agent.
+        observation = sensor.corrupt(simulator.run(hidden, probe), simulator.board, rng)
+        belief = belief.update(probe, observation, sensor)
+        steps.append(StepRecord(
+            step, probe, observation, selector.name, selection.rationale, belief.entropy()
+        ))
+        weights = belief.posterior()
+        posteriors.append({str(i): float(weights[i]) for i in np.flatnonzero(weights)})
+
+    return EpisodeTrace(
+        scenario=scenario, seed=seed, steps=tuple(steps),
+        meta={"n_worlds": len(family), "posteriors": posteriors},
+    )

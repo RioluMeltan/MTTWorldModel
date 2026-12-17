@@ -37,23 +37,41 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "verify":
         return verify()
     if args.cmd == "demo":
-        if args.serve != bool(args.trace):
-            p_demo.error("use --serve together with --trace FILE")
-        if args.serve:
-            import uvicorn
-
+        if args.trace:
+            if not args.serve:
+                p_demo.error("--trace requires --serve")
             from .contracts import EpisodeTrace
-            from .ui import create_app
 
             try:
                 trace = EpisodeTrace.from_json(args.trace.read_text(encoding="utf8"))
             except (OSError, ValueError, TypeError, KeyError) as exc:
                 p_demo.error(f"cannot load trace: {exc}")
-            uvicorn.run(create_app(trace), host="127.0.0.1", port=8000)
-            return 0
-        from .loop import run_episode  # noqa: F401
+        else:
+            import numpy as np
 
-        raise NotImplementedError("R-06 (integrator): bbx demo")
+            from .family import enumerate_family, sample_family
+            from .loop import run_episode
+            from .selectors import ExpectedInfoGainSelector
+            from .sim import BoardSimulator
+
+            if args.scenario != "mini":
+                p_demo.error("only the mini scenario is available")
+            if args.seed < 0 or args.budget < 0:
+                p_demo.error("seed and budget must be nonnegative")
+            hidden = sample_family(1, rng=np.random.default_rng(args.seed))[0]
+            trace = run_episode(
+                hidden, BoardSimulator(), ExpectedInfoGainSelector(),
+                family=enumerate_family(), budget=args.budget, seed=args.seed,
+            )
+        if args.serve:
+            import uvicorn
+
+            from .ui import create_app
+
+            uvicorn.run(create_app(trace), host="127.0.0.1", port=8000)
+        else:
+            print(trace.to_json())
+        return 0
     if args.cmd == "eval":
         from .evals import run_eval
 
