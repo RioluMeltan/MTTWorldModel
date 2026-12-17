@@ -18,3 +18,5 @@ CLAIM R-07 2026-12-17T07:03:29Z
 NOTE Use common unexecuted probes per world, seeded repeats to reach 20 if necessary. MAP-only uses EIG with posterior collapse. Evaluate outside tracked docs per leader ownership rule.
 NOTE Leader authorized CLI-generated docs/RESULTS.md after matching runs. N=50 B=8 seed=0, identical hashes in 25.8198325s and 37.8175706s, repository generation matched in 25.8776844s. K1-K3 not triggered, K4 pending change scenario.
 DONE R-07 53670cd 69 passed in 8.28s
+GATE S1 FAILED missing independent README demo timing under 2 minutes. B recorded mini exit 0 without elapsed time. origin/main fefbbd2 R-01 through R-08 [x]. Local mini exit 0 in 9.616484s, MAP class check green, fixture Chrome errors [], 69 passed, verify contracts OK only R-13 stub. N=50 B=8 seed=0 reports identical under 5 min. Stage 1 retained.
+BLOCKED R-09 waiting on S1 independent timing (non-author)
