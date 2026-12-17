@@ -38,7 +38,7 @@ the truth is put next to the inference.
 | `prompts/` | what to paste to each seat: `01-start-codex-a.md` (generalist), `02-start-codex-b.md` (physics), `03-sync.md`, `04-end.md`, `opencode/` (the user's machine: module prompts + run guide) |
 | `.agents/skills/` | repo skills (Codex loads them automatically): rung, sync, eval-gate, domain, demo |
 | `progress/` | append-only per-agent logs — the claim ledger |
-| `knowledge/` | `SOURCES.md` (K1–K10), `GLOSSARY.md`, **`CONCEPTS.md`** — what each seat must be able to explain |
+| `knowledge/` | `SOURCES.md` (K1–K17), `INFORMATION-COST.md`, `GLOSSARY.md`, **`CONCEPTS.md`** — what each seat must be able to explain |
 | `docs/learn/` | per-seat learning PDFs, written at each WRAP so a senior high school student can follow |
 | `bbx/` | the package; `bbx/contracts.py` is the seam |
 
@@ -46,10 +46,13 @@ the truth is put next to the inference.
 
 ```bash
 uv sync
-uv run pytest          # 19 boot tests
-uv run bbx verify      # contracts OK + which modules are still stubs
-uv run bbx demo --scenario mini --budget 6     # R-06, not yet
-uv run bbx eval --n-worlds 50 --budget 8       # R-07, not yet
+uv run pytest          # 74 tests
+uv run bbx verify      # contracts OK + which modules are implemented / still stubs (1 stub left: changes.py, R-13)
+uv run bbx demo --scenario mini --budget 6     # one closed-loop episode (R-06)
+uv run bbx eval --n-worlds 50 --budget 8 --seed 0   # regenerates docs/RESULTS.md (R-07)
 ```
 
-**Status: boot only (R-00 landed 17 Dec 2026).** Nothing past boot has been built. Next rungs: R-01 (physics), R-08 (generalist), R-03+R-05 (opencode seat, `prompts/opencode/p1-belief-selectors.md`). See `docs/03-LADDER.md`.
+**Status: Stage 2 open (gate S1 passed).** R-00 … R-12 are `[x]`; R-13 (the change beat) is the one
+remaining stub — `changes.py` (`make_change`, physics seat); R-14 and R-15 follow it. 74 tests pass;
+`docs/RESULTS.md` carries the four-baseline table (eig `probes_to_identify` 3.48 vs random 7.94).
+The next gate is **S2 = the MVP**. See `docs/03-LADDER.md` and `docs/11-ROADMAP.md`.
