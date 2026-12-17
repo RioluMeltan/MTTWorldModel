@@ -43,3 +43,5 @@ BLOCKED R-15 pending 60 fps verification and three spoken demo rehearsals on dem
 NOTE Leader directed land R-15 and start Stage 3. Closing by direction with local evidence only. Demo laptop FPS, spoken rehearsals, audience review, submission and WRAP unverified.
 DONE R-15 89e6f26 86 passed in 52.40s
 GATE S2 OVERRIDE by leader, Stage 3 open. Local scripted Chrome 16.15s, 16.10s, 16.60s. Silent MP4 60.20s. No claim of full gate verification.
+CLAIM R-20 2026-12-17T14:47:55.4463921Z
+NOTE --all adds point forecasts using the identical EIG probe history to isolate prediction from probe choice. Report checks current Brief precision and generated file integrity.
