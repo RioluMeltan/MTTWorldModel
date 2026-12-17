@@ -17,6 +17,8 @@ from .family import FamilyConfig, enumerate_family, sample_family
 from .identify import equivalence_classes
 from .loop import SharedEIG, _candidate_belief, run_episode
 from .metrics import change_latency, episode_metrics, expected_calibration_error, probes_to_decision
+from .metrics import change_latency, episode_metrics, expected_calibration_error
+from .resistors import ResistorSimulator, networks
 from .selectors import MaxDisagreementSelector, RandomSelector
 from .sim import BoardSimulator
 from .smc import ParticleBelief
@@ -100,14 +102,21 @@ def _cells(values, samples):
                       for x, lo, hi in zip(values, low, high, strict=True))
 
 
-def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
-             out: str | Path = "docs/RESULTS.md", *, all_models: bool = False) -> str:
-    """Write the paired comparison with percentile intervals bootstrapped by world."""
-    if n_worlds < 1 or budget < 1 or seed < 0:
-        raise ValueError("expected positive world count and budget, nonnegative seed")
-    hidden_worlds = sample_family(n_worlds, rng=np.random.default_rng((seed, 0)))
-    family = enumerate_family()
-    sim = BoardSimulator()
+def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
+    """Use the same prior, loop, selectors and scoring for both domains."""
+    rng = np.random.default_rng((seed, 0))
+    if resistors:
+        family = networks()
+        sim = ResistorSimulator()
+        # The finite second domain is smaller than the default episode count.
+        hidden_worlds = []
+        while len(hidden_worlds) < n_worlds:
+            hidden_worlds.extend(family[i] for i in rng.permutation(len(family)))
+        hidden_worlds = hidden_worlds[:n_worlds]
+    else:
+        hidden_worlds = sample_family(n_worlds, rng=rng)
+        family = enumerate_family()
+        sim = BoardSimulator()
     probes = ProbeSpace().probes()
     prior = _candidate_belief(sim.simulate_grid(family, probes), probes)
     groups = equivalence_classes(prior.worlds, probes, prior.predictor)
@@ -149,6 +158,8 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
                 _score(traces[name], prior, held, sim, hidden, classes[hidden], point_forecast=True)
             )
 
+        if resistors:
+            continue  # No board-specific change injection in a static circuit.
         event = make_change(hidden, change_at, np.random.default_rng((seed, i, 4)))
         changed = run_episode(hidden, sim, change_eig, family=family, prior=prior,
                               budget=budget, seed=seed, episode_index=i,
@@ -164,7 +175,44 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
             change_recovered.append(latency["recovered_after"])
         false_alarms.append(bool(control.meta["invalid_steps"]))
 
-    lines = [
+    if resistors:
+        lines = [
+            "## Resistors", "",
+            f"seed={seed}  N={n_worlds} episodes  B={budget}  bbx={__version__}  "
+            f"networks={len(family)}  terminal classes={len(groups)}", "",
+            "Six terminals, chain, ring, star and equivalent mesh. Edge resistances are "
+            "0.2, 0.35 and 0.5 kΩ, multiplied by six for the mesh. "
+            "Seeded permutations repeat with independent episode noise. Paired 95% bootstrap "
+            "intervals resample episodes, not distinct topologies (1,000 resamples).", "",
+            "Drive from nodes 0–2 to nodes 3–5 at 2, 3 or 4 mA. Observe nodes 0–2 relative "
+            "to the return. Held-out errors use node 0 voltage divided by 12 V and node 1 "
+            "voltage divided by drive current (kΩ). Coverage uses all three channels.", "",
+            "| resistor baseline | probes_to_identify | solved@B | top1_acc | "
+            "cf_rmse_V0_full_scale | cf_rmse_V1_per_mA_kΩ | cf_coverage | ece |",
+            "|" + "---|" * (1 + len(METRICS)),
+        ]
+    else:
+        lines = _board_header(n_worlds, budget, seed, family)
+    draws = np.random.default_rng((seed, 3)).integers(n_worlds, size=(1000, n_worlds))
+    prefix = "resistors/" if resistors else ""
+    for name, rows in scores.items():
+        data = np.asarray(rows, dtype=float)
+        samples = np.array([_summary(data[d]) for d in draws])
+        lines.append(f"| {prefix}{name} | {_cells(_summary(data), samples)} |")
+    ambiguous = np.array([len(classes[w]) > 1 for w in hidden_worlds])
+    rate = _cells([ambiguous.mean()], ambiguous[draws].mean(axis=1, keepdims=True))
+    if resistors:
+        lines.extend(["", f"resistors/identifiability_rate = {rate}", ""])
+        if all(row[0] == 1 for rows in scores.values() for row in rows):
+            lines.extend(["All methods reached the true terminal class on the first probe "
+                          "in every episode. This run cannot establish a probe-count advantage.", ""])
+        return "\n".join(lines)
+    return _board_report(lines, rate, change_at, change_latencies, change_recovered,
+                         change_detected, false_alarms, all_models)
+
+
+def _board_header(n_worlds, budget, seed, family):
+    return [
         "# BLACK BOX evaluation", "",
         f"seed={seed}  N={n_worlds}  B={budget}  bbx={__version__}  worlds={len(family)}",
         "", f"Family configuration `{FamilyConfig()}`", "",
@@ -173,13 +221,10 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
         "| baseline | " + " | ".join(METRICS) + " |",
         "|" + "---|" * (1 + len(METRICS)),
     ]
-    draws = np.random.default_rng((seed, 3)).integers(n_worlds, size=(1000, n_worlds))
-    for name, rows in scores.items():
-        data = np.asarray(rows, dtype=float)
-        samples = np.array([_summary(data[d]) for d in draws])
-        lines.append(f"| {name} | {_cells(_summary(data), samples)} |")
-    ambiguous = np.array([len(classes[w]) > 1 for w in hidden_worlds])
-    rate = _cells([ambiguous.mean()], ambiguous[draws].mean(axis=1, keepdims=True))
+
+
+def _board_report(lines, rate, change_at, change_latencies, change_recovered,
+                  change_detected, false_alarms, all_models):
     mean_latency = (
         f"{float(np.mean(change_latencies)):.5f}" if change_latencies else "—"
     )
@@ -259,9 +304,34 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
             "held-out probes, so identification and calibration scores stay the same. "
             "The `map_only` baseline collapses the belief after every observation.", "",
         ])
-    report = "\n".join(lines)
-    report += f"\n<!-- sha256: {sha256(report.encode()).hexdigest()} -->\n"
+    return "\n".join(lines)
+
+
+def _verified_body(path):
+    body, marker, footer = path.read_text(encoding="utf8").rpartition("\n<!-- sha256: ")
+    if not marker or footer.strip() != sha256(body.encode()).hexdigest() + " -->":
+        raise ValueError("results changed or unsigned, regenerate with bbx eval --all")
+    return body
+
+
+def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
+             out: str | Path = "docs/RESULTS.md", *, all_models: bool = False,
+             domain: str = "board") -> str:
+    """Generate both domains with --all, or refresh just the resistor section."""
+    if n_worlds < 1 or budget < 1 or seed < 0:
+        raise ValueError("expected positive world count and budget, nonnegative seed")
     path = Path(out)
+    if domain == "resistors":
+        existing = _verified_body(path) if path.exists() and path.stat().st_size else ""
+        report = existing.partition("## Resistors")[0].rstrip()
+    elif domain == "board":
+        report = _evaluate(n_worlds, budget, seed, all_models)
+    else:
+        raise ValueError(f"unknown domain: {domain}")
+    if domain == "resistors" or all_models:
+        circuit = _evaluate(n_worlds, budget, seed, all_models, resistors=True)
+        report = (report.rstrip() + "\n\n" if report else "") + circuit
+    report += f"\n<!-- sha256: {sha256(report.encode()).hexdigest()} -->\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(report, encoding="utf8")
     return report
@@ -295,9 +365,7 @@ def _compare(label, quoted, expected):
 
 def check_report(brief: Path, results: Path) -> None:
     """Check file integrity and each published claim at the precision it quotes."""
-    body, marker, footer = results.read_text(encoding="utf8").rpartition("\n<!-- sha256: ")
-    if not marker or footer.strip() != sha256(body.encode()).hexdigest() + " -->":
-        raise ValueError("results changed or unsigned, regenerate with bbx eval --all")
+    body = _verified_body(results)
     section = brief.read_text(encoding="utf8").partition("## Evidence")[2].split("\n## ", 1)[0]
     claims = _rows(section)
     table = _rows(body)

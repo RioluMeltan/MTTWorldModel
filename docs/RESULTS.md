@@ -66,3 +66,24 @@ Amortised posterior verdict: losing.
 Rows ending in `_map_forecast` use only the most likely world for unseen probe predictions. Each shares its parent row’s observations, posterior and held-out probes, so identification and calibration scores stay the same. The `map_only` baseline collapses the belief after every observation.
 
 <!-- sha256: 2d582fefceb86738d64087862a2274a54a4f88d6360f4fd4cf0a28e96c046570 -->
+## Resistors
+
+seed=0  N=50 episodes  B=8  bbx=0.0.1  networks=12  terminal classes=9
+
+Six terminals, chain, ring, star and equivalent mesh. Edge resistances are 0.2, 0.35 and 0.5 kΩ, multiplied by six for the mesh. Seeded permutations repeat with independent episode noise. Paired 95% bootstrap intervals resample episodes, not distinct topologies (1,000 resamples).
+
+Drive from nodes 0–2 to nodes 3–5 at 2, 3 or 4 mA. Observe nodes 0–2 relative to the return. Held-out errors use node 0 voltage divided by 12 V and node 1 voltage divided by drive current (kΩ). Coverage uses all three channels.
+
+| resistor baseline | probes_to_identify | solved@B | top1_acc | cf_rmse_V0_full_scale | cf_rmse_V1_per_mA_kΩ | cf_coverage | ece |
+|---|---|---|---|---|---|---|---|
+| resistors/random | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.26000 [0.19000, 0.32000] |
+| resistors/fixed | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.26000 [0.19000, 0.32000] |
+| resistors/map_only | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] |
+| resistors/disagreement | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.26000 [0.19000, 0.32000] |
+| resistors/eig | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.26000 [0.19000, 0.32000] |
+
+resistors/identifiability_rate = 0.52000 [0.38000, 0.64000]
+
+All methods reached the true terminal class on the first probe in every episode. This run cannot establish a probe-count advantage.
+
+<!-- sha256: 60a9a50490fbe09518872bda4f661ece401434c38cec93e33eb98e1d1cf75ed0 -->

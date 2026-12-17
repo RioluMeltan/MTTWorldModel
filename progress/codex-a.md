@@ -47,3 +47,8 @@ CLAIM R-20 2026-12-17T14:47:55.4463921Z
 NOTE --all adds point forecasts using the identical EIG probe history to isolate prediction from probe choice. Report checks current Brief precision and generated file integrity.
 DONE R-20 194c48e 87 passed in 31.99s
 NOTE eval --all --out docs/RESULTS.md N=50 budget=8 seed=0 matched independent generation. report-check exit 0, edited Brief C1 and changed RESULTS copies each exit 1. C4 still a stale placeholder in Brief, integrator please update. K2 caution: eig vs eig_map_forecast tied at published precision. Do not attribute map_only differences solely to prediction. S3 still requires N=100 and remaining seat evidence.
+COVER R-21 2026-12-17T15:05:51Z owner=B covering=G scope=bbx/resistors.py, bbx/cli.py, bbx/evals.py, tests/test_metrics.py, docs/RESULTS.md (generated) gate=uv run bbx eval --domain resistors
+CLAIM R-21 2026-12-17T15:05:51Z
+NOTE Leader requested cover if unclaimed. Use equivalent star and mesh networks alongside chain and ring. Preserve signed board report when generating resistor rows.
+DONE R-21 51ce818 89 passed in 38.48s (cover B)
+NOTE uv run bbx eval --domain resistors exit 0, seed=0 N=50 episodes B=8. Three matching reports. All methods reached true terminal class on first probe, no active-probe advantage established. report-check OK. Handback covers/R-21.md, B to ACK.
