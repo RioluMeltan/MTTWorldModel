@@ -21,3 +21,5 @@ DONE R-07 53670cd 69 passed in 8.28s
 GATE S1 FAILED missing independent README demo timing under 2 minutes. B recorded mini exit 0 without elapsed time. origin/main fefbbd2 R-01 through R-08 [x]. Local mini exit 0 in 9.616484s, MAP class check green, fixture Chrome errors [], 69 passed, verify contracts OK only R-13 stub. N=50 B=8 seed=0 reports identical under 5 min. Stage 1 retained.
 BLOCKED R-09 waiting on S1 independent timing (non-author)
 GATE S1 PASSED origin/main 637638e R-01 through R-08 [x]. B independent README demo=8.35788s total=21.060083s. G mini seed 0 budget 6 exit 0 MAP class green, fixture Chrome errors [], 69 passed, verify contracts OK only R-13 stub, eval N=50 B=8 seed=0 identical in 25.8198325s and 37.8175706s. Stage 2 open.
+CLAIM R-09 2026-12-17T07:14:57Z
+NOTE Use demo --serve --scenario all for judge mode. Fixture replay remains read-only.
