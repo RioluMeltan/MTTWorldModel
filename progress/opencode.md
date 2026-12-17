@@ -20,3 +20,9 @@ SYNC 2026-12-17T06:59:56Z main=e39c49d tree=clean
 CLAIM R-10 2026-12-17T06:59:56Z
 NOTE R-10: leader directed start after R-06 merged; O code side in belief.py, G wiring/UI still pending.
 NOTE R-10 handoff: bbx.belief.predict_counterfactual(probe, predictor, sensor) + complete_counterfactual ready; loop.meta["counterfactuals"] (G) and RESULTS.md counterfactual_rmse (R-07) still pending.
+SYNC 2026-12-17T07:11:51Z main=06b887e tree=clean
+NOTE R-10: leader directed finishing loop wiring on this branch; run_episode commits 3 unexecuted-probe predictions before sim runs; RESULTS.md already carries cf_rmse_x/cf_rmse_speed from R-07.
+DONE R-10 2026-12-17T07:12:33Z 1303100 pytest -q 70 passed
+CLAIM R-13 2026-12-17T07:13:16Z
+NOTE R-13: O owns mismatch detection logic; changes.py (B) and loop/UI wiring (G) remain pending.
+NOTE R-13 handoff: bbx.belief.predictive_p_value(belief, probe, obs, sensor) + is_model_invalid(..., alpha=1e-3) ready; evaluate before belief.update, then reset/recover on flag.
