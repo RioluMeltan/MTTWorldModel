@@ -12,3 +12,5 @@ BLOCKED R-07 waiting on R-06 (G)
 DONE R-08 ae19735 59 passed in 0.75s
 NOTE Leader requested commits directly on main.
 CLAIM R-06 2026-12-17T06:54:43Z
+NOTE Mini uses seeded sample_family, uniform full family and EIG. Seed 0 MAP in true equivalence class after 6 probes. Chrome replay errors [].
+DONE R-06 76606f0 61 passed in 8.28s
