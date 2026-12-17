@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_demo = sub.add_parser("demo", help="run one closed-loop episode")
     p_demo.add_argument("--scenario", default="mini")
-    p_demo.add_argument("--budget", type=int, default=6)
+    p_demo.add_argument("--budget", type=int, default=None)
     p_demo.add_argument("--seed", type=int, default=0)
     p_demo.add_argument("--serve", action="store_true", help="serve replay or --scenario all judge UI")
     p_demo.add_argument("--trace", type=Path, help="EpisodeTrace JSON for --serve")
@@ -37,6 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "verify":
         return verify()
     if args.cmd == "demo":
+        budget = args.budget if args.budget is not None else (
+            8 if args.scenario in ("change", "control") else 6
+        )
         if args.trace:
             if not args.serve:
                 p_demo.error("--trace requires --serve")
@@ -47,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
             except (OSError, ValueError, TypeError, KeyError) as exc:
                 p_demo.error(f"cannot load trace: {exc}")
         elif args.scenario == "all" and args.serve:
-            if args.seed < 0 or args.budget < 1:
+            if args.seed < 0 or budget < 1:
                 p_demo.error("judge mode requires a nonnegative seed and positive budget")
             trace = None
         else:
@@ -58,21 +61,36 @@ def main(argv: list[str] | None = None) -> int:
             from .selectors import ExpectedInfoGainSelector
             from .sim import BoardSimulator
 
-            if args.scenario != "mini":
-                p_demo.error("use --scenario mini or --scenario all --serve")
-            if args.seed < 0 or args.budget < 0:
+            if args.scenario not in ("mini", "change", "control"):
+                p_demo.error("use --scenario mini, change, control or --scenario all --serve")
+            if args.seed < 0 or budget < 0:
                 p_demo.error("seed and budget must be nonnegative")
-            hidden = sample_family(1, rng=np.random.default_rng(args.seed))[0]
-            trace = run_episode(
-                hidden, BoardSimulator(), ExpectedInfoGainSelector(),
-                family=enumerate_family(), budget=args.budget, seed=args.seed,
-            )
+            if args.scenario in ("change", "control"):
+                from .changes import make_change
+
+                family = enumerate_family()
+                hidden = family[0]
+                event = (
+                    make_change(hidden, 4, np.random.default_rng(3))
+                    if args.scenario == "change" else None
+                )
+                trace = run_episode(
+                    hidden, BoardSimulator(), ExpectedInfoGainSelector(),
+                    family=family, budget=budget, seed=args.seed,
+                    change=event, scenario=args.scenario,
+                )
+            else:
+                hidden = sample_family(1, rng=np.random.default_rng(args.seed))[0]
+                trace = run_episode(
+                    hidden, BoardSimulator(), ExpectedInfoGainSelector(),
+                    family=enumerate_family(), budget=budget, seed=args.seed,
+                )
         if args.serve:
             import uvicorn
 
             from .ui import create_app
 
-            app = create_app(trace, seed=args.seed, budget=args.budget)
+            app = create_app(trace, seed=args.seed, budget=budget)
             uvicorn.run(app, host="127.0.0.1", port=8000)
         else:
             print(trace.to_json())

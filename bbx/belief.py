@@ -199,7 +199,7 @@ def is_model_invalid(
     probe: Probe,
     obs: Observation,
     sensor: SensorConfig | None = None,
-    alpha: float = 1e-3,
+    alpha: float = 1e-8,
 ) -> bool:
     """Flag a change when the new observation is too unlikely under the old belief.
 
