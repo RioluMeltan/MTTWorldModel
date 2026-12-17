@@ -92,7 +92,7 @@ can run the demo from the README in under 2 minutes.
 | R-16 | **smc** — particle belief for large / uncountable families (jitter + ESS resampling) | O | R-05 | works with `|family| > 20 000`; on a 2 000-world subset the particle posterior's total-variation distance from exact is < 0.1; eval row `smc` | L | [ ] |
 | R-17 | **surrogate** — learned forward model (MLP over (world, probe) features) trained on ≥ 50 k simulator samples | O | R-04 | eval row `surrogate`: speedup vs analytic `simulate_grid` at the same accuracy (≤ 2× sensor σ). **Report the verdict either way** — losing is a result | L | [ ] |
 | R-18 | **amortised posterior** — `q(world | observation history)` trained on episodes | A | R-17 | ECE and top-1 accuracy vs `ExactBelief` on 100 worlds, both columns in RESULTS.md; verdict recorded either way | L | [ ] |
-| R-19 | **cost / value of information** — EIG per probe cost + stop rule "remaining uncertainty cannot change the recommended action" | G | R-05 | selector `eig_per_cost` in RESULTS.md; new metric `probes_to_decision`; the write-up's economics paragraph quotes only those rows | M | [ ] |
+| R-19 | **cost / value of information** — EIG per probe cost + stop rule "remaining uncertainty cannot change the recommended action"; report beside it the anchor's arithmetic: *net VOI = E[decision improvement] − acquisition cost* | G | R-05 | selector `eig_per_cost` in RESULTS.md; new metric `probes_to_decision`; the write-up's economics paragraph quotes only those rows and the R-27 anchor numbers (no invented dollars) | M | [ ] |
 | R-20 | **ablations + report check** — every baseline/ablation in one generated table | G | R-07 | `uv run bbx eval --all --out docs/RESULTS.md` regenerates every number quoted in `docs/00-BRIEF.md` §Evidence; `uv run bbx report-check` exits 0 when they all match and non-zero when one is edited by hand | S | [ ] |
 | R-21 | **second domain** — 6-terminal linear resistor network (≤ 12 candidate topologies × resistances), same `Belief`/`Selector`/`run_episode` | B | R-04 | `uv run bbx eval --domain resistors` writes a RESULTS row set; nothing in `belief.py`/`selectors.py` imports `sim.py` (generality is real, not a fork) | L | [ ] |
 
@@ -108,7 +108,7 @@ result table and can say what each row compares against.
 | R-24 | **plain-language "why this probe"** — a sentence built only from `Selection.rationale` numbers (no invented numbers) | G | R-08 | the sentence changes when the rationale changes; a test asserts every numeral in it appears in the rationale | M | [ ] |
 | R-25 | **parallel probes** — two simultaneous launches | B | R-04 | contract change first (ADR); the episode still fits the same trace | L | [ ] |
 | R-26 | **3D render** — the box in three.js, lid opens at reveal | G | R-15 | 30 fps; no regression in the 90-second run | L | [ ] |
-| R-27 | **real-anchor slide** — synthetic building-thermal / robot-terrain reskin, labelled synthetic | G | R-19 | one slide, one number from RESULTS.md, the word "synthetic" on it | M | [ ] |
+| R-27 | **real-anchor slide** — underground service-line survey (EPA 2024: $40.50 visual / $371.81 vacuum / $1,490 mechanical per pipe; 100 000 pipes ≈ $30 M) or geothermal ($6–10 M per well; most probable spot ≠ most informative next hole): probes of different cost, a decision at the end | G | R-19 | one slide, one number from RESULTS.md, the words "analogue / synthetic" on it, sources cited [K11][K13], no field-accuracy claim | M | [ ] |
 
 ## Tier 5 — Quality of life (only when ahead of a ship line, never mid-tier)
 
@@ -129,3 +129,18 @@ Acceptance for every QoL rung: *a judge uses it in the demo without being told i
 ## Parking (unplaced ideas)
 **Rule:** a new idea never edits an existing rung. Append it here with the next free ID (R-40+), one
 line, and the integrator places it into a tier or leaves it here. Ideas not in a tier are not work.
+
+- **R-40 — absence / proof of non-existence** (existential uncertainty): an "absent" world + a detection
+  probability — *how many misses before we believe it is gone?* (UK rodent toolkit: confirmation survey
+  ~2 years after; with 30 % detection, 10 independent misses leave 2.8 % conditional). Expressible in
+  our posterior as an equivalence class + detection model. **Post-MVP / future work** — do not build
+  before 28 Dec.
+- **R-41 — destructive probe**: a probe that changes the hidden world as it measures (a cousin of the
+  change beat). Needs a contract change (probe → world perturbation) → ADR first. Future work.
+- **R-42 — heterogeneous probe costs**: a probe-cost field/table (`Probe.cost` or a cost map) so the
+  cost-aware selector is visible in the demo ("$40 vs $1,490 — which do you pay for?"). Contract
+  change → ADR; a January decision, not before the MVP.
+- **R-43 — passive experiments** (OSIRIS-REx): use observations that occur naturally between probes —
+  sometimes the environment is already running experiments for us. Future work.
+- **R-44 — the information-cost research agenda** (12 problems, six kinds of unknowability, five
+  questions: see `knowledge/INFORMATION-COST.md`). A post-hackathon direction, not a rung.

@@ -18,6 +18,7 @@ A doubt goes here, not into a redesign. **Answered 17 Dec** by the user unless m
 | Q11 | What the qualifier wants | **all three** — repo link + video + short write-up (`docs/09-WRAP-UP.md` step 3 produces all three); the organiser is ambiguous | **answered** |
 | Q12 | Who pushes to GitHub | the user (account owner). The integrator commits locally and prints the command; teammates push their own branches. | settled |
 | Q13 | **Concepts / learning material** | every seat's technical concepts must be learnable without notes: list in `knowledge/CONCEPTS.md`, per-seat PDFs at each WRAP in `docs/learn/` — explained so a senior high school student can follow (docs/09 step 4). | **answered — required** |
+| Q14 | The "information cost" brainstorm (17 Dec, teammate; digest `knowledge/INFORMATION-COST.md`) | **Framing adopted:** the VOI sentence in `docs/00-BRIEF.md` §The economic frame; anchors K11–K13 in R-27; C1 marked as prior art (K12) not novelty. **Agenda parked:** R-40…R-44 in Parking + `knowledge/INFORMATION-COST.md`. No rung, domain or date changes. | **answered — leader decision, 17 Dec** |
 
 **Boot scaffold facts (17 Dec):** `.agents/skills/` for repo skills (Codex auto-loads); package name
 `bbx`; `uv` for the environment; ADR-0001/0002/0003; licence MIT; GPU per person recorded above.

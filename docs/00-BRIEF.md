@@ -40,6 +40,29 @@ most distinctive moment ("There are two worlds consistent with everything I obse
 experiment can distinguish them. Give me one additional sensor and I can tell you which is real").
 Protect it: no tier-1 or tier-2 rung may be dropped in a way that removes it.
 
+**Prior art to cite, not to claim:** closed-loop battery optimisation (Stanford et al. 2020 — 224
+fast-charging protocols, 16 days instead of 500+) already shows that AI can cut the number of
+experiments [K12]. So **C1 is a demonstration, not a novelty claim**; the delta we own is C3 (saying
+when no available probe can decide, and naming the one sensor that would) and C4 (noticing the world
+changed).
+
+## The economic frame — the value of the next measurement
+*Net value of information = E[decision improvement] − cost of acquiring it.* A probe is worth paying
+for only if it can change a decision; a probe that cannot change any decision is not worth its cost,
+however informative it sounds. That is the quantity our selector computes — expected information gain
+per unit cost (`eig_per_cost`, R-19) plus the stop rule "stop when the remaining uncertainty cannot
+change the recommended action". C3 is its sharpest form: *no available probe can resolve the two
+surviving worlds; one added sensor can* — a statement about the value of a measurement we do not own
+yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
+is digested in `knowledge/INFORMATION-COST.md` — a post-hackathon research agenda, not a rung.
+
+**The anchor we quote** (a labelled analogue, never an accuracy claim): underground service-line
+surveys (EPA 2024 unit costs: visual check **$40.50**, vacuum excavation **$371.81**, mechanical
+excavation **$1,490** per pipe — a city with 100 000 lines is ≈ **$30 M** of inspection at $300 each
+[K11]) and geothermal exploration (DOE historical estimate **$6–10 M** per well; *the most probable
+spot is not the most informative next hole* [K13]). Both have the shape of our board: probes of
+different cost and informativeness, a prior from incomplete records, a decision at the end.
+
 ## Why this is not a toy (the "why AI" answer)
 Every claim is a comparison under one protocol: same prior, same budget, same sensor noise, same
 hidden worlds (paired). Baselines: random probing, a fixed probe sequence, and a single-world
@@ -51,8 +74,8 @@ they must beat the analytic baseline on a metric, or they are reported honestly 
 ## What we are deliberately NOT doing
 - No arbitrary judge-drawn worlds — infinite hypothesis space, inference impossible. The grammar is the contract.
 - No GNN / Transformer / LLM stack for its own sake. Tier-3 rungs carry gates.
-- No real landslide / water-network accuracy claim from synthetic data. The real-world anchor is a
-  labelled slide (non-destructive inspection; digital-twin calibration), not a field claim.
+- No real accuracy claim from synthetic data. The real-world anchor is a labelled slide (R-27:
+  underground service-line survey or geothermal — see §The economic frame), not a field claim.
 - No ten modules at 50%. Ship line **S2** (the 90-second demo) is the project; tiers 4–5 are garnish.
 
 ## What the judge sees
