@@ -67,3 +67,7 @@ CLAIM R-13 2026-12-17T13:30:03Z B injection only; Stage 2 open; leader requests 
 DONE R-13 B injection 65fd84c; integration regression in tests/test_changes.py. 80 passed in 26.89s; bbx verify contracts OK, zero stubs. Shared R-13 remains [~] until CLI and evaluation acceptance pass.
 NOTE R-13 handoff fixture: hidden=enumerate_family()[0], make_change(hidden, 4, np.random.default_rng(3)), full default family, ExpectedInfoGainSelector, episode seed=0, budget=8. Direct loop output: changed_at=4 detected_at=6 recovered_at=8 invalid_steps=[6]; matched no-change control invalid_steps=[]. Regression additionally checks final MAP and >=0.9 mass in the new equivalence class. SharedEIG with aligned cached prior passes the same assertions.
 BLOCKED R-13 shared completion: python -m bbx.cli demo --scenario change still rejects the scenario; CLI and change_latency RESULTS generation belong to G. No G or O files edited. B next rung R-21 remains behind Stage 3 gate.
+
+COVER R-14 2026-12-17T14:00:00+00:00 owner=G covering=B scope=bbx/ui/**,bbx/cli.py,tests/test_ui.py gate=uv run bbx demo --scenario all
+CLAIM R-14 2026-12-17T14:00:00+00:00
+NOTE Explicit leader cover authorization; rule 10 and docs/07 Cover arrived in d047a99 and have been read. Baseline 83 passed in 67.10s. Owner remains G; only B progress is updated.
