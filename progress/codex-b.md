@@ -49,3 +49,5 @@ BLOCKED R-13 waiting on R-06 (Codex A) and Stage 2. The leader confirmed R-06 st
 SYNC 2026-12-17T06:50:52Z main=58246ac tree=clean
 NOTE R-08 review: 59 tests passed on main. Live fixture HTTP replay served the canvas and the unchanged 5-step public trace; /world and /reveal returned 404.
 BLOCKED R-13 waiting on R-06 (Codex A) and Stage 2. R-06 is waiting on the OpenCode-owned R-03 and R-05 status cells, both still [~] despite merged implementations.
+NOTE R-13 merge preflight against upstream 7cda15c: 64 tests passed in a temporary snapshot. All 2,640 seeded moves and swaps across the 1,320-world family were reproducible and preserved family membership.
+NOTE Leader directed Codex B to commit on main. Seat ownership and stage gates still apply.
