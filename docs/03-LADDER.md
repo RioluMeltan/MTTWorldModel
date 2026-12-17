@@ -1,7 +1,7 @@
 # 03 · The ladder — the work queue
 
 **STATE (the first thing a seat reads; any seat may update it only per the rule below):**
-`STAGE 2 open · gate passed: S1 · next gate: S2 · last evidence: progress/codex-a.md + progress/codex-b.md`
+`STAGE 3 open · gate passed: S1 · S2 override by leader, demo verification pending · next gate: S3 · last evidence: progress/codex-a.md`
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
 
@@ -88,7 +88,7 @@ can run the demo from the README in under 2 minutes.
 | R-12 | **one-more-sensor** — `sensor_advisor`: rank added observations (a sensor at a spot, a new probe type) that split an unresolved class | O | R-11 | `uv run bbx advise --scenario ambig` prints a ranked list; the top item, simulated, splits the class into singletons (a test asserts it); each entry carries `info_bits` and `cost`; the demo line reads "give me one sensor at (x, y) and I can tell you" | M | [x] |
 | R-13 | **change-beat** — `make_change` (B) + mismatch detection (A) + loop/UI wiring (I) | B + O + G | R-06 | `uv run bbx demo --scenario change`: change applied at step 4; the agent flags the model invalid within **≤ 2 probes** of it; MAP returns to the new world's class within the budget; a control episode with no change produces **zero** invalid flags; `change_latency` reported in RESULTS.md | M | [x] |
 | R-14 | **open-the-box** — reveal view: truth ‖ inferred, structural accuracy, probes used, cf error, unresolved slots shaded | G | R-09, R-13 | `uv run bbx demo --scenario all` → reveal page shows both boards; every number on it is read from the trace/meta (no constants in the page); truth features appear only after `/reveal` | M | [x] |
-| R-15 | **spectacle** — translucent overlay of the top-3 candidate worlds, animated trajectory, camera, reduce-motion fallback | G | R-14 | 60 fps on the demo laptop; `docs/06-DEMO-90S.md` rehearsed 3× back to back, each under 90 s, with no manual fixups. *If S2 lands early, R-26 (three.js box with a lid) is the same rung in the track page's own vocabulary — pull it forward before tier 3* | L | [~] |
+| R-15 | **spectacle** — translucent overlay of the top-3 candidate worlds, animated trajectory, camera, reduce-motion fallback | G | R-14 | 60 fps on the demo laptop; `docs/06-DEMO-90S.md` rehearsed 3× back to back, each under 90 s, with no manual fixups. *If S2 lands early, R-26 (three.js box with a lid) is the same rung in the track page's own vocabulary — pull it forward before tier 3* | L | [x] |
 
 **S2 gate:** record one uninterrupted 90-second run(screen capture) and watch it with the script in
 `docs/06-DEMO-90S.md` open. If a beat is unclear to someone who has not read the docs, it is not done.

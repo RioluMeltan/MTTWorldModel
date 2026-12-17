@@ -40,3 +40,6 @@ CLAIM R-15 2026-12-17T14:30:42.5638997Z
 NOTE R-15 overlay uses public top 3 candidate paths checked against simulator exits, distance playback and reduced motion. Live view hides weights below 0.01% only for display. Demo layout, seal, 4 probes, Test prediction, Predict, Run probe, extra probe advice, Flip hidden switch, 4 more probes including detection, Reveal, Compare baselines. All mode seed 0, switch RNG 3 matches change CLI. Advice uses O extra probe angles, not an invented sensor.
 NOTE R-15 86 passed in 52.40s. Headless Chrome scripted runs 16.15s, 16.10s, 16.60s, no console errors. Reduced motion 0 animation ticks. Silent local walkthrough MP4 60.20s decoded. RTX 4080 Laptop here, not the demo laptop.
 BLOCKED R-15 pending 60 fps verification and three spoken demo rehearsals on demo laptop. S2 remains open pending acceptance and audience review.
+NOTE Leader directed land R-15 and start Stage 3. Closing by direction with local evidence only. Demo laptop FPS, spoken rehearsals, audience review, submission and WRAP unverified.
+DONE R-15 89e6f26 86 passed in 52.40s
+GATE S2 OVERRIDE by leader, Stage 3 open. Local scripted Chrome 16.15s, 16.10s, 16.60s. Silent MP4 60.20s. No claim of full gate verification.
