@@ -10,15 +10,15 @@ from .contracts import Board, Observation, Probe, ProbeSpace, SensorConfig
 ROOT = Path(__file__).resolve().parent.parent
 
 MODULES = [
-    ("bbx/sim.py", "codex-b", "R-01 / R-04"),
-    ("bbx/family.py", "codex-b", "R-02"),
-    ("bbx/changes.py", "codex-b", "R-13"),
-    ("bbx/belief.py", "codex-a", "R-03"),
-    ("bbx/selectors.py", "codex-a", "R-05"),
-    ("bbx/identify.py", "codex-a", "R-11 / R-12"),
-    ("bbx/loop.py", "integrator", "R-06"),
-    ("bbx/metrics.py", "integrator", "R-07"),
-    ("bbx/evals.py", "integrator", "R-07"),
+    ("bbx/sim.py", "B physics", "R-01 / R-04"),
+    ("bbx/family.py", "B physics", "R-02"),
+    ("bbx/changes.py", "B physics", "R-13"),
+    ("bbx/belief.py", "O opencode", "R-03"),
+    ("bbx/selectors.py", "O opencode", "R-05"),
+    ("bbx/identify.py", "O opencode", "R-11 / R-12"),
+    ("bbx/loop.py", "G generalist", "R-06"),
+    ("bbx/metrics.py", "G generalist", "R-07"),
+    ("bbx/evals.py", "G generalist", "R-07"),
 ]
 
 STUB_RE = re.compile(r'raise NotImplementedError\("([^"]+)"\)')
@@ -49,11 +49,11 @@ def self_check() -> None:
 def verify() -> int:
     self_check()
     print(f"bbx verify -- contracts OK, {len(ProbeSpace())} probes in default space")
-    print(f"{'module':22s} {'owner':12s} {'rung':10s} status")
+    print(f"{'module':22s} {'owner':14s} {'rung':10s} status")
     todo = 0
     for rel, owner, rung in MODULES:
         s = _status(ROOT / rel)
         todo += s == "stub"
-        print(f"{rel:22s} {owner:12s} {rung:10s} {s}")
+        print(f"{rel:22s} {owner:14s} {rung:10s} {s}")
     print(f"\n{todo} module(s) still stubbed. Work queue: docs/03-LADDER.md")
     return 0

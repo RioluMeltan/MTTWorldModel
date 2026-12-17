@@ -29,6 +29,7 @@ Skills in `.agents/skills/` load on demand: `rung` (claim → branch → accepta
 | `bbx/sim.py` `bbx/family.py` `bbx/changes.py` `bbx/resistors.py` `tests/test_sim.py` `tests/test_family.py` `tests/test_changes.py` | **B** physics (codex-b) |
 | `bbx/contracts.py` `bbx/verify.py` `tests/test_contracts.py` `tests/test_boot.py` `docs/**` `prompts/**` `.agents/skills/**` `knowledge/**` | **I** integrator — changes go through an ADR; writes no code |
 | `docs/03-LADDER.md` | every seat may edit **only the Status cell of its own rung's row** (and the `STATE` line when closing a stage) |
+| `docs/RESULTS.md` | **generated** by `uv run bbx eval` — the seat that runs the eval writes it (the one carve-out from `docs/**`); nobody hand-edits a number |
 | `progress/<seat>.md` | each seat appends to its own file only |
 
 ## Hard rules
