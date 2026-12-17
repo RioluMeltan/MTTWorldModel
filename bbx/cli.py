@@ -24,7 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     p_demo.add_argument("--scenario", default="mini")
     p_demo.add_argument("--budget", type=int, default=6)
     p_demo.add_argument("--seed", type=int, default=0)
-    p_demo.add_argument("--serve", action="store_true", help="serve a local replay")
+    p_demo.add_argument("--serve", action="store_true", help="serve replay or --scenario all judge UI")
     p_demo.add_argument("--trace", type=Path, help="EpisodeTrace JSON for --serve")
 
     p_eval = sub.add_parser("eval", help="run baselines and write docs/RESULTS.md")
@@ -46,6 +46,10 @@ def main(argv: list[str] | None = None) -> int:
                 trace = EpisodeTrace.from_json(args.trace.read_text(encoding="utf8"))
             except (OSError, ValueError, TypeError, KeyError) as exc:
                 p_demo.error(f"cannot load trace: {exc}")
+        elif args.scenario == "all" and args.serve:
+            if args.seed < 0 or args.budget < 1:
+                p_demo.error("judge mode requires a nonnegative seed and positive budget")
+            trace = None
         else:
             import numpy as np
 
@@ -55,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
             from .sim import BoardSimulator
 
             if args.scenario != "mini":
-                p_demo.error("only the mini scenario is available")
+                p_demo.error("use --scenario mini or --scenario all --serve")
             if args.seed < 0 or args.budget < 0:
                 p_demo.error("seed and budget must be nonnegative")
             hidden = sample_family(1, rng=np.random.default_rng(args.seed))[0]
@@ -68,7 +72,8 @@ def main(argv: list[str] | None = None) -> int:
 
             from .ui import create_app
 
-            uvicorn.run(create_app(trace), host="127.0.0.1", port=8000)
+            app = create_app(trace, seed=args.seed, budget=args.budget)
+            uvicorn.run(app, host="127.0.0.1", port=8000)
         else:
             print(trace.to_json())
         return 0

@@ -7,6 +7,7 @@ from collections.abc import Sequence
 import numpy as np
 
 from .belief import ExactBelief, complete_counterfactual, predict_counterfactual
+from .selectors import ExpectedInfoGainSelector
 from .contracts import (
     ChangeEvent, EpisodeTrace, Probe, ProbeSpace, Selector, SensorConfig,
     Simulator, StepRecord, WorldSpec,
@@ -23,6 +24,27 @@ def _candidate_belief(grid: np.ndarray, probes: Sequence[Probe]) -> ExactBelief:
         return grid[np.ix_([rows[w] for w in worlds], [cols[a] for a in actions])]
 
     return ExactBelief(ids, predict)
+
+
+class SharedEIG:
+    """Reuse the identical first decision and omit zero-mass rows only for scoring."""
+
+    name = "eig"
+
+    def __init__(self, prior):
+        self.prior = prior
+        self.first = None
+        self.selector = ExpectedInfoGainSelector()
+
+    def select(self, belief, probes, sensor, predictor):
+        if belief is self.prior:
+            if self.first is None:
+                self.first = self.selector.select(belief, probes, sensor, predictor)
+            return self.first
+        weights = belief.posterior()
+        active = np.flatnonzero(weights)
+        view = ExactBelief([belief.worlds[i] for i in active], predictor, np.log(weights[active]))
+        return self.selector.select(view, probes, sensor, predictor)
 
 
 def run_episode(

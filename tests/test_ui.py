@@ -1,11 +1,18 @@
 import json
 import math
+import socket
+import threading
+import time
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 import pytest
+import uvicorn
 
 from bbx.cli import main
 from bbx.contracts import EpisodeTrace, ProbeSpace
+from bbx.ui import create_app
 
 FIXTURE = Path(__file__).parent / "fixtures" / "trace_mini.json"
 
@@ -34,3 +41,62 @@ def test_serve_trace(monkeypatch):
 
     monkeypatch.setattr("uvicorn.run", check)
     assert main(["demo", "--serve", "--trace", str(FIXTURE)]) == 0
+
+
+@pytest.fixture
+def judge():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        base = f"http://127.0.0.1:{sock.getsockname()[1]}"
+        server = uvicorn.Server(uvicorn.Config(create_app(budget=1), log_level="error"))
+        worker = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        worker.start()
+        try:
+            deadline = time.monotonic() + 10
+            while not server.started:
+                assert worker.is_alive() and time.monotonic() < deadline
+                time.sleep(.01)
+
+            def request(path, body=None):
+                data = json.dumps(body).encode() if body is not None else None
+                req = Request(base + path, data, {"Content-Type": "application/json"})
+                with urlopen(req, timeout=60) as response:
+                    return json.load(response)
+
+            yield request
+        finally:
+            server.should_exit = True
+            worker.join(timeout=5)
+
+
+def test_judge_seal_and_reveal(judge):
+    import numpy as np
+
+    from bbx.contracts import SensorConfig, WorldSpec
+    from bbx.family import enumerate_family
+    from bbx.sim import BoardSimulator
+
+    with pytest.raises(HTTPError) as exc:
+        judge("/reveal")
+    assert exc.value.code == 409
+    layout = {"peg": 1, "wall": 4, "friction": 9}
+    for invalid in [dict(layout, peg=4), dict(layout, wall=12), dict(layout, peg=True),
+                    dict(layout, extra=3), {"peg": 1}]:
+        with pytest.raises(HTTPError) as exc:
+            judge("/world", invalid)
+        assert exc.value.code == 422
+    sealed = judge("/world", layout)
+    assert sealed == judge("/world")
+    assert sealed["sealed"]
+    public = judge("/trace")
+    for obj in (sealed, public):
+        assert all(word not in json.dumps(obj) for word in ("peg", "wall", "friction", "slot"))
+    trace = EpisodeTrace.from_json(json.dumps(public))
+    truth = WorldSpec.from_dict(judge("/reveal"))
+    assert truth in enumerate_family()
+    assert {f.kind: f.slot for f in truth.features} == layout
+    sim = BoardSimulator()
+    step, = trace.steps
+    assert step.observation == SensorConfig().corrupt(
+        sim.run(truth, step.probe), sim.board, np.random.default_rng(trace.seed)
+    )

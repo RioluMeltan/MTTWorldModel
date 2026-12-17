@@ -10,9 +10,9 @@ from .belief import ExactBelief, complete_counterfactual, predict_counterfactual
 from .contracts import ProbeSpace, Selection
 from .family import FamilyConfig, enumerate_family, sample_family
 from .identify import equivalence_classes
-from .loop import _candidate_belief, run_episode
+from .loop import SharedEIG, _candidate_belief, run_episode
 from .metrics import episode_metrics, expected_calibration_error
-from .selectors import ExpectedInfoGainSelector, MaxDisagreementSelector, RandomSelector
+from .selectors import MaxDisagreementSelector, RandomSelector
 from .sim import BoardSimulator
 
 METRICS = ("probes_to_identify", "solved@B", "top1_acc", "cf_rmse_x",
@@ -30,27 +30,6 @@ class FixedSelector:
         selection = Selection(probes[self.index % len(probes)], {"index": self.index})
         self.index += 1
         return selection
-
-
-class _SharedEIG:
-    """Reuse the identical first decision and omit zero-mass rows only for scoring."""
-
-    name = "eig"
-
-    def __init__(self, prior):
-        self.prior = prior
-        self.first = None
-        self.selector = ExpectedInfoGainSelector()
-
-    def select(self, belief, probes, sensor, predictor):
-        if belief is self.prior:
-            if self.first is None:
-                self.first = self.selector.select(belief, probes, sensor, predictor)
-            return self.first
-        weights = belief.posterior()
-        active = np.flatnonzero(weights)
-        view = ExactBelief([belief.worlds[i] for i in active], predictor, np.log(weights[active]))
-        return self.selector.select(view, probes, sensor, predictor)
 
 
 def held_out(traces, probes, rng):
@@ -103,7 +82,7 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
     prior = _candidate_belief(sim.simulate_grid(family, probes), probes)
     groups = equivalence_classes(prior.worlds, probes, prior.predictor)
     classes = {family[i]: group for group in groups for i in group}
-    eig = _SharedEIG(prior)
+    eig = SharedEIG(prior)
     scores = {name: [] for name in BASELINES}
     for i, hidden in enumerate(hidden_worlds):
         selectors = {

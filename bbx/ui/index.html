@@ -6,6 +6,19 @@
 <title>Black Box · Episode replay</title>
 <style>
 * { box-sizing:border-box }
+[hidden] { display:none!important }
+#builder,#truth { margin-top:24px }
+.board { display:grid; gap:8px; margin:20px auto; max-width:700px }
+.board>* { min-width:0; aspect-ratio:1.55; background:#203243; color:#9db3c4; border-radius:8px;
+  display:grid; place-items:center; padding:0; font-size:clamp(12px,2vw,18px) }
+.board button:hover,.board button:focus-visible { outline:2px solid #69f2cf }
+[data-kind=peg] { background:#69f2cf; color:#09211d }
+[data-kind=wall] { background:#ffb66d; color:#321c04 }
+[data-kind=friction] { background:#c2affe; color:#28134d }
+#tools { display:flex; gap:8px; justify-content:center; flex-wrap:wrap }
+#tools button { padding:10px }
+#tools button[aria-pressed=false] { background:#203243; color:#c4d6e4 }
+#notice { display:block; margin-top:10px; color:#ffb66d }
 body { margin:0 auto; max-width:1160px; padding:3vw; background:#0a1016; color:#edf4fa; font:16px system-ui }
 header,nav,.line { display:flex; align-items:center; justify-content:space-between; gap:12px }
 header { padding-bottom:22px; border-bottom:1px solid #34414a }
@@ -32,7 +45,18 @@ progress { display:block; width:100%; height:10px; accent-color:#69f2cf }
 <header><strong>BLACK BOX</strong><small id="source"></small></header>
 <h1 id="title">Loading episode…</h1>
 <small id="caption"></small>
-<main>
+<output id="notice" role="status"></output>
+<section id="builder" hidden>
+<div id="tools"></div>
+<div class="board" id="layout"></div>
+<nav><small id="hint"></small><button id="seal">SEAL</button></nav>
+</section>
+<section id="truth" hidden>
+<h2>Inside the box</h2>
+<div class="board" id="actual"></div>
+<button id="again">Build another</button>
+</section>
+<main hidden>
 <section>
 <h2>Candidate worlds</h2>
 <canvas width="1100" height="600" aria-label="Candidate probabilities by world index"></canvas>
@@ -55,7 +79,97 @@ function line(parent, label, value) {
   parent.append(row);
 }
 
+const main = document.querySelector('main');
+const symbols = {peg:'● Peg', wall:'■ Wall', friction:'▧ Friction'};
+async function request(path, options) {
+  const response = await fetch(path, {cache:'no-store', ...options});
+  if (!response.ok) throw Error('Request failed. Check the board or reload the episode.');
+  return response.json();
+}
+function board(target, geometry, layout, choose) {
+  const grid = byId(target);
+  grid.replaceChildren();
+  grid.style.gridTemplateColumns = 'repeat('+geometry.cols+',1fr)';
+  for (let i=0; i<geometry.rows*geometry.cols; i++) {
+    const cell = document.createElement(choose ? 'button' : 'div');
+    const kind = Object.keys(layout).find(key => layout[key] === i);
+    cell.textContent = symbols[kind] || String(i+1);
+    if (kind) cell.dataset.kind = kind;
+    if (choose) {
+      cell.setAttribute('aria-label','Position '+(i+1)+(kind ? ', '+kind : ''));
+      cell.onclick = () => choose(i);
+    }
+    grid.append(cell);
+  }
+}
+async function build() {
+  const geometry = await request('/world');
+  const layout = {};
+  let selected = 'peg';
+  main.hidden = byId('truth').hidden = true;
+  byId('actual').replaceChildren();
+  byId('builder').hidden = false;
+  byId('source').textContent = 'Judge / build';
+  byId('title').textContent = 'Build the hidden world';
+  byId('caption').textContent = 'Place each object in a different position. Select an object again to move it.';
+  function draw() {
+    const tools = byId('tools');
+    tools.replaceChildren();
+    for (const [key,label] of Object.entries(symbols)) {
+      const button = document.createElement('button');
+      button.dataset.kind = key;
+      button.textContent = label + (key in layout ? ' ✓' : '');
+      button.setAttribute('aria-pressed',key === selected);
+      button.onclick = () => { selected = key; draw(); };
+      tools.append(button);
+    }
+    board('layout',geometry,layout,i => {
+      if (Object.values(layout).includes(i)) {
+        selected = Object.keys(layout).find(key => layout[key] === i);
+      } else {
+        layout[selected] = i;
+        selected = Object.keys(symbols).find(key => !(key in layout)) || selected;
+      }
+      draw();
+    });
+    byId('seal').disabled = Object.keys(layout).length !== Object.keys(symbols).length;
+    byId('hint').textContent = byId('seal').disabled ? 'Place the '+selected : 'Ready to seal';
+  }
+  draw();
+  byId('seal').onclick = async () => {
+    byId('builder').hidden = true;
+    byId('layout').replaceChildren();
+    byId('title').textContent = 'Box sealed';
+    byId('caption').textContent = 'Running probes…';
+    byId('notice').textContent = '';
+    try {
+      const sealed = await request('/world',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(layout)});
+      const trace = await request('/trace');
+      if (trace.meta.revision !== sealed.revision) throw Error('Board replaced. Please reload.');
+      byId('seal').onclick = null;
+      byId('tools').replaceChildren();
+      replay(trace);
+    } catch (error) {
+      await build();
+      byId('notice').textContent = error.message;
+    }
+  };
+}
+async function reveal(revision) {
+  const truth = await request('/reveal?expected='+revision);
+  const geometry = await request('/world');
+  board('actual',geometry,Object.fromEntries(truth.features.map(f => [f.kind,f.slot])));
+  byId('truth').hidden = false;
+  byId('again').onclick = () => build().catch(fail);
+  byId('title').textContent = 'Box opened';
+  byId('caption').textContent = 'The judge’s layout is now visible.';
+  byId('source').textContent = 'Judge / reveal';
+  main.hidden = true;
+  window.scrollTo(0,0);
+}
 function replay({scenario, steps, meta}) {
+  main.hidden = false;
   // Sparse maps keyed by zero-based family index. The prior is uniform.
   const n = meta.n_worlds;
   if (!Number.isInteger(n) || n < 1 || meta.posteriors?.length !== steps.length)
@@ -118,14 +232,14 @@ function replay({scenario, steps, meta}) {
     byId('back').disabled = !k;
     byId('back').onclick = () => show(k-1);
     byId('next').disabled = !steps.length;
-    byId('next').textContent = k === steps.length ? 'Restart' : 'Next probe';
-    byId('next').onclick = () => show(k === steps.length ? 0 : k+1);
+    const last = k === steps.length;
+    const open = last && scenario === 'all' && meta.revision;
+    byId('next').textContent = open ? 'Reveal' : last ? 'Restart' : 'Next probe';
+    byId('next').onclick = () => open ? reveal(meta.revision).catch(fail) : show(last ? 0 : k+1);
   }
   show(0);
 }
-fetch('/trace').then(r => r.json()).then(replay).catch(error => {
-  byId('title').textContent = 'Cannot replay episode';
-  byId('caption').textContent = error.message;
-});
+function fail(error) { byId('notice').textContent = error.message; }
+request('/trace').then(trace => trace ? replay(trace) : build()).catch(fail);
 </script>
 </html>
