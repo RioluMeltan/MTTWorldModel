@@ -52,3 +52,4 @@ CLAIM R-21 2026-12-17T15:05:51Z
 NOTE Leader requested cover if unclaimed. Use equivalent star and mesh networks alongside chain and ring. Preserve signed board report when generating resistor rows.
 DONE R-21 51ce818 89 passed in 38.48s (cover B)
 NOTE uv run bbx eval --domain resistors exit 0, seed=0 N=50 episodes B=8. Three matching reports. All methods reached true terminal class on first probe, no active-probe advantage established. report-check OK. Handback covers/R-21.md, B to ACK.
+SYNC 2026-12-17T15:32:14Z main=27c0903 tree=clean
