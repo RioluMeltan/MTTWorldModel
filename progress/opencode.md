@@ -42,3 +42,5 @@ CLAIM R-17 2026-12-17T14:58:53Z
 NOTE R-17: pure-numpy MLP surrogate over (world, probe) features, trained on >=50k simulator pairs; report speedup/accuracy verdict either way.
 NOTE R-17: MLP (128,64) trained on 50,000 simulator pairs; held-out 100 worlds: RMSE (0.971,0.350,0.681) vs 2σ threshold (0.1,0.1,0.06), speedup 7.10x; verdict LOSING reported honestly in docs/RESULTS.md.
 DONE R-17 2026-12-17T15:03:20Z 5b06ce1 pytest -q 96 passed
+CLAIM R-18 2026-12-17T15:03:56Z
+NOTE R-18: compact pure-numpy amortised posterior MLP over fixed-probe histories; compare ECE/top1 vs ExactBelief on 100 worlds, report verdict either way.
