@@ -19,6 +19,7 @@ from .metrics import change_latency, episode_metrics, expected_calibration_error
 from .selectors import MaxDisagreementSelector, RandomSelector
 from .sim import BoardSimulator
 from .smc import ParticleBelief
+from .surrogate import default_surrogate
 
 METRICS = ("probes_to_identify", "solved@B", "top1_acc", "cf_rmse_x",
            "cf_rmse_speed", "cf_coverage", "ece")
@@ -177,6 +178,24 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
         "|---|---|---|---|---|",
         f"| change vs control | {detected_rate:.5f} | {mean_latency} | {mean_recovery} | "
         f"{false_alarm_rate:.5f} |",
+        "",
+    ])
+    surrogate = default_surrogate()
+    sm = surrogate.metadata
+    rmse = sm.get("prediction_rmse", [float("nan")] * 3)
+    threshold = sm.get("accuracy_threshold", [float("nan")] * 3)
+    lines.extend([
+        "## surrogate",
+        "",
+        f"MLP trained on {sm.get('n_samples', '—')} simulator pairs; held-out "
+        f"{sm.get('heldout_worlds', '—')} worlds; required channel RMSE <= 2x sensor sigma "
+        f"({threshold[0]:g}, {threshold[1]:g}, {threshold[2]:g}).",
+        "",
+        "| surrogate metric | speedup | heldout_rmse_x | heldout_rmse_speed | heldout_rmse_time | accuracy_ok | verdict |",
+        "|---|---|---|---|---|---|---|",
+        f"| surrogate | {float(sm.get('speedup', 0.0)):.4f}x | {rmse[0]:.5f} | "
+        f"{rmse[1]:.5f} | {rmse[2]:.5f} | {bool(sm.get('accuracy_ok', False))} | "
+        f"{sm.get('verdict', 'losing')} |",
         "",
     ])
     if all_models:

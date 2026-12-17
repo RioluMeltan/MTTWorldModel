@@ -31,8 +31,16 @@ Change at step 4; control is the same episode without a change event.
 |---|---|---|---|---|
 | change vs control | 0.60000 | 1.23333 | 2.52381 | 0.00000 |
 
+## surrogate
+
+MLP trained on 50000 simulator pairs; held-out 100 worlds; required channel RMSE <= 2x sensor sigma (0.1, 0.1, 0.06).
+
+| surrogate metric | speedup | heldout_rmse_x | heldout_rmse_speed | heldout_rmse_time | accuracy_ok | verdict |
+|---|---|---|---|---|---|---|
+| surrogate | 7.0970x | 0.97134 | 0.34979 | 0.68097 | False | losing |
+
 ## Forecast ablations
 
 Rows ending in `_map_forecast` use only the most likely world for unseen probe predictions. Each shares its parent row’s observations, posterior and held-out probes, so identification and calibration scores stay the same. The `map_only` baseline collapses the belief after every observation.
 
-<!-- sha256: 3732cec6ac6719715eaa7909839a0265e601a5331f746b432d9689337cac9572 -->
+<!-- sha256: 23a4d43c57e9c3f75222da267df6f7276f2c3521bb215d1a51f9932d331c08f7 -->
