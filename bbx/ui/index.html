@@ -8,6 +8,13 @@
 * { box-sizing:border-box }
 [hidden] { display:none!important }
 #builder,#truth { margin-top:24px }
+#comparison,#scores { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px }
+#scores { grid-template-columns:repeat(3,minmax(0,1fr)); margin:22px 0; padding:18px 0; border-block:1px solid #34414a }
+#scores .line { display:grid; gap:8px; margin:0; color:#acbfce }
+#scores b { font:600 26px system-ui }
+.board .uncertain { background-image:repeating-linear-gradient(135deg,#08142355 0 5px,transparent 5px 10px);
+  outline:2px dashed #ffb66d; outline-offset:-2px }
+@media(max-width:780px){#comparison,#scores{grid-template-columns:1fr;gap:12px}#scores .line{display:flex}}
 .board { display:grid; gap:8px; margin:20px auto; max-width:700px }
 .board>* { min-width:0; aspect-ratio:1.55; background:#203243; color:#9db3c4; border-radius:8px;
   display:grid; place-items:center; padding:0; font-size:clamp(12px,2vw,18px) }
@@ -60,8 +67,12 @@ progress { display:block; width:100%; height:10px; accent-color:#69f2cf }
 <nav><small id="hint"></small><button id="seal">SEAL</button></nav>
 </section>
 <section id="truth" hidden>
-<h2>Inside the box</h2>
-<div class="board" id="actual"></div>
+<div id="comparison">
+<div><h2>Judge’s board</h2><div class="board" id="actual"></div></div>
+<div><h2>Most likely board</h2><div class="board" id="inferred"></div></div>
+</div>
+<small id="uncertainty"></small>
+<div id="scores"></div>
 <button id="again">Build another</button>
 </section>
 <main hidden>
@@ -101,7 +112,7 @@ function board(target, geometry, layout, choose) {
   for (let i=0; i<geometry.rows*geometry.cols; i++) {
     const cell = document.createElement(choose ? 'button' : 'div');
     const kind = Object.keys(layout).find(key => layout[key] === i);
-    cell.textContent = symbols[kind] || String(i+1);
+    cell.textContent = symbols[kind] || (choose ? String(i+1) : '·');
     if (kind) cell.dataset.kind = kind;
     if (choose) {
       cell.setAttribute('aria-label','Position '+(i+1)+(kind ? ', '+kind : ''));
@@ -116,6 +127,9 @@ async function build() {
   let selected = 'peg';
   main.hidden = byId('truth').hidden = true;
   byId('actual').replaceChildren();
+  byId('inferred').replaceChildren();
+  byId('scores').replaceChildren();
+  byId('notice').textContent = '';
   byId('builder').hidden = false;
   byId('source').textContent = 'Judge / build';
   byId('title').textContent = 'Build the hidden world';
@@ -166,13 +180,29 @@ async function build() {
 }
 async function reveal(revision) {
   const truth = await request('/reveal?expected='+revision);
-  const geometry = await request('/world');
-  board('actual',geometry,Object.fromEntries(truth.features.map(f => [f.kind,f.slot])));
+  const {meta,geometry} = truth;
+  const layout = world => Object.fromEntries(world.features.map(f => [f.kind,f.slot]));
+  board('actual',geometry,layout(truth));
+  board('inferred',geometry,layout(meta.inferred));
+  for (const index of meta.unresolved) {
+    const cell = byId('inferred').children[index];
+    cell.classList.add('uncertain');
+    cell.setAttribute('aria-label',cell.textContent+' unresolved');
+  }
+  const percent = value => value.toLocaleString('en-US',{style:'percent',maximumFractionDigits:1});
+  byId('uncertainty').textContent = meta.unresolved.length
+    ? 'Striped positions have less than '+percent(meta.support_threshold)+' support for the state shown.'
+    : 'Every position has at least '+percent(meta.support_threshold)+' support for the state shown.';
+  const scores = byId('scores');
+  scores.replaceChildren();
+  line(scores,'Structural accuracy',percent(meta.structural_accuracy));
+  line(scores,'Probes used',meta.probes_used);
+  line(scores,'Exit RMSE · '+meta.counterfactual_count+' unseen probes',meta.exit_rmse?.toFixed(3) ?? 'Unavailable');
   byId('truth').hidden = false;
   byId('challenge').hidden = true;
   byId('again').onclick = () => build().catch(fail);
   byId('title').textContent = 'Box opened';
-  byId('caption').textContent = 'The judge’s layout is now visible.';
+  byId('caption').textContent = 'Structural accuracy counts objects placed in the correct position.';
   byId('source').textContent = 'Judge / reveal';
   main.hidden = true;
   window.scrollTo(0,0);

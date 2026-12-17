@@ -107,6 +107,21 @@ def test_judge_seal_and_reveal(judge):
         judge(f"/predict?expected={revision}", choice)
     assert exc.value.code == 409
     truth = WorldSpec.from_dict(judge("/reveal"))
+    with pytest.raises(HTTPError) as exc:
+        judge(f"/reveal?expected={revision+1}")
+    assert exc.value.code == 409
+    revealed = judge(f"/reveal?expected={revision}")
+    assert WorldSpec.from_dict(revealed) == truth
+    meta = revealed["meta"]
+    row = trace.meta["posteriors"][-1]
+    family = enumerate_family()
+    best = family[int(max(row, key=row.get))]
+    assert WorldSpec.from_dict(meta["inferred"]) == best
+    assert meta["probes_used"] == len(trace.steps)
+    assert meta["structural_accuracy"] == len(set(best.features) & set(truth.features)) / len(truth.features)
+    errors = [r["mean"][0] - r["actual"][0] for r in judge("/trace")["meta"]["counterfactuals"]]
+    assert meta["exit_rmse"] == pytest.approx(np.sqrt(np.mean(np.square(errors))))
+    assert "inferred" not in judge("/trace")["meta"]
     assert truth in enumerate_family()
     assert {f.kind: f.slot for f in truth.features} == layout
     sim = BoardSimulator()
@@ -118,3 +133,17 @@ def test_judge_seal_and_reveal(judge):
     assert step.observation == SensorConfig().corrupt(
         sim.run(truth, step.probe), sim.board, np.random.default_rng(trace.seed)
     )
+
+
+def test_reveal_shades_only_disputed_positions():
+    from bbx.family import enumerate_family
+    from bbx.ui import reveal_meta
+
+    family = enumerate_family()[:2]
+    trace = EpisodeTrace("all", 0, meta={"posteriors": [{"0": .6, "1": .4}], "counterfactuals": []})
+    result = reveal_meta(trace, family, family[1])
+    assert set(result["unresolved"]) == {2, 3}
+    assert result["structural_accuracy"] == pytest.approx(2/3)
+    assert result["exit_rmse"] is None
+    trace.meta["posteriors"] = [{"0": 1.0}]
+    assert reveal_meta(trace, family, family[0])["unresolved"] == []

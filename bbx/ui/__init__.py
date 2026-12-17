@@ -29,6 +29,30 @@ class ProbeChoice(BaseModel):
     speed: float
 
 
+def reveal_meta(trace, family, truth):
+    """Judge-only summary. A position is resolved at 90% support for its MAP state."""
+    row = trace.meta["posteriors"][-1]
+    best = family[int(max(row, key=row.get))]
+    support_threshold = 0.9
+    disagreement = {}
+    for index, weight in row.items():
+        # Count each disputed position once, including object versus empty.
+        differences = set(best.features).symmetric_difference(family[int(index)].features)
+        for slot in {feature.slot for feature in differences}:
+            disagreement[slot] = disagreement.get(slot, 0.0) + weight
+    records = trace.meta["counterfactuals"]
+    errors = [r["mean"][0] - r["actual"][0] for r in records]
+    return {
+        "inferred": best.to_dict(),
+        "structural_accuracy": len(set(best.features) & set(truth.features)) / len(truth.features),
+        "unresolved": sorted(i for i, p in disagreement.items() if 1 - p < support_threshold),
+        "support_threshold": support_threshold,
+        "probes_used": len(trace.steps),
+        "counterfactual_count": len(records),
+        "exit_rmse": float(np.sqrt(np.mean(np.square(errors)))) if errors else None,
+    }
+
+
 def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int = 6) -> FastAPI:
     app = FastAPI(openapi_url=None)
     payload = trace.to_json() if trace is not None else "null"
@@ -125,6 +149,10 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
             if hidden is None or (expected is not None and expected != revision):
                 raise HTTPException(409, "No matching sealed episode.")
             response.headers["Cache-Control"] = "no-store"
-            return hidden.to_dict()
+            result = hidden.to_dict()
+            if expected is not None:
+                result["meta"] = reveal_meta(current, family, hidden)
+                result["geometry"] = {"cols": sim.board.cols, "rows": sim.board.rows}
+            return result
 
     return app

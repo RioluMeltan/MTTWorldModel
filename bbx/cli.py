@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
                 trace = EpisodeTrace.from_json(args.trace.read_text(encoding="utf8"))
             except (OSError, ValueError, TypeError, KeyError) as exc:
                 p_demo.error(f"cannot load trace: {exc}")
-        elif args.scenario == "all" and args.serve:
+        elif args.scenario == "all":
             if args.seed < 0 or budget < 1:
                 p_demo.error("judge mode requires a nonnegative seed and positive budget")
             trace = None
@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
             from .sim import BoardSimulator
 
             if args.scenario not in ("mini", "change", "control"):
-                p_demo.error("use --scenario mini, change, control or --scenario all --serve")
+                p_demo.error("use --scenario mini, change, control or all")
             if args.seed < 0 or budget < 0:
                 p_demo.error("seed and budget must be nonnegative")
             if args.scenario in ("change", "control"):
@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
                     hidden, BoardSimulator(), ExpectedInfoGainSelector(),
                     family=enumerate_family(), budget=budget, seed=args.seed,
                 )
-        if args.serve:
+        if args.serve or trace is None:
             import uvicorn
 
             from .ui import create_app
