@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
-from .belief import ExactBelief
+from .belief import ExactBelief, complete_counterfactual, predict_counterfactual
 from .contracts import (
     ChangeEvent, EpisodeTrace, Probe, ProbeSpace, Selector, SensorConfig,
     Simulator, StepRecord, WorldSpec,
@@ -79,7 +79,25 @@ def run_episode(
         weights = belief.posterior()
         posteriors.append({str(i): float(weights[i]) for i in np.flatnonzero(weights)})
 
+    executed = {step.probe for step in steps}
+    unexecuted = [probe for probe in probes if probe not in executed]
+    selected = unexecuted[:3]
+    # Commit posterior-predictive predictions before the judge runs the simulator.
+    predictions = [
+        predict_counterfactual(belief, probe, belief.predictor, sensor)
+        for probe in selected
+    ]
+    counterfactuals = [
+        complete_counterfactual(prediction, simulator.run(hidden, probe))
+        for prediction, probe in zip(predictions, selected, strict=True)
+    ]
+
     return EpisodeTrace(
         scenario=scenario, seed=seed, steps=tuple(steps),
-        meta={"n_worlds": len(family), "posteriors": posteriors, "episode_index": episode_index},
+        meta={
+            "n_worlds": len(family),
+            "posteriors": posteriors,
+            "episode_index": episode_index,
+            "counterfactuals": counterfactuals,
+        },
     )

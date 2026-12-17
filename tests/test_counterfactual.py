@@ -10,6 +10,8 @@ import pytest
 from bbx.belief import ExactBelief, complete_counterfactual, predict_counterfactual
 from bbx.contracts import EpisodeTrace, Observation, Probe, ProbeSpace, SensorConfig, WorldSpec
 from bbx.family import enumerate_family, sample_family
+from bbx.loop import run_episode
+from bbx.selectors import RandomSelector
 from bbx.sim import BoardSimulator
 
 Z90 = 1.6448536269514722
@@ -111,3 +113,29 @@ def test_three_counterfactual_entries_roundtrip_in_episode_meta():
     assert roundtrip == trace
     for entry in roundtrip.meta["counterfactuals"]:
         assert {"probe", "mean", "interval", "actual"} <= set(entry)
+
+
+def test_run_episode_publishes_at_least_three_unexecuted_counterfactuals():
+    family = enumerate_family()[:4]
+    hidden = family[2]
+    sim = BoardSimulator()
+    trace = run_episode(
+        hidden,
+        sim,
+        RandomSelector(seed=0),
+        family=family,
+        budget=2,
+        seed=0,
+    )
+    records = trace.meta["counterfactuals"]
+    assert len(records) >= 3
+    executed = {step.probe for step in trace.steps}
+    allowed = set(ProbeSpace().probes())
+    for record in records:
+        assert {"probe", "mean", "interval", "actual"} <= set(record)
+        probe = Probe.from_dict(record["probe"])
+        assert probe in allowed and probe not in executed
+        assert len(record["mean"]) == 3
+        assert len(record["interval"]) == 3
+        np.testing.assert_allclose(record["actual"], sim.run(hidden, probe).vector(), atol=1e-9)
+    EpisodeTrace.from_json(trace.to_json())
