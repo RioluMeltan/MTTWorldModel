@@ -56,3 +56,7 @@ BLOCKED R-13 waiting on R-06 (claimed by Codex A) and Stage 2. R-03 and R-05 now
 NOTE Demo and learning-pack review: the physics concept table still describes fixed-step sim.DT. The merged simulator advances to collisions and slot boundaries; use that description when preparing the physics pack.
 SYNC 2026-12-17T06:57:31Z main=6429354 tree=clean
 NOTE Reviewed the information-cost update. Destructive probes remain parked; current physics acceptance and R-13 dependencies are unchanged.
+SYNC 2026-12-17T07:01:22Z main=e39c49d tree=clean
+NOTE Reviewed merged R-06 against physics: uv sync succeeded; 61 passed in 13.86s; bbx verify contracts OK; mini demo budget 6 exited 0. The loop tests verify MAP membership in the true equivalence class and the hidden-world boundary.
+NOTE R-13 integration seam: run_episode currently rejects non-null ChangeEvent explicitly. Prepared injection remains local; O detection and G loop wiring are still needed for end-to-end acceptance.
+BLOCKED R-13 waiting on Stage 2; R-06 is now complete, but R-07 and S1 evidence remain pending. Open-stage physics queue empty; no Codex A assignments taken over.
