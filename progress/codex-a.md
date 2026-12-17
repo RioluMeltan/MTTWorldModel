@@ -32,3 +32,5 @@ NOTE R-10 G UI wired on top of O loop records. Predict commits in trace before R
 NOTE R-13 G wiring against ChangeEvent and O detector on main, waiting on B make_change for live scenario.
 NOTE R-13 G loop/UI handles supplied ChangeEvent. 74 passed in 12.08s. Repeated-probe test: switch after 4, invalid and recovered at 5, control no flags. Chrome verified warning and recovery. Shared acceptance still pending generator, CLI and evaluation.
 BLOCKED R-13 waiting on R-13 make_change (B)
+NOTE R-13 verified 83 passed, 0 stubs. Change at 4 detected at 6 recovered at 8 MAP class correct, control 0 flags.
+REOPEN R-14 2026-12-17T14:24:30.2346347Z B claim ec542c5 only, no handback. demo --scenario all exited 2. Returning G extending existing reveal per docs/07.
