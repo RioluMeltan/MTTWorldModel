@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import ast
 
 import numpy as np
 import pytest
@@ -12,6 +13,66 @@ from bbx.loop import run_episode
 from bbx.metrics import change_latency, counterfactual_error, expected_calibration_error, probes_to_identify
 from bbx.selectors import RandomSelector
 from bbx.sim import BoardSimulator
+
+
+def test_resistor_physics_and_identifiability():
+    from bbx.contracts import Simulator
+    from bbx.identify import equivalence_classes
+    from bbx.resistors import ResistorSimulator, networks
+
+    sim = ResistorSimulator()
+    assert isinstance(sim, Simulator)
+    family = networks()
+    assert len(set(family)) == 12
+    probes = ProbeSpace().probes()
+    grid = sim.simulate_grid(family, probes)
+    assert grid.shape == (12, 27, 3)
+    assert grid.dtype == np.float64
+    for i, world in enumerate(family):
+        kind, scale = world.label.split(":")
+        for j, probe in enumerate(probes):
+            np.testing.assert_allclose(grid[i, j], sim.run(world, probe).vector())
+            # The driving-point voltage is independently calculable by series
+            # and parallel reduction, including the two paths around a ring.
+            hops = 3 + ProbeSpace().angles.index(probe.angle) - probe.entry
+            factor = {"chain": hops, "ring": hops * (6 - hops) / 6, "star": 2, "mesh": 2}
+            expected = probe.speed * float(scale) * factor[kind]
+            assert grid[i, j, probe.entry] == pytest.approx(expected)
+    # 2 mA from node 0 to node 3, 0.2 kOhm per chain edge.
+    np.testing.assert_allclose(grid[0, 0], [1.2, .8, .4])
+    np.testing.assert_allclose(grid[:, 2], 2 * grid[:, 0])
+    classes = equivalence_classes(family, probes, sim.simulate_grid)
+    assert sorted(map(len, classes)) == [1] * 6 + [2] * 3
+    assert all({"star", "mesh"} == {family[i].label.split(":")[0] for i in group}
+               for group in classes if len(group) == 2)
+
+
+def test_resistor_cli_and_shared_inference(tmp_path, monkeypatch):
+    from bbx import evals
+    calls = []
+
+    def observe(*args, **kwargs):
+        trace = run_episode(*args, **kwargs)
+        assert args[0].label not in trace.to_json()
+        calls.append(args[2].name)
+        return trace
+
+    monkeypatch.setattr(evals, "run_episode", observe)
+    out = tmp_path / "results.md"
+    command = ["eval", "--domain", "resistors", "--n-worlds", "3", "--out", str(out)]
+    assert main(command) == 0
+    assert len(calls) == 3 * len(BASELINES)
+    first = out.read_bytes()
+    assert main(command) == 0
+    assert first == out.read_bytes()
+    for name in BASELINES:
+        assert f"| resistors/{name} |" in first.decode()
+    for module in ("belief", "selectors"):
+        source = Path(evals.__file__).with_name(module + ".py").read_text(encoding="utf8")
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                names = [getattr(node, "module", None) or "", *(a.name for a in node.names)]
+                assert all("sim" not in name.split(".") for name in names)
 
 
 def test_identification_uses_class_mass_and_budget_penalty():
@@ -69,6 +130,14 @@ def test_small_eval_repeats(tmp_path, monkeypatch):
         assert point[:3] == rows[name][:3]
         assert point[-1] == rows[name][-1]
     assert expanded == run_eval(3, 2, 1, out, all_models=True)
+    board, marker, _ = expanded.partition("## Resistors")
+    assert marker and "| resistors/eig_map_forecast |" in expanded
+    refreshed = run_eval(3, 2, 1, out, domain="resistors")
+    assert refreshed.startswith(board + marker)
+    assert refreshed.count(marker) == 1
+    out.write_text(refreshed.replace("seed=1", "seed=2"), encoding="utf8")
+    with pytest.raises(ValueError, match="results changed"):
+        run_eval(3, 2, 1, out, domain="resistors")
 
 
 def test_report_check_rejects_edited_evidence_and_results(tmp_path, capsys):

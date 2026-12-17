@@ -33,6 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     p_eval.add_argument("--seed", type=int, default=0)
     p_eval.add_argument("--out", default="docs/RESULTS.md")
     p_eval.add_argument("--all", action="store_true", help="include forecast ablations")
+    p_eval.add_argument("--domain", choices=("board", "resistors"), default="board")
     check = sub.add_parser("report-check", help="compare Brief evidence with generated results")
     check.add_argument("--brief", type=Path, default=Path("docs/00-BRIEF.md"))
     check.add_argument("--results", type=Path, default=Path("docs/RESULTS.md"))
@@ -102,8 +103,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "eval":
         from .evals import run_eval
 
-        run_eval(n_worlds=args.n_worlds, budget=args.budget, seed=args.seed, out=args.out,
-                 all_models=args.all)
+        try:
+            run_eval(n_worlds=args.n_worlds, budget=args.budget, seed=args.seed, out=args.out,
+                     all_models=args.all, domain=args.domain)
+        except ValueError as exc:
+            p_eval.error(str(exc))
         return 0
     if args.cmd == "report-check":
         from .evals import check_report
