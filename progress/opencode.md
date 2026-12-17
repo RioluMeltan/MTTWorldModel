@@ -29,3 +29,6 @@ NOTE R-13 handoff: bbx.belief.predictive_p_value(belief, probe, obs, sensor) + i
 SYNC 2026-12-17T13:33:38Z main=addf8ac tree=clean
 NOTE R-13 finish: added CLI change/control scenarios, generated change_latency table in RESULTS.md (detected_rate 0.60, change_latency 1.23333, recovery 2.52381, false_alarm_rate 0.00000), lowered detector alpha to 1e-8.
 DONE R-13 2026-12-17T13:42:32Z d62576f pytest -q 83 passed
+SYNC 2026-12-17T14:48:28Z main=7332d27 tree=clean
+CLAIM R-39 2026-12-17T14:48:28Z
+NOTE R-39: UI design pass per prompts/opencode/p3-ui-design-pass.md; design skills loaded.
