@@ -1,7 +1,7 @@
 # 03 · The ladder — the work queue
 
 **STATE (the first thing a seat reads; any seat may update it only per the rule below):**
-`STAGE 1 open · gate passed: — · next gate: S1 · last evidence: —`
+`STAGE 2 open · gate passed: S1 · next gate: S2 · last evidence: progress/codex-a.md + progress/codex-b.md`
 
 **How to read this file.** Every rung has a permanent ID, one owner, the rungs it depends on, and
 a *falsifiable* acceptance test. Work top to bottom inside a tier; a rung is claimable when its
