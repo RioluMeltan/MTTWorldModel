@@ -17,7 +17,6 @@ from .family import FamilyConfig, enumerate_family, sample_family
 from .identify import equivalence_classes
 from .loop import SharedEIG, _candidate_belief, run_episode
 from .metrics import change_latency, episode_metrics, expected_calibration_error, probes_to_decision
-from .metrics import change_latency, episode_metrics, expected_calibration_error
 from .resistors import ResistorSimulator, networks
 from .selectors import MaxDisagreementSelector, RandomSelector
 from .sim import BoardSimulator
@@ -208,7 +207,7 @@ def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
                           "in every episode. This run cannot establish a probe-count advantage.", ""])
         return "\n".join(lines)
     return _board_report(lines, rate, change_at, change_latencies, change_recovered,
-                         change_detected, false_alarms, all_models)
+                         change_detected, false_alarms, all_models, decision_steps)
 
 
 def _board_header(n_worlds, budget, seed, family):
@@ -224,7 +223,7 @@ def _board_header(n_worlds, budget, seed, family):
 
 
 def _board_report(lines, rate, change_at, change_latencies, change_recovered,
-                  change_detected, false_alarms, all_models):
+                  change_detected, false_alarms, all_models, decision_steps=()):
     mean_latency = (
         f"{float(np.mean(change_latencies)):.5f}" if change_latencies else "—"
     )
