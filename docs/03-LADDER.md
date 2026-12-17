@@ -97,7 +97,7 @@ can run the demo from the README in under 2 minutes.
 
 | ID | Rung | Owner | Deps | Acceptance (falsifiable) | Est | Status |
 |---|---|---|---|---|---|---|
-| R-16 | **smc** — particle belief for large / uncountable families (jitter + ESS resampling) | O | R-05 | works with `|family| > 20 000`; on a 2 000-world subset the particle posterior's total-variation distance from exact is < 0.1; eval row `smc` | L | [ ] |
+| R-16 | **smc** — particle belief for large / uncountable families (jitter + ESS resampling) | O | R-05 | works with `|family| > 20 000`; on a 2 000-world subset the particle posterior's total-variation distance from exact is < 0.1; eval row `smc` | L | [~] |
 | R-17 | **surrogate** — learned forward model (MLP over (world, probe) features) trained on ≥ 50 k simulator samples | O | R-04 | eval row `surrogate`: speedup vs analytic `simulate_grid` at the same accuracy (≤ 2× sensor σ). **Report the verdict either way** — losing is a result | L | [ ] |
 | R-18 | **amortised posterior** — `q(world | observation history)` trained on episodes | A | R-17 | ECE and top-1 accuracy vs `ExactBelief` on 100 worlds, both columns in RESULTS.md; verdict recorded either way | L | [ ] |
 | R-19 | **cost / value of information** — EIG per probe cost + stop rule "remaining uncertainty cannot change the recommended action"; report beside it the anchor's arithmetic: *net VOI = E[decision improvement] − acquisition cost* | O | R-05 | selector `eig_per_cost` in RESULTS.md; new metric `probes_to_decision`; the write-up's economics paragraph quotes only those rows and the R-27 anchor numbers (no invented dollars) | M | [ ] |
