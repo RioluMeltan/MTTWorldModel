@@ -29,6 +29,18 @@
 #challenge { margin-top:20px; border-color:#69f2cf }
 #challenge select { max-width:100%; padding:10px; background:#203243; color:white; border-radius:6px }
 #challenge nav { flex-wrap:wrap }
+#flight { max-height:42vh; object-fit:contain; background:#08141f; border-radius:10px }
+#legend { display:flex; gap:14px; flex-wrap:wrap; font:14px monospace; margin-bottom:10px }
+#advice:not(:empty){margin:18px 0; padding:15px; background:#0a1016; border-radius:8px}
+#change { background:#ffb66d }
+#preset { background:#243f54; color:white }
+#results { overflow:auto; margin-top:16px }
+table { width:100%; text-align:left; font:14px monospace; border-collapse:collapse }
+td,th { padding:12px; border-bottom:1px solid #34414a }
+tr:last-child { color:#69f2cf }
+#advice .line:first-child { color:#69f2cf; font-weight:bold }
+#advice .line { overflow-wrap:anywhere }
+#history span {font-size:clamp(9px,2vw,13px)}
 body { margin:0 auto; max-width:1160px; padding:3vw; background:#0a1016; color:#edf4fa; font:16px system-ui }
 header,nav,.line { display:flex; align-items:center; justify-content:space-between; gap:12px }
 header { padding-bottom:22px; border-bottom:1px solid #34414a }
@@ -51,6 +63,18 @@ progress { display:block; width:100%; height:10px; accent-color:#69f2cf }
 #history div { background:#ffb66d; flex:1; position:relative; min-height:2px; border-radius:4px 4px 0 0 }
 #history span { position:absolute; bottom:100%; width:100%; text-align:center; font:13px monospace; padding-bottom:4px }
 @media(max-width:780px){main{grid-template-columns:1fr}section{padding:16px}nav{gap:4px}button{padding:11px}}
+@media(min-width:781px){
+  main { grid-template-columns:minmax(0,1.6fr) minmax(350px,1fr); gap:10px; margin-top:14px }
+  main>section:first-child {grid-row:1/4}
+  main>section { padding:14px }
+  #history {height:75px}
+  #history span {font-size:11px}
+  main .line {margin:5px 0}
+  h2 {margin-bottom:9px}
+  body {padding-block:16px}
+  header {padding-bottom:12px}
+  h1 {margin-top:12px;font-size:36px}
+}
 </style>
 <header><strong>BLACK BOX</strong><small id="source"></small></header>
 <h1 id="title">Loading episode…</h1>
@@ -60,11 +84,13 @@ progress { display:block; width:100%; height:10px; accent-color:#69f2cf }
 <h2>Test an unseen probe</h2>
 <nav><select id="probe" aria-label="Untried probe"></select><button id="predict">Predict</button></nav>
 <div id="forecast" aria-live="polite"></div>
+<div id="advice"></div>
+<nav><button id="change">Flip hidden switch</button><button id="open">Reveal</button></nav>
 </section>
 <section id="builder" hidden>
 <div id="tools"></div>
 <div class="board" id="layout"></div>
-<nav><small id="hint"></small><button id="seal">SEAL</button></nav>
+<nav><button id="preset">Demo layout</button><small id="hint"></small><button id="seal">SEAL</button></nav>
 </section>
 <section id="truth" hidden>
 <div id="comparison">
@@ -74,12 +100,15 @@ progress { display:block; width:100%; height:10px; accent-color:#69f2cf }
 <small id="uncertainty"></small>
 <div id="scores"></div>
 <button id="again">Build another</button>
+<details id="results"><summary>Compare baselines · RESULTS.md</summary><table></table></details>
 </section>
 <main hidden>
 <section>
-<h2>Candidate worlds</h2>
-<canvas width="1100" height="600" aria-label="Candidate probabilities by world index"></canvas>
-<small>Each square is a world. Brighter squares have more weight.</small>
+<h2 id="stageTitle">Candidate worlds</h2>
+<div id="legend"></div>
+<canvas id="flight" hidden width="960" height="660" aria-label="Overlaid candidate trajectories"></canvas>
+<canvas id="grid" width="1100" height="600" aria-label="Candidate probabilities by world index"></canvas>
+<small id="key">Each square is a world. Brighter squares have more weight.</small>
 <nav><button id="back" disabled>Back</button><output id="position"></output><button id="next" disabled>Next probe</button></nav>
 </section>
 <section><h2>Posterior · top worlds</h2><div id="bars"></div></section>
@@ -99,6 +128,7 @@ function line(parent, label, value) {
 }
 
 const main = document.querySelector('main');
+main.after(byId('challenge'));
 const symbols = {peg:'● Peg', wall:'■ Wall', friction:'▧ Friction'};
 async function request(path, options) {
   const response = await fetch(path, {cache:'no-store', ...options});
@@ -158,6 +188,10 @@ async function build() {
     byId('hint').textContent = byId('seal').disabled ? 'Place the '+selected : 'Ready to seal';
   }
   draw();
+  byId('preset').onclick = () => {
+    Object.assign(layout,{peg:1,wall:9,friction:4});
+    draw();
+  };
   byId('seal').onclick = async () => {
     byId('builder').hidden = true;
     byId('layout').replaceChildren();
@@ -170,6 +204,7 @@ async function build() {
       const trace = await request('/trace');
       if (trace.meta.revision !== sealed.revision) throw Error('Board replaced. Please reload.');
       byId('seal').onclick = null;
+      byId('preset').onclick = null;
       byId('tools').replaceChildren();
       replay(trace);
     } catch (error) {
@@ -198,7 +233,17 @@ async function reveal(revision) {
   line(scores,'Structural accuracy',percent(meta.structural_accuracy));
   line(scores,'Probes used',meta.probes_used);
   line(scores,'Exit RMSE · '+meta.counterfactual_count+' unseen probes',meta.exit_rmse?.toFixed(3) ?? 'Unavailable');
+  if(meta.recovery!=null) line(scores,'Recovery probes',meta.recovery);
+  const table=byId('results').querySelector('table');
+  table.replaceChildren();
+  byId('results').open=false;
+  byId('results').hidden=!meta.results.length;
+  for(const cells of meta.results) {
+    const row=table.insertRow();
+    for(const value of cells) row.insertCell().textContent=value;
+  }
   byId('truth').hidden = false;
+  byId('notice').textContent = '';
   byId('challenge').hidden = true;
   byId('again').onclick = () => build().catch(fail);
   byId('title').textContent = 'Box opened';
@@ -212,8 +257,20 @@ function challenge(meta) {
   const action = byId('predict');
   const forecast = byId('forecast');
   byId('challenge').hidden = false;
+  byId('open').onclick=()=>reveal(meta.revision).catch(fail);
+  byId('change').onclick=async ()=>{
+    byId('change').disabled=true;
+    try {
+      await request('/change?expected='+meta.revision,{method:'POST'});
+      const trace=await request('/trace');
+      replay(trace,trace.changed_at+1);
+    } catch(error) {fail(error);byId('change').disabled=false;}
+  };
   function render() {
     const pending = meta.pending;
+    byId('advice').replaceChildren();
+    byId('change').disabled=!!pending;
+    if(!pending && meta.counterfactuals.at(-1)?.error) advice(meta);
     const probes = pending ? [pending.probe] : meta.available_probes;
     select.replaceChildren();
     for (const p of probes)
@@ -248,19 +305,114 @@ function challenge(meta) {
         delete meta.pending;
       } else meta.pending = result;
       render();
+      byId('challenge').scrollIntoView({block:'start'});
     } catch (error) { fail(error); }
     finally { byId('back').disabled = byId('next').disabled = false; }
   };
   render();
 }
-function replay({scenario, steps, meta, recovered_at}) {
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const colors = ['#71f9d4','#ffb86b','#bb9fff'];
+let animation;
+function drawFlight(frame, board) {
+  cancelAnimationFrame(animation);
+  const canvas = byId('flight');
+  const ctx = canvas.getContext('2d');
+  const {width:w,height:h,cols,rows} = board;
+  const scale = Math.min(canvas.width/(w+1), canvas.height/(h+1));
+  const tracks = frame.map((world,index) => {
+    let length = 0;
+    const points = world.path.map(([x,y],i,path) => {
+      if (i) length += Math.hypot(x-path[i-1][0],y-path[i-1][1]);
+      return {x,y,length};
+    });
+    return {world,points,length,color:colors[index]};
+  });
+  function position(track,t) {
+    const d = track.length*t;
+    const i = track.points.findIndex(p=>p.length>=d);
+    if (i<=0) return track.points[0];
+    const a = track.points[i-1], b = track.points[i];
+    const f = (d-a.length)/(b.length-a.length);
+    return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
+  }
+  function circle(x,y,r) {
+    ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fill(); ctx.stroke();
+  }
+  function paint(t) {
+    const focus = position(tracks[0],t);
+    const zoom = focus ? 0.1*Math.sin(Math.PI*t)**2 : 0;
+    ctx.resetTransform();
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.save();
+    ctx.translate(canvas.width/2,canvas.height/2);
+    ctx.scale(scale,scale);
+    ctx.translate(-w/2-zoom*(focus?.x||0),-h/2-zoom*(focus?.y||0));
+    ctx.scale(1+zoom,1+zoom);
+    ctx.fillStyle='#08141f'; ctx.strokeStyle='#416578'; ctx.lineWidth=.035;
+    ctx.fillRect(0,0,w,h); ctx.strokeRect(0,0,w,h);
+    ctx.strokeStyle='#203646'; ctx.lineWidth=.018;
+    for(let i=1;i<cols;i++) ctx.strokeRect(i*w/cols,0,0,h);
+    for(let i=1;i<rows;i++) ctx.strokeRect(0,i*h/rows,w,0);
+    for(let i=tracks.length-1;i>=0;i--) {
+      const {world,color}=tracks[i];
+      ctx.strokeStyle=color; ctx.fillStyle=color+'35'; ctx.lineWidth=.045;
+      ctx.globalAlpha=i===0 ? .95 : .65;
+      for(const [x,y] of world.cells) {
+        const dx=w/cols/2,dy=h/rows/2;
+        ctx.fillRect(x-dx,y-dy,2*dx,2*dy);
+        ctx.save();ctx.beginPath();ctx.rect(x-dx,y-dy,2*dx,2*dy);ctx.clip();
+        ctx.beginPath();
+        for(let a=-dx-dy;a<dx+dy;a+=.28){
+          ctx.moveTo(x+a-dy,y+dy);ctx.lineTo(x+a+dy,y-dy);
+        }
+        ctx.stroke();ctx.restore();
+      }
+      for(const [x,y,r] of world.circles) circle(x,y,r);
+      for(const [x,r,y,b] of world.rectangles) {
+        ctx.fillRect(x,y,r-x,b-y);ctx.strokeRect(x,y,r-x,b-y);
+      }
+    }
+    ctx.globalAlpha=1;
+    for(let i=tracks.length-1;i>=0;i--) {
+      const track=tracks[i], ball=position(track,t);
+      if(!ball) continue;
+      ctx.strokeStyle=track.color; ctx.lineWidth=i===0?.06:.035;
+      ctx.setLineDash(i ? [.13,.12] : []);
+      ctx.beginPath();ctx.moveTo(track.points[0].x,0);
+      for(const p of track.points) if(p.length<=t*track.length) ctx.lineTo(p.x,p.y);
+      ctx.lineTo(ball.x,ball.y);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle=track.color+'40';circle(ball.x,ball.y,.23);
+      ctx.fillStyle='#fff';circle(ball.x,ball.y,.12);
+    }
+    ctx.restore();
+  }
+  const start = performance.now();
+  function tick(now) {
+    const t=motion.matches ? 1 : Math.max(0,Math.min(1,(now-start)/1550));
+    paint(t);
+    if(t<1) animation=requestAnimationFrame(tick);
+  }
+  tick(start);
+}
+function advice(meta) {
+  const node=byId('advice');
+  node.replaceChildren();
+  if(!meta.ambiguity) return;
+  const {size,probes,advice}=meta.ambiguity;
+  node.textContent='No probe in the '+probes+' separates these '+size+' worlds.';
+  for(const option of advice)
+    line(node,'Extra '+option.where,option.info_bits.toFixed(2)+' bits');
+}
+
+function replay({scenario, steps, meta, recovered_at, changed_at},start=0) {
   main.hidden = false;
   // Sparse maps keyed by zero-based family index. The prior is uniform.
   const n = meta.n_worlds;
   if (!Number.isInteger(n) || n < 1 || meta.posteriors?.length !== steps.length)
     throw Error('Missing candidate count or posterior history');
   byId('source').textContent = scenario + (meta.fixture ? ' / fixture' : ' / replay');
-  const canvas = document.querySelector('canvas');
+  const canvas = byId('grid');
   const ctx = canvas.getContext('2d');
   const cols = Math.ceil(Math.sqrt(n * 1.8));
   canvas.width = cols * 20;
@@ -274,10 +426,28 @@ function replay({scenario, steps, meta, recovered_at}) {
       ? 'UNEXPECTED — model may be invalid. Rebuilding from this observation.'
       : recovered_at != null && k >= recovered_at ? 'Model recovered after probe '+recovered_at : '';
     const weights = k ? meta.posteriors[k-1] : prior;
-    const ranked = Object.entries(weights).filter(([,p]) => p > 0).sort((a,b) => b[1]-a[1]);
+    // Suppress only numerical dust in the live display, never in inference.
+    const live = meta.frames?.[k-1];
+    const ranked = Object.entries(weights).filter(([,p]) => live ? p>=.0001 : p>0).sort((a,b) => b[1]-a[1]);
+    const frame=live?.filter(w=>weights[w.id]>=.0001);
+    cancelAnimationFrame(animation);
+    canvas.hidden=!!frame;
+    byId('flight').hidden=!frame;
+    byId('legend').replaceChildren();
+    byId('stageTitle').textContent=frame?'Leading candidates':'Candidate worlds';
+    byId('key').textContent=frame?'Predicted paths · playback by distance · striped areas slow the ball':'Each square is a world. Brighter squares have more weight.';
+    if(frame) {
+      frame.forEach((world,i)=>{
+        const label=document.createElement('span');
+        label.style.color=colors[i];
+        label.textContent='● '+world.id+' · '+(weights[world.id]*100).toFixed(2)+'%'+(world.timeout?' · timeout':'');
+        byId('legend').append(label);
+      });
+      drawFlight(frame,meta.board);
+    }
     byId('title').textContent = ranked.length.toLocaleString('en-US') + (ranked.length === 1 ? ' world' : ' worlds') + ' in play';
-    byId('caption').textContent = k ? 'Worlds with nonzero probability after probe ' + step.step : 'Before probing, every world is equally likely.';
-    for (let i=0; i<n; i++) {
+    byId('caption').textContent = k ? (live?'Worlds with at least 0.01% probability after probe ':'Worlds with nonzero probability after probe ')+step.step : 'Before probing, every world is equally likely.';
+    for (let i=0; !frame && i<n; i++) {
       ctx.fillStyle = '#273541';
       const x = i%cols*20, y = Math.floor(i/cols)*20;
       ctx.fillRect(x,y,15,15);
@@ -290,7 +460,7 @@ function replay({scenario, steps, meta, recovered_at}) {
     }
     const bars = byId('bars');
     bars.replaceChildren();
-    for (const [id,p] of ranked.slice(0,6)) {
+    for (const [id,p] of ranked.slice(0,live ? 3 : 6)) {
       line(bars,'World '+id,(100*p).toFixed(2)+'%');
       const bar = document.createElement('progress');
       bar.value = p;
@@ -313,8 +483,10 @@ function replay({scenario, steps, meta, recovered_at}) {
       const {entry,angle,speed} = step.probe;
       why.textContent = 'Entry '+entry+' · '+angle+'° · speed '+speed;
       line(why,'Selector',step.selector);
-      for (const [key,value] of Object.entries(step.rationale))
-        line(why,key.replaceAll('_',' '),String(value));
+      for (const [key,value] of Object.entries(step.rationale)) {
+        if (key==='criterion' && value===step.selector) continue;
+        line(why,key.replaceAll('_',' '),typeof value==='number'?value.toFixed(3):String(value));
+      }
     }
     byId('position').textContent = 'Probe '+k+' / '+steps.length;
     byId('back').disabled = !k;
@@ -322,15 +494,20 @@ function replay({scenario, steps, meta, recovered_at}) {
     byId('next').disabled = !steps.length;
     const last = k === steps.length;
     const open = last && scenario === 'all' && meta.revision && meta.available_probes;
-    byId('challenge').hidden = !open;
-    if (open) {
+    byId('challenge').hidden = !open || changed_at!=null;
+    if (open && changed_at==null) {
       challenge(meta);
-      window.scrollTo(0,0);
     }
-    byId('next').textContent = open ? 'Reveal' : last ? 'Restart' : 'Next probe';
-    byId('next').onclick = () => open ? reveal(meta.revision).catch(fail) : show(last ? 0 : k+1);
+    window.scrollTo(0,0);
+    const test = open && changed_at==null;
+    byId('next').textContent = test ? 'Test prediction' : open ? 'Reveal' : last ? 'Restart' : 'Next probe';
+    byId('next').onclick = () => {
+      if(test) byId('challenge').scrollIntoView({block:'start'});
+      else if(open) reveal(meta.revision).catch(fail);
+      else show(last ? 0 : k+1);
+    };
   }
-  show(0);
+  show(start);
 }
 function fail(error) { byId('notice').textContent = error.message; }
 request('/trace').then(trace => trace ? replay(trace) : build()).catch(fail);

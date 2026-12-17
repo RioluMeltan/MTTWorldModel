@@ -9,10 +9,13 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict
 
 from ..belief import ExactBelief, complete_counterfactual, predict_counterfactual
+from ..changes import make_change
 from ..contracts import EpisodeTrace, Probe, ProbeSpace, SensorConfig
 from ..family import enumerate_family
 from ..loop import SharedEIG, _candidate_belief, run_episode
 from ..sim import BoardSimulator
+from ..metrics import change_latency
+from .stage import comparison, decorate
 
 
 class Layout(BaseModel):
@@ -44,6 +47,8 @@ def reveal_meta(trace, family, truth):
     errors = [r["mean"][0] - r["actual"][0] for r in records]
     return {
         "inferred": best.to_dict(),
+        "results": comparison(),
+        "recovery": change_latency(trace)["recovered_after"],
         "structural_accuracy": len(set(best.features) & set(truth.features)) / len(truth.features),
         "unresolved": sorted(i for i, p in disagreement.items() if 1 - p < support_threshold),
         "support_threshold": support_threshold,
@@ -97,6 +102,7 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
                                  seed=seed, budget=budget, scenario="all")
             revision += 1
             result.meta["revision"] = revision
+            decorate(result, sim, family, prior, probes)
             used = {s.probe for s in result.steps}
             used.update(Probe.from_dict(r["probe"]) for r in result.meta["counterfactuals"])
             result.meta["available_probes"] = [p.to_dict() for p in probes if p not in used]
@@ -108,6 +114,28 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
     def check_revision(expected):
         if current is None or expected != revision:
             raise HTTPException(409, "No matching sealed episode.")
+
+    @app.post("/change")
+    def change(expected: int):
+        """Replay the same seeded prefix, then inject the judge's switch."""
+        nonlocal hidden, current, payload, revision
+        with lock:
+            check_revision(expected)
+            if current.changed_at is not None or "pending" in current.meta:
+                raise HTTPException(409, "Finish the prediction or start a new board.")
+            event = make_change(hidden, budget, np.random.default_rng(3))
+            result = run_episode(hidden, sim, selector, family=family, prior=prior,
+                                 seed=seed, budget=budget+4, scenario="all", change=event)
+            if result.steps[:budget] != current.steps:
+                raise HTTPException(409, "The sealed prefix could not be reproduced.")
+            decorate(result, sim, family, prior, probes)
+            result.meta["revision"] = revision + 1
+            result.meta["available_probes"] = []
+            result.meta["before_change"] = current.meta["counterfactuals"]
+            payload = result.to_json()
+            revision += 1
+            current, hidden = result, event.world_after
+            return status()
 
     @app.post("/predict")
     def predict(choice: ProbeChoice, expected: int):

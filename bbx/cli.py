@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
         return verify()
     if args.cmd == "demo":
         budget = args.budget if args.budget is not None else (
-            8 if args.scenario in ("change", "control") else 6
+            {"change": 8, "control": 8, "all": 4}.get(args.scenario, 6)
         )
         if args.trace:
             if not args.serve:

@@ -147,3 +147,40 @@ def test_reveal_shades_only_disputed_positions():
     assert result["exit_rmse"] is None
     trace.meta["posteriors"] = [{"0": 1.0}]
     assert reveal_meta(trace, family, family[0])["unresolved"] == []
+
+
+def test_candidate_paths_match_physics():
+    from bbx.family import enumerate_family
+    from bbx.sim import BoardSimulator
+    from bbx.ui.stage import candidate
+
+    sim = BoardSimulator()
+    for world in enumerate_family()[::61]:
+        for probe in ProbeSpace().probes():
+            obs = sim.run(world, probe)
+            view = candidate(sim, world, probe)
+            if obs.timeout:
+                assert view["timeout"]
+            else:
+                assert view["path"][-1] == pytest.approx([obs.exit_x, sim.board.height])
+
+
+def test_stage_change_and_advice():
+    from bbx.ui import create_app
+    app = create_app(budget=4)
+    endpoints = {r.name: r.endpoint for r in app.routes}
+    from bbx.ui import Layout
+    status = endpoints["seal"](Layout(peg=1, wall=9, friction=4))
+    before = json.loads(endpoints["episode"]().body)
+    meta = before["meta"]
+    assert meta["ambiguity"]["size"] == 2
+    assert meta["ambiguity"]["advice"][0]["info_bits"] == pytest.approx(1)
+    for row, frame in zip(meta["posteriors"], meta["frames"], strict=True):
+        assert [w["id"] for w in frame] == sorted(row, key=row.get, reverse=True)[:3]
+    endpoints["change"](status["revision"])
+    after = json.loads(endpoints["episode"]().body)
+    assert after["steps"][:4] == before["steps"]
+    assert after["changed_at"] == 4
+    assert after["detected_at"] <= 6
+    assert after["recovered_at"] <= 8
+    assert "features" not in json.dumps(after)
