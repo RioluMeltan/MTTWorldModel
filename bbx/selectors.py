@@ -158,3 +158,83 @@ class ExpectedInfoGainSelector:
                 "expected_entropy_after": float(best_after),
             },
         )
+
+
+class ExpectedInfoGainPerCostSelector:
+    """Cost-aware EIG selector: argmax_a EIG(a) / cost(a). R-19.
+
+    Without a contract probe-cost field (heterogeneous costs are parked as R-42),
+    the default cost is 1.0 per probe, so this reduces to EIG with an explicit
+    cost/value rationale. Pass a number or a ``probe -> cost`` callable to price
+    probes differently.
+    """
+
+    name = "eig_per_cost"
+
+    def __init__(self, cost=1.0) -> None:
+        self.cost = cost
+
+    def _cost(self, probe: Probe) -> float:
+        value = float(self.cost(probe)) if callable(self.cost) else float(self.cost)
+        if value <= 0.0:
+            raise ValueError("probe cost must be positive")
+        return value
+
+    def select(self, belief, probes: Sequence[Probe], sensor: SensorConfig, predictor) -> Selection:
+        probe_list = list(probes)
+        if not probe_list:
+            raise ValueError("no probes to choose from")
+        p = np.asarray(belief.posterior(), dtype=np.float64)
+        h_before = float(belief.entropy())
+        preds = _predictions(belief, probe_list, predictor)
+        mask = sensor.mask()
+        sigma = sensor.sigma()[mask]
+        n_worlds = len(p)
+        active = p > 0.0
+        log_p = np.full(n_worlds, -np.inf, dtype=np.float64)
+        log_p[active] = np.log(p[active])
+        no_channels = not bool(np.any(mask))
+
+        best_idx = 0
+        best_score = -np.inf
+        best_eig = 0.0
+        best_after = h_before
+        best_cost = 1.0
+        for pi, probe in enumerate(probe_list):
+            if no_channels:
+                expected_after = h_before
+                eig = 0.0
+            else:
+                z = preds[:, pi, :][:, mask] / sigma[None, :]
+                diff = z[:, None, :] - z[None, :, :]
+                d2 = np.sum(diff * diff, axis=-1)
+                logits = log_p[None, :] - 0.5 * d2
+                rows = logits[active]
+                row_max = np.max(rows, axis=1, keepdims=True)
+                q = np.exp(rows - row_max)
+                q /= np.sum(q, axis=1, keepdims=True)
+                nz = q > 0.0
+                log_q = np.zeros_like(q)
+                log_q[nz] = np.log2(q[nz])
+                entropies = -np.sum(q * log_q, axis=1)
+                expected_after = float(np.sum(p[active] * entropies))
+                eig = float(max(0.0, h_before - expected_after))
+            cost = self._cost(probe)
+            score = eig / cost
+            if score > best_score:
+                best_score = score
+                best_idx = pi
+                best_eig = eig
+                best_after = expected_after
+                best_cost = cost
+
+        return Selection(
+            probe=probe_list[best_idx],
+            rationale={
+                "criterion": "eig_per_cost",
+                "expected_info_bits": float(best_eig),
+                "expected_entropy_after": float(best_after),
+                "cost": float(best_cost),
+                "info_per_cost": float(best_score),
+            },
+        )

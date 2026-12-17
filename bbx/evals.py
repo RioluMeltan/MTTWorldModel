@@ -16,7 +16,7 @@ from .contracts import ProbeSpace, Selection
 from .family import FamilyConfig, enumerate_family, sample_family
 from .identify import equivalence_classes
 from .loop import SharedEIG, _candidate_belief, run_episode
-from .metrics import change_latency, episode_metrics, expected_calibration_error
+from .metrics import change_latency, episode_metrics, expected_calibration_error, probes_to_decision
 from .selectors import MaxDisagreementSelector, RandomSelector
 from .sim import BoardSimulator
 from .smc import ParticleBelief
@@ -24,7 +24,7 @@ from .surrogate import default_surrogate
 
 METRICS = ("probes_to_identify", "solved@B", "top1_acc", "cf_rmse_x",
            "cf_rmse_speed", "cf_coverage", "ece")
-BASELINES = ("random", "fixed", "map_only", "disagreement", "eig", "smc")
+BASELINES = ("random", "fixed", "map_only", "disagreement", "eig", "eig_per_cost", "smc")
 
 
 class FixedSelector:
@@ -37,6 +37,27 @@ class FixedSelector:
         selection = Selection(probes[self.index % len(probes)], {"index": self.index})
         self.index += 1
         return selection
+
+
+class _PerCostSharedEIG:
+    """Share the cached unit-cost EIG decision but expose the eig_per_cost row."""
+
+    name = "eig_per_cost"
+
+    def __init__(self, shared):
+        self.shared = shared
+
+    def select(self, belief, probes, sensor, predictor):
+        selection = self.shared.select(belief, probes, sensor, predictor)
+        info = float(selection.rationale.get("expected_info_bits", 0.0))
+        after = float(selection.rationale.get("expected_entropy_after", 0.0))
+        return Selection(selection.probe, {
+            "criterion": "eig_per_cost",
+            "expected_info_bits": info,
+            "expected_entropy_after": after,
+            "cost": 1.0,
+            "info_per_cost": info,
+        })
 
 
 def held_out(traces, probes, rng):
@@ -100,6 +121,7 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
     change_recovered = []
     change_latencies = []
     false_alarms = []
+    decision_steps = []
     scores = {name: [] for name in BASELINES}
     ablations = ("random", "eig") if all_models else ()
     for name in ablations:
@@ -109,7 +131,7 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
             "random": RandomSelector(int(np.random.SeedSequence((seed, i, 1)).generate_state(1)[0])),
             "fixed": FixedSelector(), "map_only": eig,
             "disagreement": MaxDisagreementSelector(), "eig": eig,
-            "smc": smc_eig,
+            "eig_per_cost": _PerCostSharedEIG(eig), "smc": smc_eig,
         }
         traces = {
             name: run_episode(hidden, sim, selector, family=family,
@@ -121,6 +143,7 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
         held = held_out(traces.values(), probes, np.random.default_rng((seed, i, 2)))
         for name, trace in traces.items():
             scores[name].append(_score(trace, prior, held, sim, hidden, classes[hidden]))
+        decision_steps.append(probes_to_decision(traces["eig_per_cost"]))
         for name in ablations:
             scores[name + "_map_forecast"].append(
                 _score(traces[name], prior, held, sim, hidden, classes[hidden], point_forecast=True)
@@ -201,6 +224,19 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
     ])
     amortized = default_amortized()
     am = amortized.metadata
+    mean_decision = float(np.mean(decision_steps)) if decision_steps else float("nan")
+    lines.extend([
+        "## cost / value of information",
+        "",
+        "Selector `eig_per_cost` uses uniform probe cost 1.0 because the frozen contract has no",
+        "probe-cost field (heterogeneous costs are parked as R-42); the anchor arithmetic is",
+        "`net VOI = E[decision improvement] - acquisition cost`, with dollar anchors deferred to R-27.",
+        "",
+        "| cost metric | value |",
+        "|---|---|",
+        f"| probes_to_decision | {mean_decision:.5f} |",
+        "",
+    ])
     lines.extend([
         "## amortised posterior",
         "",

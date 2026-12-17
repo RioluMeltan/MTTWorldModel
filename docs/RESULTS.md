@@ -13,6 +13,7 @@ Means over worlds with paired 95% bootstrap intervals (1,000 resamples). ECE use
 | map_only | 7.40000 [6.44000, 8.20000] | 0.20000 [0.10000, 0.32000] | 0.20000 [0.10000, 0.32000] | 0.22364 [0.16443, 0.28468] | 0.24052 [0.18525, 0.29739] | 0.71233 [0.64599, 0.77602] | 0.80000 [0.68000, 0.90000] |
 | disagreement | 5.36000 [4.98000, 5.78000] | 0.92000 [0.84000, 0.98000] | 0.98000 [0.94000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00760 [0.00021, 0.01633] | 1.00000 [1.00000, 1.00000] | 0.38810 [0.28648, 0.49410] |
 | eig | 3.48000 [3.24000, 3.74000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.38143 [0.27781, 0.49178] |
+| eig_per_cost | 3.48000 [3.24000, 3.74000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.38143 [0.27781, 0.49178] |
 | smc | 3.50000 [3.24000, 3.76000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.37350 [0.27165, 0.48254] |
 | random_map_forecast | 7.94000 [7.38000, 8.40050] | 0.30000 [0.18000, 0.42000] | 0.72000 [0.60000, 0.84000] | 0.03727 [0.01184, 0.06922] | 0.04048 [0.01039, 0.07614] | 0.96267 [0.93367, 0.98767] | 0.37973 [0.26134, 0.50215] |
 | eig_map_forecast | 3.48000 [3.24000, 3.74000] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.38143 [0.27781, 0.49178] |
@@ -39,6 +40,16 @@ MLP trained on 50000 simulator pairs; held-out 100 worlds; required channel RMSE
 |---|---|---|---|---|---|---|
 | surrogate | 7.0970x | 0.97134 | 0.34979 | 0.68097 | False | losing |
 
+## cost / value of information
+
+Selector `eig_per_cost` uses uniform probe cost 1.0 because the frozen contract has no
+probe-cost field (heterogeneous costs are parked as R-42); the anchor arithmetic is
+`net VOI = E[decision improvement] - acquisition cost`, with dollar anchors deferred to R-27.
+
+| cost metric | value |
+|---|---|
+| probes_to_decision | 5.98000 |
+
 ## amortised posterior
 
 Fixed-probe histories, 100 held-out worlds; 10000 training episodes.
@@ -54,4 +65,4 @@ Amortised posterior verdict: losing.
 
 Rows ending in `_map_forecast` use only the most likely world for unseen probe predictions. Each shares its parent row’s observations, posterior and held-out probes, so identification and calibration scores stay the same. The `map_only` baseline collapses the belief after every observation.
 
-<!-- sha256: f47c84932ea8dd8730c87a6fb8289cfc10605a585daba04c7b2dd0191e200f2d -->
+<!-- sha256: 2d582fefceb86738d64087862a2274a54a4f88d6360f4fd4cf0a28e96c046570 -->
