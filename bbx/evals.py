@@ -9,20 +9,24 @@ import re
 import numpy as np
 
 from . import __version__
+from .amortized import default_amortized
 from .belief import ExactBelief, complete_counterfactual, predict_counterfactual
 from .changes import make_change
 from .contracts import ProbeSpace, Selection
 from .family import FamilyConfig, enumerate_family, sample_family
 from .identify import equivalence_classes
 from .loop import SharedEIG, _candidate_belief, run_episode
+from .metrics import change_latency, episode_metrics, expected_calibration_error, probes_to_decision
 from .metrics import change_latency, episode_metrics, expected_calibration_error
 from .resistors import ResistorSimulator, networks
 from .selectors import MaxDisagreementSelector, RandomSelector
 from .sim import BoardSimulator
+from .smc import ParticleBelief
+from .surrogate import default_surrogate
 
 METRICS = ("probes_to_identify", "solved@B", "top1_acc", "cf_rmse_x",
            "cf_rmse_speed", "cf_coverage", "ece")
-BASELINES = ("random", "fixed", "map_only", "disagreement", "eig")
+BASELINES = ("random", "fixed", "map_only", "disagreement", "eig", "eig_per_cost", "smc")
 
 
 class FixedSelector:
@@ -35,6 +39,27 @@ class FixedSelector:
         selection = Selection(probes[self.index % len(probes)], {"index": self.index})
         self.index += 1
         return selection
+
+
+class _PerCostSharedEIG:
+    """Share the cached unit-cost EIG decision but expose the eig_per_cost row."""
+
+    name = "eig_per_cost"
+
+    def __init__(self, shared):
+        self.shared = shared
+
+    def select(self, belief, probes, sensor, predictor):
+        selection = self.shared.select(belief, probes, sensor, predictor)
+        info = float(selection.rationale.get("expected_info_bits", 0.0))
+        after = float(selection.rationale.get("expected_entropy_after", 0.0))
+        return Selection(selection.probe, {
+            "criterion": "eig_per_cost",
+            "expected_info_bits": info,
+            "expected_entropy_after": after,
+            "cost": 1.0,
+            "info_per_cost": info,
+        })
 
 
 def held_out(traces, probes, rng):
@@ -97,12 +122,15 @@ def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
     groups = equivalence_classes(prior.worlds, probes, prior.predictor)
     classes = {family[i]: group for group in groups for i in group}
     eig = SharedEIG(prior)
+    smc_prior = ParticleBelief(prior.worlds, prior.predictor, n_particles=len(prior.worlds), seed=seed)
+    smc_eig = SharedEIG(smc_prior)
     change_eig = SharedEIG(prior)
     change_at = 4 if budget >= 5 else budget - 1
     change_detected = []
     change_recovered = []
     change_latencies = []
     false_alarms = []
+    decision_steps = []
     scores = {name: [] for name in BASELINES}
     ablations = ("random", "eig") if all_models else ()
     for name in ablations:
@@ -112,9 +140,11 @@ def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
             "random": RandomSelector(int(np.random.SeedSequence((seed, i, 1)).generate_state(1)[0])),
             "fixed": FixedSelector(), "map_only": eig,
             "disagreement": MaxDisagreementSelector(), "eig": eig,
+            "eig_per_cost": _PerCostSharedEIG(eig), "smc": smc_eig,
         }
         traces = {
-            name: run_episode(hidden, sim, selector, family=family, prior=prior,
+            name: run_episode(hidden, sim, selector, family=family,
+                              prior=smc_prior if name == "smc" else prior,
                               budget=budget, seed=seed, episode_index=i,
                               scenario="eval", map_only=name == "map_only")
             for name, selector in selectors.items()
@@ -122,6 +152,7 @@ def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
         held = held_out(traces.values(), probes, np.random.default_rng((seed, i, 2)))
         for name, trace in traces.items():
             scores[name].append(_score(trace, prior, held, sim, hidden, classes[hidden]))
+        decision_steps.append(probes_to_decision(traces["eig_per_cost"]))
         for name in ablations:
             scores[name + "_map_forecast"].append(
                 _score(traces[name], prior, held, sim, hidden, classes[hidden], point_forecast=True)
@@ -216,6 +247,53 @@ def _board_report(lines, rate, change_at, change_latencies, change_recovered,
         "|---|---|---|---|---|",
         f"| change vs control | {detected_rate:.5f} | {mean_latency} | {mean_recovery} | "
         f"{false_alarm_rate:.5f} |",
+        "",
+    ])
+    surrogate = default_surrogate()
+    sm = surrogate.metadata
+    rmse = sm.get("prediction_rmse", [float("nan")] * 3)
+    threshold = sm.get("accuracy_threshold", [float("nan")] * 3)
+    lines.extend([
+        "## surrogate",
+        "",
+        f"MLP trained on {sm.get('n_samples', '—')} simulator pairs; held-out "
+        f"{sm.get('heldout_worlds', '—')} worlds; required channel RMSE <= 2x sensor sigma "
+        f"({threshold[0]:g}, {threshold[1]:g}, {threshold[2]:g}).",
+        "",
+        "| surrogate metric | speedup | heldout_rmse_x | heldout_rmse_speed | heldout_rmse_time | accuracy_ok | verdict |",
+        "|---|---|---|---|---|---|---|",
+        f"| surrogate | {float(sm.get('speedup', 0.0)):.4f}x | {rmse[0]:.5f} | "
+        f"{rmse[1]:.5f} | {rmse[2]:.5f} | {bool(sm.get('accuracy_ok', False))} | "
+        f"{sm.get('verdict', 'losing')} |",
+        "",
+    ])
+    amortized = default_amortized()
+    am = amortized.metadata
+    mean_decision = float(np.mean(decision_steps)) if decision_steps else float("nan")
+    lines.extend([
+        "## cost / value of information",
+        "",
+        "Selector `eig_per_cost` uses uniform probe cost 1.0 because the frozen contract has no",
+        "probe-cost field (heterogeneous costs are parked as R-42); the anchor arithmetic is",
+        "`net VOI = E[decision improvement] - acquisition cost`, with dollar anchors deferred to R-27.",
+        "",
+        "| cost metric | value |",
+        "|---|---|",
+        f"| probes_to_decision | {mean_decision:.5f} |",
+        "",
+    ])
+    lines.extend([
+        "## amortised posterior",
+        "",
+        f"Fixed-probe histories, {am.get('n_worlds', 100)} held-out worlds; "
+        f"{am.get('n_episodes', '—')} training episodes.",
+        "",
+        "| posterior | top1_acc | ece |",
+        "|---|---|---|",
+        f"| ExactBelief | {float(am.get('exact_top1_acc', 0.0)):.5f} | {float(am.get('exact_ece', 0.0)):.5f} |",
+        f"| Amortised | {float(am.get('amortized_top1_acc', 0.0)):.5f} | {float(am.get('amortized_ece', 0.0)):.5f} |",
+        "",
+        f"Amortised posterior verdict: {am.get('verdict', 'losing')}.",
         "",
     ])
     if all_models:

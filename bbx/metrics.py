@@ -49,6 +49,15 @@ def episode_metrics(trace: EpisodeTrace) -> list[float]:
     ]
 
 
+def probes_to_decision(trace: EpisodeTrace, threshold: float = 0.9) -> int:
+    """First probe where the recommended MAP action is fixed with probability >= threshold."""
+    rows = trace.meta["posteriors"]
+    for step, row in enumerate(rows, 1):
+        if row and max(row.values()) >= threshold:
+            return step
+    return len(rows) + 1
+
+
 def change_latency(trace: EpisodeTrace) -> dict[str, int | None]:
     """Count probes from change to detection and from detection to recovery."""
     changed, detected, recovered = trace.changed_at, trace.detected_at, trace.recovered_at
