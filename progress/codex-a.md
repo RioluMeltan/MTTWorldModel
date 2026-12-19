@@ -59,3 +59,5 @@ NOTE Cover check: all S3 rows complete. R-21 awaits B acknowledgement. No eligib
 SYNC 2026-12-19T08:57:53Z main=8316b15 tree=clean
 NOTE Leader opened stage 4 for R-24 only. S3 gate unverified.
 CLAIM R-24 2026-12-19T08:57:53Z
+DONE R-24 f5d0b2a 104 passed in 32.03s
+NOTE Node rationale provenance test passed. Headless Chrome replay matched all fixture steps, Back and Restart. Other stage 4 rows await leader selection.
