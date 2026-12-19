@@ -71,3 +71,8 @@ BLOCKED R-13 shared completion: python -m bbx.cli demo --scenario change still r
 COVER R-14 2026-12-17T14:00:00+00:00 owner=G covering=B scope=bbx/ui/**,bbx/cli.py,tests/test_ui.py gate=uv run bbx demo --scenario all
 CLAIM R-14 2026-12-17T14:00:00+00:00
 NOTE Explicit leader cover authorization; rule 10 and docs/07 Cover arrived in d047a99 and have been read. Baseline 83 passed in 67.10s. Owner remains G; only B progress is updated.
+
+SYNC 2026-12-19T15:14:19+00:00 main=ad2e8cc returning-seat audit
+ACK COVER R-21 (G, 51ce818) — verified uv run bbx eval --domain resistors; exit 0, generated resistor baseline rows; uv run pytest -q, uv run bbx verify and uv run bbx report-check all exit 0. Reviewed covers/R-21.md and analytic/shared-loop tests. Removed only R-21 COVERS entry; completed row preserved.
+NOTE Acceptance output preserved locally at demo-out/r21-return-acceptance.md. Command without --all omitted existing forecast-ablation rows, so restored the full tracked RESULTS.md after comparison; common baseline rows unchanged.
+NOTE Old incomplete R-14 edits preserved in named git stash; upstream R-14/R-15 completed, so not reapplied or reclaimed. B now also owns R-23. Current STATE opens Stage 4 for R-24 only; R-22/R-23/R-25 remain gated. Queue empty — awaiting gate.

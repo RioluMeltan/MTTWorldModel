@@ -4,7 +4,6 @@
 `STAGE 4 open by leader for R-24 only · gate passed: S1 · S2 demo and S3 gate verification pending · last evidence: progress/codex-a.md`
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
-`R-21 · owner B · covered by G since 2026-12-17T15:05:51Z · scope bbx/resistors.py, bbx/cli.py, bbx/evals.py, tests/test_metrics.py, docs/RESULTS.md (generated) · back-to-owner: uv run bbx eval --domain resistors`
 
 **How to read this file.** Every rung has a permanent ID, one owner, the rungs it depends on, and
 a *falsifiable* acceptance test. Work top to bottom inside a tier; a rung is claimable when its
