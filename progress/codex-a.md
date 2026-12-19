@@ -56,3 +56,6 @@ SYNC 2026-12-17T15:32:14Z main=27c0903 tree=clean
 SYNC 2026-12-19T08:50:17Z main=98b90ef tree=clean skipped=2026-12-18(09:30,14:00,21:00),2026-12-19(09:30) HKT delayed=2026-12-19(14:00) HKT
 SYNC 2026-12-19T08:54:32Z main=f4630fd tree=clean
 NOTE Cover check: all S3 rows complete. R-21 awaits B acknowledgement. No eligible B rung.
+SYNC 2026-12-19T08:57:53Z main=8316b15 tree=clean
+NOTE Leader opened stage 4 for R-24 only. S3 gate unverified.
+CLAIM R-24 2026-12-19T08:57:53Z
