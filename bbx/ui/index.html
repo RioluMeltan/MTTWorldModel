@@ -230,11 +230,28 @@ tr:last-child { color:var(--color-primary) }
 </section>
 <section><h2>Posterior · top worlds</h2><div id="bars"></div></section>
 <section><h2>Entropy history · bits</h2><div id="history"></div><small>Prior → latest probe</small></section>
-<section><h2>Why this probe?</h2><div id="why"></div></section>
+<section><h2>Why this probe?</h2><p id="explanation" aria-live="polite"></p><div id="why"></div></section>
 </main>
 <script>
 const byId = id => document.getElementById(id);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function explainProbe(rationale) {
+  const {criterion, expected_info_bits, info_per_cost, spread_x, entropy_before, index} = rationale;
+  // Keep the trace values intact. Rounding here could invent a different gain.
+  const bits = n => n + (n === 1 ? ' bit' : ' bits');
+  if (criterion === 'eig_per_cost' && Number.isFinite(info_per_cost))
+    return 'This probe offers the most expected information per unit of cost (' + bits(info_per_cost) + ').';
+  if (Number.isFinite(expected_info_bits))
+    return 'We expect this probe to reduce uncertainty about the world by ' + bits(expected_info_bits) + '.';
+  if (criterion === 'disagreement' && Number.isFinite(spread_x))
+    return 'The worlds disagree most about where this probe will exit, with a spread of ' + spread_x + '.';
+  if (criterion === 'random' && Number.isFinite(entropy_before))
+    return 'We chose at random while ' + bits(entropy_before) + ' of uncertainty remained.';
+  if (Number.isInteger(index))
+    return 'The fixed schedule calls for the probe at index ' + index + '.';
+  return 'No selection reason was recorded.';
+}
+
 function line(parent, label, value) {
   const row = document.createElement('div');
   row.className = 'line';
@@ -598,7 +615,8 @@ function replay({scenario, steps, meta, recovered_at, changed_at},start=0) {
       history.append(bar);
     }
     const why = byId('why');
-    why.textContent = 'Advance to see the first selection.';
+    byId('explanation').textContent = step ? explainProbe(step.rationale) : 'Advance to see the first selection.';
+    why.textContent = '';
     if (step) {
       const {entry,angle,speed} = step.probe;
       why.textContent = 'Entry '+entry+' · '+angle+'° · speed '+speed;

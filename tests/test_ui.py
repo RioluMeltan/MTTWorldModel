@@ -1,7 +1,9 @@
 import json
 import math
 import re
+import shutil
 import socket
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -16,6 +18,33 @@ from bbx.contracts import EpisodeTrace, ProbeSpace
 from bbx.ui import create_app
 
 FIXTURE = Path(__file__).parent / "fixtures" / "trace_mini.json"
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node runs the browser explanation helper")
+def test_why_this_probe_uses_only_rationale_numbers():
+    page = (Path(__file__).resolve().parents[1] / "bbx/ui/index.html").read_text(encoding="utf8")
+    assert "explainProbe(step.rationale)" in page
+    helper = re.search(r"function explainProbe\(.*?^}", page, re.M | re.S).group()
+    cases = [
+        {"criterion": "eig", "expected_info_bits": 0.123456789},
+        {"criterion": "eig", "expected_info_bits": 0},
+        {"criterion": "eig_per_cost", "info_per_cost": 1.25, "expected_info_bits": 5},
+        {"criterion": "disagreement", "spread_x": 0.75},
+        {"criterion": "random", "entropy_before": 3.5},
+        {"index": 4},
+        {},
+        {"expected_info_bits": "99"},
+    ]
+    cases.extend(step["rationale"] for step in json.loads(FIXTURE.read_text())["steps"])
+    script = helper + "\nconsole.log(JSON.stringify(" + json.dumps(cases) + ".map(explainProbe)))"
+    sentences = json.loads(subprocess.check_output(["node", "-e", script], text=True))
+    assert sentences[0] != sentences[1]
+    assert "per unit" in sentences[2]
+    for rationale, sentence in zip(cases, sentences, strict=True):
+        numbers = re.findall(r"-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?", sentence)
+        allowed = {str(v) for v in rationale.values() if isinstance(v, (int, float))}
+        assert set(numbers) <= allowed
+        assert bool(numbers) == bool(allowed)
 
 
 def test_fixture():
