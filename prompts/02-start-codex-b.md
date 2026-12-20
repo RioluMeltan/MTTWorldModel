@@ -15,7 +15,7 @@ Do this now, in order. Do not ask questions before step 3; if something is still
    - implement `BoardSimulator.run` in bbx/sim.py (yours) to the R-01 acceptance cell in docs/03-LADDER.md — the 7 checks in that cell are your spec; read the encoding rules in docs/02-CONTRACTS.md first (y grows downward, angle positive = right, timeout encoding)
    - write tests/test_sim.py, run `uv run pytest -q`
 6. Commit `[R-01] BoardSimulator.run: ball, walls, peg, wall block, friction, exit, timeout`; push the branch; open a PR titled `[R-01] sim-core` with body: what changed / acceptance output / known gaps. Append `DONE R-01 <short sha> <pytest line>` to progress/codex-b.md, tick your R-01 row `[x]`, and squash-merge the PR yourself once the acceptance output is in the body.
-7. Next rungs in this order: R-02 (family: 1 320 worlds), R-04 (simulate_grid, < 5 s for family × 27 probes), then the injection half of R-13 (bbx/changes.py), then R-21 (resistor second domain), R-22. A rung is claimable only when its deps are [x] in docs/03-LADDER.md — check, and if the top one is blocked take the next unblocked one and log `BLOCKED`.
+7. Next rungs in this order: R-02 (family: 1 320 worlds), R-04 (simulate_grid, < 5 s for family × 27 probes), then the injection half of R-13 (bbx/changes.py), then R-21 (resistor second domain). (R-22 live hardware is cut — software-only demo.) A rung is claimable only when its deps are [x] in docs/03-LADDER.md — check, and if the top one is blocked take the next unblocked one and log `BLOCKED`.
 8. After every rung reply in exactly 5 lines: rung id · what passed · what is unverified · next rung · blocker.
 
 Hard rules — a PR that breaks one is rejected:

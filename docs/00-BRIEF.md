@@ -77,6 +77,8 @@ they must beat the analytic baseline on a metric, or they are reported honestly 
 - No real accuracy claim from synthetic data. The real-world anchor is a labelled slide (R-27:
   underground service-line survey or geothermal — see §The economic frame), not a field claim.
 - No ten modules at 50%. Ship line **S2** (the 90-second demo) is the project; tiers 4–5 are garnish.
+- No hardware. R-22 (ESP32 resistor bench) is cut — no parts can be obtained; every demonstration is
+  software, and the R-21 resistor domain is simulated, not bench-measured.
 
 ## What the judge sees
 `docs/06-DEMO-90S.md`: five beats in 90 seconds — build & seal · active probes narrowing the

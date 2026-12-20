@@ -45,3 +45,5 @@
 2026-12-17T21:00Z HARDWARE CORRECTED (2): generalist codex-a has an RTX 4080 (not 'no GPU' — strongest GPU on the team). Updated docs/08 Q4, 00-BRIEF, 07 Machines, 03-LADDER note, ADR-0004/0005 amendments, 10-DOMAIN option E parenthetical, prompts/02. R-15 / in-progress + done rungs untouched.
 
 2026-12-17T21:20Z STAFFING (leader): G on vacation from 18 Dec with a much weaker laptop → G keeps only light one-sitting rungs R-20 (stage 3), R-24/R-27 (stage 4); reassigned R-19 G→O, R-23 G→B, R-26 G→O; tier-5 QoL to whoever is free. Ladder owner cells + staffing note, docs/11 stage 3/4 + queues, docs/08 Q15. R-15 untouched (still [~] with G).
+
+2026-12-18 LEADER: remove physical options — R-22 (ESP32 live hardware) is CUT [!] (no hardware obtainable; software-only demo). Ladder R-22 row, docs/11 stage 4 + B queue, docs/08 Q9 settled, 00-BRIEF 'not doing' bullet, 02-CONTRACTS owner list, prompts/02.

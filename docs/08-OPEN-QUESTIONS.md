@@ -13,7 +13,7 @@ A doubt goes here, not into a redesign. **Answered 17 Dec** by the user unless m
 | Q6 | Team size | 3 confirmed; **a 4th is possible, not confirmed**. Nothing depends on it — a new person needs a new seat column first (docs/02-CONTRACTS.md). | open, non-blocking |
 | Q7 | Name | **BLACK BOX** in the write-up/UI; repo is `MTTWorldModel` | settled |
 | Q8 | Repo visibility + licence | **public**, **MIT** | settled (`LICENSE` added; flip visibility on GitHub — only the user can) |
-| Q9 | Physical hardware box (R-22) | no before the MVP; decide in January / during the in-person days | open, non-blocking |
+| Q9 | Physical hardware box (R-22) | **No hardware — none can be obtained; the demo is software-only. R-22 is cut (leader, 18 Dec); the R-21 resistor domain is simulated, not a bench.** | settled (18 Dec) |
 | Q10 | Probe space + sensor channels | frozen at **27 probes / 3 channels** — it defines identifiability (C3); change is an ADR + re-run eval | frozen |
 | Q11 | What the qualifier wants | **all three** — repo link + video + short write-up (`docs/09-WRAP-UP.md` step 3 produces all three); the organiser is ambiguous | **answered** |
 | Q12 | Who pushes to GitHub | the user (account owner). The integrator commits locally and prints the command; teammates push their own branches. | settled |
