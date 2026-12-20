@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from threading import Lock
+from typing import Literal
 
 import numpy as np
 from fastapi import FastAPI, HTTPException
@@ -58,6 +59,24 @@ def reveal_meta(trace, family, truth):
     }
 
 
+def challenge_prediction(trace, grid):
+    """Freeze the agent's guess and confidence without consulting the truth."""
+    row = trace.meta["posteriors"][-1]
+    best = int(max(row, key=row.get))
+    members = np.flatnonzero(np.all(np.abs(grid - grid[best]) <= 1e-6, axis=(1, 2)))
+    return {"candidate_index": best, "map_probability": row[str(best)],
+            "class_probability": float(sum(row.get(str(i), 0.) for i in members)),
+            "class_size": len(members)}
+
+
+def challenge_result(prediction, truth_index, grid):
+    """An equivalent guess counts as correct; exact layout is reported separately."""
+    best = prediction["candidate_index"]
+    correct = bool(np.all(np.abs(grid[best] - grid[truth_index]) <= 1e-6))
+    return {"fooled": not correct, "class_correct": correct,
+            "exact_layout": best == truth_index, "truth_index": truth_index}
+
+
 def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int = 6) -> FastAPI:
     app = FastAPI(openapi_url=None)
     payload = trace.to_json() if trace is not None else "null"
@@ -77,7 +96,8 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
     family = enumerate_family()
     layouts = {frozenset((f.kind, f.slot) for f in w.features): w for w in family}
     probes = ProbeSpace().probes()
-    prior = _candidate_belief(sim.simulate_grid(family, probes), probes)
+    grid = sim.simulate_grid(family, probes)
+    prior = _candidate_belief(grid, probes)
     selector = SharedEIG(prior)
     # Warm only the public, uniform-prior decision before the judge starts.
     selector.select(prior, probes, SensorConfig(), prior.predictor)
@@ -89,10 +109,10 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
     @app.get("/world")
     def status():
         return {"sealed": hidden is not None, "revision": revision,
-                "rows": sim.board.rows, "cols": sim.board.cols}
+                "rows": sim.board.rows, "cols": sim.board.cols, "budget": budget}
 
     @app.post("/world")
-    def seal(layout: Layout):
+    def seal(layout: Layout, mode: Literal["explore", "beat_ai"] = "explore"):
         nonlocal hidden, payload, revision, current
         world = layouts.get(frozenset(layout.model_dump().items()))
         if world is None:
@@ -102,6 +122,11 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
                                  seed=seed, budget=budget, scenario="all")
             revision += 1
             result.meta["revision"] = revision
+            if mode == "beat_ai":
+                result.meta["challenge"] = {
+                    "mode": mode, "budget": budget,
+                    "prediction": challenge_prediction(result, grid),
+                }
             decorate(result, sim, family, prior, probes)
             used = {s.probe for s in result.steps}
             used.update(Probe.from_dict(r["probe"]) for r in result.meta["counterfactuals"])
@@ -121,6 +146,8 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
         nonlocal hidden, current, payload, revision
         with lock:
             check_revision(expected)
+            if "challenge" in current.meta:
+                raise HTTPException(409, "Challenge boards stay fixed. Reveal or build another.")
             if current.changed_at is not None or "pending" in current.meta:
                 raise HTTPException(409, "Finish the prediction or start a new board.")
             event = make_change(hidden, budget, np.random.default_rng(3))
@@ -143,6 +170,8 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
         with lock:
             check_revision(expected)
             meta = current.meta
+            if "challenge" in meta:
+                raise HTTPException(409, "The challenge prediction is final. Reveal the result.")
             if "pending" in meta or choice.model_dump() not in meta["available_probes"]:
                 raise HTTPException(409, "Choose an unused probe after finishing the last one.")
             row = meta["posteriors"][-1]
@@ -173,13 +202,20 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
 
     @app.get("/reveal")
     def reveal(response: Response, expected: int | None = None):
+        nonlocal payload
         with lock:
             if hidden is None or (expected is not None and expected != revision):
                 raise HTTPException(409, "No matching sealed episode.")
             response.headers["Cache-Control"] = "no-store"
             result = hidden.to_dict()
+            if "challenge" in current.meta:
+                challenge = current.meta["challenge"]
+                challenge["result"] = challenge_result(challenge["prediction"], family.index(hidden), grid)
+                payload = current.to_json()
             if expected is not None:
                 result["meta"] = reveal_meta(current, family, hidden)
+                if "challenge" in current.meta:
+                    result["meta"]["challenge"] = current.meta["challenge"]
                 result["geometry"] = {"cols": sim.board.cols, "rows": sim.board.rows}
             return result
 

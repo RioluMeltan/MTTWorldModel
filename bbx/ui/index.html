@@ -122,7 +122,9 @@ button.secondary { background:var(--color-surface-raised); color:var(--color-tex
 button.secondary:hover:not(:disabled) { background:var(--color-surface-strong) }
 button.warning { background:var(--color-warning); color:var(--color-warning-ink) }
 button.warning:hover:not(:disabled) { background:var(--color-warning-hover) }
-button:focus-visible,select:focus-visible,summary:focus-visible,.board button:focus-visible { outline:2px solid var(--color-focus); outline-offset:2px }
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,.board button:focus-visible { outline:2px solid var(--color-focus); outline-offset:2px }
+#builder>label { display:flex; align-items:center; gap:var(--space-3); min-height:44px; cursor:pointer }
+#beat-ai { width:20px; height:20px; accent-color:var(--color-primary) }
 nav { margin-top:var(--space-4) }
 .line { margin:var(--space-2) 0; flex-wrap:wrap }
 b,output { color:var(--color-primary) }
@@ -205,11 +207,14 @@ tr:last-child { color:var(--color-primary) }
 <nav><button id="change" class="warning">Flip hidden switch</button><button id="open" class="secondary">Reveal</button></nav>
 </section>
 <section id="builder" hidden>
+<label><input id="beat-ai" type="checkbox"> Beat the AI</label>
+<p id="beat-rules">Build a board, then explore its predictions.</p>
 <div id="tools"></div>
 <div class="board" id="layout"></div>
 <nav><button id="preset" class="secondary">Demo layout</button><small id="hint"></small><button id="seal">SEAL</button></nav>
 </section>
 <section id="truth" hidden>
+<h2 id="beat-result" hidden aria-live="polite"></h2>
 <div id="comparison">
 <div><h2>Judge’s board</h2><div class="board" id="actual"></div></div>
 <div><h2>Most likely board</h2><div class="board" id="inferred"></div></div>
@@ -294,11 +299,20 @@ async function build() {
   byId('actual').replaceChildren();
   byId('inferred').replaceChildren();
   byId('scores').replaceChildren();
+  byId('beat-result').hidden = true;
+  byId('challenge').hidden = true;
   byId('notice').textContent = '';
   byId('builder').hidden = false;
   byId('source').textContent = 'Judge / build';
   byId('title').textContent = 'Build the hidden world';
   byId('caption').textContent = 'Place each object in a different position. Select an object again to move it.';
+  const mode = byId('beat-ai');
+  mode.onchange = () => {
+    byId('beat-rules').textContent = mode.checked
+      ? 'Choose a board you think will fool the AI. It gets '+geometry.budget+' probes. You win if its final guess is outside the true equivalence class. Indistinguishable layouts count as correct.'
+      : 'Build a board, then explore its predictions.';
+  };
+  mode.onchange();
   function draw() {
     const tools = byId('tools');
     tools.replaceChildren();
@@ -334,7 +348,7 @@ async function build() {
     byId('caption').textContent = 'Running probes…';
     byId('notice').textContent = '';
     try {
-      const sealed = await request('/world',{method:'POST',headers:{'Content-Type':'application/json'},
+      const sealed = await request('/world?mode='+(mode.checked ? 'beat_ai' : 'explore'),{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(layout)});
       const trace = await request('/trace');
       if (trace.meta.revision !== sealed.revision) throw Error('Board replaced. Please reload.');
@@ -347,6 +361,9 @@ async function build() {
       byId('notice').textContent = error.message;
     }
   };
+}
+function challengeVerdict(result) {
+  return result.fooled ? 'You fooled the AI' : 'The AI found the correct class';
 }
 async function reveal(revision) {
   const truth = await request('/reveal?expected='+revision);
@@ -369,6 +386,15 @@ async function reveal(revision) {
   line(scores,'Probes used',meta.probes_used);
   line(scores,'Exit RMSE · '+meta.counterfactual_count+' unseen probes',meta.exit_rmse?.toFixed(3) ?? 'Unavailable');
   if(meta.recovery!=null) line(scores,'Recovery probes',meta.recovery);
+  byId('beat-result').hidden = !meta.challenge;
+  if(meta.challenge) {
+    const {prediction,result} = meta.challenge;
+    byId('beat-result').textContent = challengeVerdict(result);
+    line(scores,'Confidence in guessed class',percent(prediction.class_probability));
+    line(scores,'Confidence in exact layout',percent(prediction.map_probability));
+    line(scores,'Indistinguishable layouts in guessed class',prediction.class_size);
+    line(scores,'Exact layout matched',result.exact_layout ? 'Yes' : 'No');
+  }
   const table=byId('results').querySelector('table');
   table.replaceChildren();
   byId('results').open=false;
@@ -383,7 +409,7 @@ async function reveal(revision) {
   byId('again').onclick = () => build().catch(fail);
   byId('title').textContent = 'Box opened';
   byId('caption').textContent = 'Structural accuracy counts objects placed in the correct position.';
-  byId('source').textContent = 'Judge / reveal';
+  byId('source').textContent = meta.challenge ? 'Beat the AI / result' : 'Judge / reveal';
   main.hidden = true;
   window.scrollTo(0,0);
 }
@@ -632,12 +658,12 @@ function replay({scenario, steps, meta, recovered_at, changed_at},start=0) {
     byId('next').disabled = !steps.length;
     const last = k === steps.length;
     const open = last && scenario === 'all' && meta.revision && meta.available_probes;
-    byId('challenge').hidden = !open || changed_at!=null;
-    if (open && changed_at==null) {
+    byId('challenge').hidden = !open || changed_at!=null || !!meta.challenge;
+    if (open && changed_at==null && !meta.challenge) {
       challenge(meta);
     }
     window.scrollTo(0,0);
-    const test = open && changed_at==null;
+    const test = open && changed_at==null && !meta.challenge;
     byId('next').textContent = test ? 'Test prediction' : open ? 'Reveal' : last ? 'Restart' : 'Next probe';
     byId('next').classList.toggle('secondary', test || open);
     byId('next').onclick = () => {

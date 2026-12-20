@@ -20,6 +20,121 @@ from bbx.ui import create_app
 FIXTURE = Path(__file__).parent / "fixtures" / "trace_mini.json"
 
 
+def test_beat_ai_trace_keeps_truth_secret_until_reveal(judge):
+    import numpy as np
+    from bbx.family import enumerate_family
+    from bbx.sim import BoardSimulator
+
+    layout = {"peg": 0, "wall": 1, "friction": 2}
+    sealed = judge('/world?mode=beat_ai', layout)
+    before = judge('/trace')
+    challenge = before['meta']['challenge']
+    assert challenge['mode'] == 'beat_ai'
+    assert challenge['budget'] == len(before['steps'])
+    assert 'result' not in challenge
+    assert 'truth_index' not in json.dumps(before)
+    family = enumerate_family()
+    grid = BoardSimulator().simulate_grid(family, ProbeSpace().probes())
+    row = before['meta']['posteriors'][-1]
+    best = int(max(row, key=row.get))
+    members = np.flatnonzero(np.all(abs(grid - grid[best]) <= 1e-6, axis=(1, 2)))
+    prediction = challenge['prediction']
+    assert prediction['candidate_index'] == best
+    assert prediction['class_probability'] == pytest.approx(sum(row.get(str(i), 0.) for i in members))
+    assert prediction['map_probability'] == row[str(best)]
+    assert prediction['class_size'] == len(members)
+    revision = sealed['revision']
+    with pytest.raises(HTTPError) as exc:
+        judge(f'/change?expected={revision}', {})
+    assert exc.value.code == 409
+    with pytest.raises(HTTPError) as exc:
+        judge(f'/predict?expected={revision}', before['meta']['available_probes'][0])
+    assert exc.value.code == 409
+    with pytest.raises(HTTPError) as exc:
+        judge(f'/reveal?expected={revision+1}')
+    assert exc.value.code == 409
+    assert 'result' not in judge('/trace')['meta']['challenge']
+    revealed = judge(f'/reveal?expected={revision}')
+    after = judge('/trace')
+    result = after['meta']['challenge']['result']
+    truth_index = next(i for i,w in enumerate(family) if {f.kind:f.slot for f in w.features} == layout)
+    assert result['truth_index'] == truth_index
+    assert result['class_correct'] == bool(truth_index in members)
+    assert result['fooled'] == (truth_index not in members)
+    assert after['meta']['challenge']['prediction'] == prediction
+    assert revealed['meta']['challenge'] == after['meta']['challenge']
+    trace = EpisodeTrace.from_json(json.dumps(after))
+    assert EpisodeTrace.from_json(trace.to_json()) == trace
+    assert judge(f'/reveal?expected={revision}') == revealed
+    judge('/world', layout)
+    assert 'challenge' not in judge('/trace')['meta']
+
+
+def test_beat_ai_ties_are_correct_and_wrong_classes_lose():
+    import numpy as np
+    from bbx.ui import challenge_prediction, challenge_result
+    grid = np.array([[[1., 2., 3.]], [[1., 2., 3.]], [[4., 5., 6.]]])
+    trace = EpisodeTrace('all', 0, meta={'posteriors': [{'0': .45, '1': .45, '2': .1}]})
+    prediction = challenge_prediction(trace, grid)
+    assert prediction['class_probability'] == pytest.approx(.9)
+    assert challenge_result(prediction, 1, grid) == {
+        'fooled': False, 'class_correct': True, 'exact_layout': False, 'truth_index': 1}
+    assert challenge_result(prediction, 2, grid)['fooled']
+
+
+@pytest.mark.skipif(not shutil.which('node'), reason='Node checks the reveal verdict renderer')
+def test_beat_ai_reveal_text_uses_recorded_result():
+    page = (Path(__file__).resolve().parents[1] / 'bbx/ui/index.html').read_text(encoding='utf8')
+    helper = re.search(r'function challengeVerdict\(.*?^}', page, re.M | re.S).group()
+    result = subprocess.check_output(['node', '-e', helper + '\nconsole.log(JSON.stringify([true,false].map(fooled=>challengeVerdict({fooled}))))'], text=True)
+    assert json.loads(result) == ['You fooled the AI', 'The AI found the correct class']
+    assert 'challengeVerdict(result)' in page
+    assert 'percent(prediction.class_probability)' in page
+
+
+@pytest.mark.skipif(not shutil.which('node'), reason='Node executes the reveal renderer')
+def test_beat_ai_result_renders_in_the_reveal_view():
+    page = (Path(__file__).resolve().parents[1] / 'bbx/ui/index.html').read_text(encoding='utf8')
+    reveal = re.search(r'async function reveal\(.*?^}', page, re.M | re.S).group()
+    verdict = re.search(r'function challengeVerdict\(.*?^}', page, re.M | re.S).group()
+    # Exercise the real async renderer with a minimal DOM, without a browser dependency.
+    script = r'''
+const elements = new Map();
+const byId = id => {
+  if(!elements.has(id)) elements.set(id, {hidden:true, textContent:'', rows:[],
+    replaceChildren(){this.rows=[];}, querySelector(){return {replaceChildren(){}};}});
+  return elements.get(id);
+};
+const main={hidden:false};
+const window={scrollTo(){}};
+const board=()=>{};
+const build=()=>{};
+const fail=()=>{};
+const line=(parent,label,value)=>parent.rows.push([label,value]);
+const request=async path=>({features:[], geometry:{cols:4,rows:3},meta:{
+  inferred:{features:[]},unresolved:[],support_threshold:.9,structural_accuracy:.333,
+  probes_used:4,counterfactual_count:3,exit_rmse:.12,recovery:null,results:[],
+  challenge:{prediction:{class_probability:.8,map_probability:.4,class_size:2},
+             result:{fooled:true,exact_layout:false}}
+}});
+'''
+    script += verdict + '\n' + reveal + r'''
+reveal(7).then(()=>console.log(JSON.stringify({
+  title:byId('beat-result').textContent, resultHidden:byId('beat-result').hidden,
+  truthHidden:byId('truth').hidden, source:byId('source').textContent,
+  scores:byId('scores').rows, replayHidden:main.hidden
+})));
+'''
+    rendered = json.loads(subprocess.check_output(['node', '-e', script], text=True))
+    assert rendered['title'] == 'You fooled the AI'
+    assert not rendered['resultHidden'] and not rendered['truthHidden']
+    assert rendered['source'] == 'Beat the AI / result'
+    assert rendered['replayHidden']
+    assert ['Confidence in guessed class', '80%'] in rendered['scores']
+    assert ['Confidence in exact layout', '40%'] in rendered['scores']
+    assert ['Exact layout matched', 'No'] in rendered['scores']
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="Node runs the browser explanation helper")
 def test_why_this_probe_uses_only_rationale_numbers():
     page = (Path(__file__).resolve().parents[1] / "bbx/ui/index.html").read_text(encoding="utf8")
