@@ -82,3 +82,8 @@ NOTE R-23 acceptance: Beat the AI toggle submits a fixed-board competition; pred
 NOTE R-23 validation: 108 passed in 64.20s; bbx verify zero stubs; report-check OK. Tests cover real HTTP seal/reveal, truth gating, stale revision, fixed budget, reset, class-aware win/loss, trace round-trip and execution of the actual reveal JavaScript with a minimal DOM.
 NOTE R-23 protocol timing on this machine: exploration build/predict/run/change/reveal including app startup 3.976596900000004s; warmed competition seal/reveal 0.014468599983956665s. These are endpoint timings, not a spoken browser rehearsal or demo-laptop FPS measurement; existing S2 visual verification remains pending.
 DONE R-23 23b6520 108 passed; trace-persisted challenge outcome and confidence rendered on reveal.
+SYNC 2026-12-20T12:26:47+00:00 main=71a7b7c tree=clean before ADR drafting; 108 passed in 63.13s.
+NOTE R-22 removal confirmed upstream: hardware unavailable, software-only demo. Leader directs next B task; R-25 is the next remaining B rung and is opened for its contract-first work. No hardware work or purchase required.
+CLAIM R-25 2026-12-20T12:26:47+00:00
+NOTE R-25 proposal docs/adr/0008-parallel-probes.md: independent simultaneous pair, commit both choices before observations, unchanged scalar/grid and timeout semantics, optional ParallelSimulator protocol, existing StepRecords plus public batch metadata, launch-count budgets. Proposed only; no executable contracts or dependent code changed.
+BLOCKED R-25 implementation waiting on integrator acceptance and landing of ADR-0008 contract. G loop/UI integration allocation is explicit in the proposal. Existing S2/S3 verification remains pending; no new performance claim.

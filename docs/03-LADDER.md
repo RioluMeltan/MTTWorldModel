@@ -1,7 +1,7 @@
 # 03 · The ladder — the work queue
 
 **STATE (the first thing a seat reads; any seat may update it only per the rule below):**
-`STAGE 4 open by leader for R-23 and R-24 only · gate passed: S1 · S2 demo and S3 gate verification pending · last evidence: progress/codex-a.md`
+`STAGE 4 open by leader for R-23, R-24 and R-25 only · gate passed: S1 · S2 demo and S3 gate verification pending · last evidence: progress/codex-a.md`
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
 
@@ -115,7 +115,7 @@ result table and can say what each row compares against.
 | R-22 | **CUT 18 Dec — no hardware obtainable; every demonstration is software-only.** (was: live hardware — ESP32 + resistor board as a `Simulator`, PDF "Option B", budget HKD 260–710) | B | R-21 | — cut by the leader; no hardware will be acquired | XL | [!] |
 | R-23 | **beat-the-AI** — judge picks the world they think will fool the agent; confidence vs truth shown | B | R-14 | the mode runs; the result is stored in the trace and shown on reveal | M | [x] |
 | R-24 | **plain-language "why this probe"** — a sentence built only from `Selection.rationale` numbers (no invented numbers) | G | R-08 | the sentence changes when the rationale changes; a test asserts every numeral in it appears in the rationale | M | [x] |
-| R-25 | **parallel probes** — two simultaneous launches | B | R-04 | contract change first (ADR); the episode still fits the same trace | L | [ ] |
+| R-25 | **parallel probes** — two simultaneous launches | B | R-04 | contract change first (ADR); the episode still fits the same trace | L | [~] |
 | R-26 | **3D render** — the box in three.js, lid opens at reveal | O | R-15 | 30 fps; no regression in the 90-second run | L | [ ] |
 | R-27 | **real-anchor slide** — underground service-line survey (EPA 2024: $40.50 visual / $371.81 vacuum / $1,490 mechanical per pipe; 100 000 pipes ≈ $30 M) or geothermal ($6–10 M per well; most probable spot ≠ most informative next hole): probes of different cost, a decision at the end | G | R-19 | one slide, one number from RESULTS.md, the words "analogue / synthetic" on it, sources cited [K11][K13], no field-accuracy claim | M | [ ] |
 
