@@ -48,10 +48,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.trace:
             if not args.serve:
                 p_demo.error("--trace requires --serve")
-            from .contracts import EpisodeTrace
+            from .contracts import EpisodeTrace, check_parallel_batches
 
             try:
                 trace = EpisodeTrace.from_json(args.trace.read_text(encoding="utf8"))
+                check_parallel_batches(trace)
             except (OSError, ValueError, TypeError, KeyError) as exc:
                 p_demo.error(f"cannot load trace: {exc}")
         elif args.scenario == "all":
@@ -66,10 +67,15 @@ def main(argv: list[str] | None = None) -> int:
             from .selectors import ExpectedInfoGainSelector
             from .sim import BoardSimulator
 
-            if args.scenario not in ("mini", "change", "control"):
-                p_demo.error("use --scenario mini, change, control or all")
+            if args.scenario not in ("mini", "change", "control", "parallel"):
+                p_demo.error("use --scenario mini, change, control, parallel or all")
             if args.seed < 0 or budget < 0:
                 p_demo.error("seed and budget must be nonnegative")
+            if args.scenario == "parallel":
+                if budget % 2:
+                    p_demo.error("parallel mode requires an even launch budget")
+                if budget and not hasattr(BoardSimulator, "run_parallel"):
+                    p_demo.error("parallel mode requires BoardSimulator.run_parallel")
             if args.scenario in ("change", "control"):
                 from .changes import make_change
 
@@ -88,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
                 hidden = sample_family(1, rng=np.random.default_rng(args.seed))[0]
                 trace = run_episode(
                     hidden, BoardSimulator(), ExpectedInfoGainSelector(),
-                    family=enumerate_family(), budget=budget, seed=args.seed,
+                    family=enumerate_family(), budget=budget, seed=args.seed, scenario=args.scenario,
                 )
         if args.serve or trace is None:
             import uvicorn

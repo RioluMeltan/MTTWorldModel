@@ -157,6 +157,11 @@ progress { display:block; width:100%; height:10px; accent-color:var(--color-prim
 #challenge select { padding:var(--space-3); border-radius:var(--radius-sm) }
 #challenge nav { flex-wrap:wrap }
 #forecast:empty { display:none }
+#pair { margin-block:var(--space-4) }
+.lane { background:var(--color-border); height:4px; margin:10px 6px 16px }
+.elapsed { position:relative; height:100%; background:currentColor; color:var(--color-primary) }
+.lane:last-child .elapsed { color:var(--color-warning) }
+.elapsed::after { content:""; position:absolute; right:-6px; top:-4px; width:12px; height:12px; border-radius:50%; background:currentColor }
 #flight { max-height:42vh; object-fit:contain }
 #legend { display:flex; gap:var(--space-4); flex-wrap:wrap; font-family:var(--font-mono); font-size:var(--text-sm); margin-bottom:var(--space-3) }
 #legend span { overflow-wrap:anywhere }
@@ -231,11 +236,12 @@ tr:last-child { color:var(--color-primary) }
 <canvas id="flight" hidden width="960" height="660" aria-label="Overlaid candidate trajectories"></canvas>
 <canvas id="grid" width="1100" height="600" aria-label="Candidate probabilities by world index"></canvas>
 <small id="key">Each square is a world. Brighter squares have more weight.</small>
+<div id="pair" hidden></div>
 <nav><button id="back" class="secondary" disabled>Back</button><output id="position"></output><button id="next" disabled>Next probe</button></nav>
 </section>
 <section><h2>Posterior · top worlds</h2><div id="bars"></div></section>
 <section><h2>Entropy history · bits</h2><div id="history"></div><small>Prior → latest probe</small></section>
-<section><h2>Why this probe?</h2><p id="explanation" aria-live="polite"></p><div id="why"></div></section>
+<section><h2 id="whyTitle">Why this probe?</h2><p id="explanation" aria-live="polite"></p><div id="why"></div></section>
 </main>
 <script>
 const byId = id => document.getElementById(id);
@@ -568,6 +574,27 @@ function advice(meta) {
     line(node,'Extra '+option.where,option.info_bits.toFixed(2)+' bits');
 }
 
+// Sensor readings give elapsed times, not the sealed board's paths.
+function showPair(container, members, after) {
+  container.textContent = after ? 'Both chosen after probe '+after : 'Both chosen before any observations';
+  const scale = Math.max(...members.map(s => s.observation.flight_time), Number.EPSILON);
+  for (const {step, observation} of members) {
+    const t = observation.flight_time;
+    line(container, 'Probe '+step, (observation.timeout ? 'Timeout' : 'Exit')+' · '+t.toFixed(3)+' s');
+    const lane = document.createElement('div');
+    lane.className = 'lane';
+    const elapsed = document.createElement('div');
+    elapsed.className = 'elapsed';
+    const width = (100*t/scale)+'%';
+    elapsed.style.width = width;
+    lane.append(elapsed);
+    container.append(lane);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      elapsed.animate([{width:'0%'}, {width}], {duration:1800*t/scale, easing:'linear'});
+    }
+  }
+}
+
 function replay({scenario, steps, meta, recovered_at, changed_at},start=0) {
   main.hidden = false;
   // Sparse maps keyed by zero-based family index. The prior is uniform.
@@ -583,9 +610,17 @@ function replay({scenario, steps, meta, recovered_at, changed_at},start=0) {
   const prior = Object.fromEntries(Array.from({length:n}, (_,i) => [i,1/n]));
   const entropy = [Math.log2(n), ...steps.map(s => s.entropy_after)];
   const scale = Math.max(...entropy, 1);
+  const parallel = meta.probe_mode === 'parallel';
+  const stride = parallel ? 2 : 1;
+  byId('whyTitle').textContent = parallel ? 'Why these probes?' : 'Why this probe?';
   function show(k) {
+    const members = steps.slice(Math.max(0,k-stride),k);
+    const pair = byId('pair');
+    pair.hidden = !parallel || !k;
+    pair.replaceChildren();
+    if (!pair.hidden) showPair(pair, members, meta.probe_batches[k/2-1].selection_after_step);
     const step = steps[k-1];
-    byId('notice').textContent = meta.invalid_steps?.includes(k)
+    byId('notice').textContent = members.some(s => meta.invalid_steps?.includes(s.step))
       ? 'UNEXPECTED — model may be invalid. Rebuilding from this observation.'
       : recovered_at != null && k >= recovered_at ? 'Model recovered after probe '+recovered_at : '';
     const weights = k ? meta.posteriors[k-1] : prior;
@@ -641,20 +676,28 @@ function replay({scenario, steps, meta, recovered_at, changed_at},start=0) {
       history.append(bar);
     }
     const why = byId('why');
-    byId('explanation').textContent = step ? explainProbe(step.rationale) : 'Advance to see the first selection.';
-    why.textContent = '';
-    if (step) {
-      const {entry,angle,speed} = step.probe;
-      why.textContent = 'Entry '+entry+' · '+angle+'° · speed '+speed;
-      line(why,'Selector',step.selector);
-      for (const [key,value] of Object.entries(step.rationale)) {
-        if (key==='criterion' && value===step.selector) continue;
-        line(why,key.replaceAll('_',' '),typeof value==='number'?value.toFixed(3):String(value));
+    byId('explanation').textContent = !k ? 'Advance to see the first selection.'
+      : parallel ? 'Each estimate uses the same starting belief.' : explainProbe(step.rationale);
+    why.replaceChildren();
+    for (const member of members) {
+      const {entry,angle,speed} = member.probe;
+      const detail = document.createElement('div');
+      why.append(detail);
+      if (parallel) {
+        const reason = document.createElement('p');
+        reason.textContent = 'Probe '+member.step+' · '+explainProbe(member.rationale);
+        detail.append(reason);
+      }
+      detail.append('Entry '+entry+' · '+angle+'° · speed '+speed);
+      line(detail,'Selector',member.selector);
+      for (const [key,value] of Object.entries(member.rationale)) {
+        if (key==='criterion' && value===member.selector) continue;
+        line(detail,key.replaceAll('_',' '),typeof value==='number'?value.toFixed(3):String(value));
       }
     }
-    byId('position').textContent = 'Probe '+k+' / '+steps.length;
+    byId('position').textContent = parallel ? 'Pair '+k/2+' / '+steps.length/2 : 'Probe '+k+' / '+steps.length;
     byId('back').disabled = !k;
-    byId('back').onclick = () => show(k-1);
+    byId('back').onclick = () => show(k-stride);
     byId('next').disabled = !steps.length;
     const last = k === steps.length;
     const open = last && scenario === 'all' && meta.revision && meta.available_probes;
@@ -664,12 +707,12 @@ function replay({scenario, steps, meta, recovered_at, changed_at},start=0) {
     }
     window.scrollTo(0,0);
     const test = open && changed_at==null && !meta.challenge;
-    byId('next').textContent = test ? 'Test prediction' : open ? 'Reveal' : last ? 'Restart' : 'Next probe';
+    byId('next').textContent = test ? 'Test prediction' : open ? 'Reveal' : last ? 'Restart' : parallel ? 'Next pair' : 'Next probe';
     byId('next').classList.toggle('secondary', test || open);
     byId('next').onclick = () => {
       if(test) byId('challenge').scrollIntoView({block:'start'});
       else if(open) reveal(meta.revision).catch(fail);
-      else show(last ? 0 : k+1);
+      else show(last ? 0 : k+stride);
     };
   }
   show(start);

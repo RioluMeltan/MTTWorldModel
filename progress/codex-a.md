@@ -66,3 +66,7 @@ SYNC 2026-12-20T02:28:06Z main=870ecfe tree=clean delayed=2026-12-20(09:30) HKT
 SYNC 2026-12-20T14:00:25Z main=a6be9de tree=clean skipped=2026-12-20(14:00) HKT delayed=2026-12-20(21:00) HKT
 SYNC 2026-12-21T02:26:23Z main=58f38a2 tree=clean delayed=2026-12-21(09:30) HKT
 SYNC 2026-12-21T14:41:07Z main=edbe6b2 tree=clean skipped=2026-12-21(14:00) HKT delayed=2026-12-21(21:00) HKT
+SYNC 2026-12-21T15:48:20Z main=d0c635e tree=clean
+NOTE R-25 G integration started 2026-12-21T15:48:20Z per ADR-0008. B retains the claim. Use scenario=parallel, replay both members on a common flight-time scale.
+NOTE R-25 G integration: uv run pytest tests/test_loop.py -k parallel -q (3 passed), full suite 113 passed in 43.85s. Test-only paired judge using scalar physics. Chrome confirmed common animation starts, pair navigation, restart and three automated scalar demo rehearsals. No S2 gate claim.
+BLOCKED R-25 end-to-end waiting on BoardSimulator.run_parallel (B). uv run bbx demo --scenario parallel --budget 6 --seed 0 reports missing capability. B retains ladder ownership.

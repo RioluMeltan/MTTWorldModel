@@ -2,7 +2,9 @@ import numpy as np
 import pytest
 
 from bbx.cli import main
-from bbx.contracts import ChangeEvent, EpisodeTrace, ProbeSpace, Selection, SensorConfig
+from bbx.contracts import (
+    ChangeEvent, EpisodeTrace, ProbeSpace, Selection, SensorConfig, check_parallel_batches,
+)
 from bbx.family import enumerate_family, sample_family
 from bbx.identify import equivalence_classes
 from bbx.loop import run_episode
@@ -84,3 +86,89 @@ def test_change_and_control_use_the_same_monitor():
     assert changed.detected_at == changed.recovered_at == 5
     assert changed.meta["posteriors"][-1]["1"] >= .9
     assert changed == EpisodeTrace.from_json(changed.to_json())
+
+
+def test_parallel_choices_precede_judge_and_use_one_prior():
+    family = enumerate_family()[:4]
+    hidden = family[2]
+    calls = []
+    events = []
+
+    class Judge(BoardSimulator):
+        def simulate_grid(self, worlds, probes):
+            return BoardSimulator().simulate_grid(worlds, probes)
+
+        def run_parallel(self, world, pair):
+            events.append("judge")
+            assert pair == ProbeSpace().probes()[:2]
+            return tuple(super(Judge, self).run(world, p) for p in pair)
+
+        def run(self, world, probe):
+            # Only the final held-out checks may use the scalar judge.
+            assert len(calls) == 4
+            return super().run(world, probe)
+
+    class Spy:
+        name = "spy"
+
+        def select(self, belief, probes, sensor, predictor):
+            events.append("choose")
+            assert hidden not in belief.worlds and all(not w.features for w in belief.worlds)
+            assert predictor is belief.predictor
+            if len(calls) % 2:
+                assert belief is calls[-1]
+                assert ProbeSpace().probes()[0] not in probes
+            elif calls:
+                assert belief is not calls[-1]
+            calls.append(belief)
+            return Selection(probes[0], {"call": len(calls)})
+
+    trace = run_episode(hidden, Judge(), Spy(), family=family, budget=4, scenario="parallel")
+    assert events == ["choose", "choose", "judge"] * 2
+    assert [s.rationale["call"] for s in trace.steps] == [1, 2, 3, 4]
+    assert len(trace.meta["posteriors"]) == 4
+    assert trace.meta["probe_batches"] == [
+        {"steps": [1, 2], "selection_after_step": 0},
+        {"steps": [3, 4], "selection_after_step": 2},
+    ]
+    assert trace.meta["probe_mode"] == "parallel"
+    assert EpisodeTrace.from_json(trace.to_json()) == trace
+    check_parallel_batches(trace)
+    rng = np.random.default_rng(0)
+    sim = BoardSimulator()
+    for step in trace.steps:
+        assert step.observation == SensorConfig().corrupt(
+            sim.run(hidden, step.probe), sim.board, rng
+        )
+
+
+def test_parallel_boundaries_and_scalar_default():
+    from bbx.selectors import ExpectedInfoGainSelector
+
+    family = enumerate_family()[:3]
+    args = (family[0], BoardSimulator(), ExpectedInfoGainSelector())
+    options = dict(family=family, scenario="parallel")
+    with pytest.raises(ValueError, match="even"):
+        run_episode(*args, **options, budget=3)
+    with pytest.raises(ValueError, match="between"):
+        run_episode(*args, **options, budget=4, change=ChangeEvent(1, family[1]))
+    with pytest.raises(ValueError, match="distinct"):
+        run_episode(*args, **options, probe_space=ProbeSpace(1, (0,), (2,)))
+    empty = run_episode(*args, **options, budget=0)
+    check_parallel_batches(empty)
+    assert not empty.steps and empty.meta["probe_batches"] == empty.meta["posteriors"] == []
+    scalar = run_episode(*args, family=family, budget=1)
+    assert "probe_mode" not in scalar.meta and "probe_batches" not in scalar.meta
+    assert scalar == run_episode(*args, family=family, budget=1, scenario="mini")
+
+
+def test_parallel_cli(monkeypatch, capsys):
+    def pair(self, world, probes):
+        return tuple(self.run(world, p) for p in probes)
+
+    if not hasattr(BoardSimulator, "run_parallel"):
+        monkeypatch.setattr(BoardSimulator, "run_parallel", pair, raising=False)
+    assert main(["demo", "--scenario", "parallel", "--budget", "6", "--seed", "0"]) == 0
+    trace = EpisodeTrace.from_json(capsys.readouterr().out)
+    assert trace.scenario == "parallel" and len(trace.meta["probe_batches"]) == 3
+    check_parallel_batches(trace)

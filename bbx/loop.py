@@ -9,7 +9,7 @@ import numpy as np
 from .belief import ExactBelief, complete_counterfactual, is_model_invalid, predict_counterfactual
 from .selectors import ExpectedInfoGainSelector
 from .contracts import (
-    ChangeEvent, EpisodeTrace, Probe, ProbeSpace, Selector, SensorConfig,
+    ChangeEvent, EpisodeTrace, ParallelSimulator, Probe, ProbeSpace, Selector, SensorConfig,
     Simulator, StepRecord, WorldSpec,
 )
 
@@ -38,6 +38,9 @@ class SharedEIG:
 
     def select(self, belief, probes, sensor, predictor):
         if belief is self.prior:
+            # The second parallel choice has a reduced action space.
+            if self.first is not None and self.first.probe not in probes:
+                return self.selector.select(belief, probes, sensor, predictor)
             if self.first is None:
                 self.first = self.selector.select(belief, probes, sensor, predictor)
             return self.first
@@ -69,6 +72,16 @@ def run_episode(
     if budget < 0:
         raise ValueError("budget must be nonnegative")
     probes = (probe_space or ProbeSpace()).probes()
+    parallel = scenario == "parallel"
+    if parallel:
+        if budget % 2:
+            raise ValueError("parallel mode requires an even launch budget")
+        if change is not None and change.at_step % 2:
+            raise ValueError("parallel changes must occur between pairs")
+        if len(set(probes)) < 2:
+            raise ValueError("parallel mode requires two distinct probes")
+        if budget and not isinstance(simulator, ParallelSimulator):
+            raise ValueError("parallel mode requires a simulator with run_parallel")
     sensor = sensor or SensorConfig()
     rng = np.random.default_rng(seed if episode_index is None else (seed, episode_index))
     # Evaluation shares the immutable uniform prior and its public grid across episodes.
@@ -81,34 +94,52 @@ def run_episode(
     invalid_steps = []
     steps = []
     posteriors = []
-    for step in range(1, budget + 1):
-        selection = selector.select(belief, probes, sensor, belief.predictor)
-        probe = selection.probe
-        if probe not in probes:
-            raise ValueError("selector chose a probe outside the allowed space")
+    batches = []
+    width = 2 if parallel else 1
+    for after in range(0, budget, width):
+        # Freeze all choices at the same observation boundary.
+        choices = []
+        allowed = probes
+        for member in range(width):
+            choice = selector.select(belief, allowed, sensor, belief.predictor)
+            if choice.probe not in allowed:
+                raise ValueError("selector chose a probe outside the allowed space")
+            choices.append(choice)
+            if member == 0 and parallel:
+                allowed = tuple(p for p in probes if p != choice.probe)
 
-        # Judge boundary. Only the sensor reading goes back to the agent.
-        if change is not None and step == change.at_step + 1:
+        # Judge boundary. Only the sensor readings go back to the agent.
+        if change is not None and after == change.at_step:
             hidden = change.world_after
-        observation = sensor.corrupt(simulator.run(hidden, probe), simulator.board, rng)
-        if observation.timeout:
-            # corrupt() skips noise on timeout. Keep subsequent paired draws aligned.
-            rng.normal(size=3)
-        # Score against the old posterior. The stationary benchmark keeps its
-        # original update protocol. Both change and control demos use this monitor.
-        if scenario != "eval" and is_model_invalid(belief, probe, observation, sensor):
-            invalid_steps.append(step)
-            belief = initial
-        belief = belief.update(probe, observation, sensor)
-        if map_only:
-            point = np.full(len(family), -np.inf)
-            point[belief.map_index()] = 0.0
-            belief = ExactBelief(belief.worlds, belief.predictor, point)
-        steps.append(StepRecord(
-            step, probe, observation, selector.name, selection.rationale, belief.entropy()
-        ))
-        weights = belief.posterior()
-        posteriors.append({str(i): float(weights[i]) for i in np.flatnonzero(weights)})
+        if parallel:
+            pair = (choices[0].probe, choices[1].probe)
+            readings = simulator.run_parallel(hidden, pair)
+            batches.append({"steps": [after + 1, after + 2], "selection_after_step": after})
+        else:
+            readings = (simulator.run(hidden, choices[0].probe),)
+
+        for selection, reading in zip(choices, readings, strict=True):
+            step = len(steps) + 1
+            probe = selection.probe
+            observation = sensor.corrupt(reading, simulator.board, rng)
+            if observation.timeout:
+                # corrupt() skips noise on timeout. Keep subsequent paired draws aligned.
+                rng.normal(size=3)
+            # Score against the old posterior. The stationary benchmark keeps its
+            # original update protocol. Both change and control demos use this monitor.
+            if scenario != "eval" and is_model_invalid(belief, probe, observation, sensor):
+                invalid_steps.append(step)
+                belief = initial
+            belief = belief.update(probe, observation, sensor)
+            if map_only:
+                point = np.full(len(family), -np.inf)
+                point[belief.map_index()] = 0.0
+                belief = ExactBelief(belief.worlds, belief.predictor, point)
+            steps.append(StepRecord(
+                step, probe, observation, selector.name, selection.rationale, belief.entropy()
+            ))
+            weights = belief.posterior()
+            posteriors.append({str(i): float(weights[i]) for i in np.flatnonzero(weights)})
 
     executed = {step.probe for step in steps}
     unexecuted = [probe for probe in probes if probe not in executed]
@@ -141,6 +172,7 @@ def run_episode(
         changed_at=change.at_step if change is not None else None,
         detected_at=detected, recovered_at=recovered,
         meta={
+            **({"probe_mode": "parallel", "probe_batches": batches} if parallel else {}),
             "invalid_steps": invalid_steps,
             "n_worlds": len(family),
             "posteriors": posteriors,
