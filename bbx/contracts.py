@@ -321,6 +321,70 @@ class Simulator(Protocol):
 
 
 @runtime_checkable
+class ParallelSimulator(Simulator, Protocol):
+    """Optional capability (ADR-0008, R-25): two independent launches, one start instant.
+
+    `run_parallel` returns the observations in input order (not exit order); each must equal
+    the scalar `run(world, probe)` result exactly, including the timeout encoding.  Any arity
+    other than two raises ValueError before simulation.  No ball-to-ball collision, no world
+    mutation: the pair is two independent point-ball launches against the same WorldSpec.
+    A simulator without `run_parallel` is still a valid `Simulator`.
+    """
+
+    def run_parallel(
+        self, world: WorldSpec, probes: tuple[Probe, Probe]
+    ) -> tuple[Observation, Observation]: ...
+
+
+def check_parallel_batches(trace: EpisodeTrace) -> None:
+    """Check the optional parallel-mode metadata of a trace (ADR-0008).
+
+    Does nothing when `trace.meta` has no `probe_mode` (a scalar episode).  Otherwise
+    `probe_mode` must be `"parallel"` and `probe_batches` must list every step of the trace
+    exactly once, in ordered contiguous pairs; `selection_after_step` is the last observation
+    available when both choices of the pair were made (the step just before the pair's first
+    member; 0 before the first pair).  When `posteriors` is present it has one entry per step.
+    Raises ValueError on any violation.
+    """
+    meta = trace.meta or {}
+    mode = meta.get("probe_mode")
+    if mode is None:
+        return
+    if mode != "parallel":
+        raise ValueError(f"unknown probe_mode: {mode!r}")
+    ids = [s.step for s in trace.steps]
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate step ids in a parallel trace")
+    batches = meta.get("probe_batches")
+    if not isinstance(batches, list):
+        raise ValueError("probe_batches must be a list")
+    seen: list[int] = []
+    for i, batch in enumerate(batches):
+        if not isinstance(batch, dict):
+            raise ValueError(f"batch {i} is not an object")
+        pair = batch.get("steps")
+        after = batch.get("selection_after_step")
+        if not (isinstance(pair, list) and len(pair) == 2
+                and all(isinstance(x, int) and not isinstance(x, bool) for x in pair)):
+            raise ValueError(f"batch {i} must name exactly two step ids")
+        a, b = pair
+        if b != a + 1:
+            raise ValueError(f"batch {i} steps are not contiguous: {pair}")
+        if a not in ids or b not in ids:
+            raise ValueError(f"batch {i} names a step not in the trace: {pair}")
+        if after != a - 1:
+            raise ValueError(f"batch {i} selection_after_step {after!r} != {a - 1}")
+        seen.extend(pair)
+    if len(seen) != len(set(seen)):
+        raise ValueError("a step appears in more than one batch")
+    if sorted(seen) != sorted(ids):
+        raise ValueError("parallel batches must cover every step exactly once")
+    post = meta.get("posteriors")
+    if post is not None and len(post) != len(ids):
+        raise ValueError("posteriors must have one entry per step")
+
+
+@runtime_checkable
 class Belief(Protocol):
     """Posterior over an explicit candidate set (codex-a owns implementations)."""
 

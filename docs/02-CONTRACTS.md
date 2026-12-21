@@ -43,6 +43,13 @@ the UI/evaluator reads), `ChangeEvent`, and `GridSpec` (documents the predictor 
 | `Simulator` | `run(world, probe) -> Observation`; `simulate_grid(...)` | `bbx/sim.py` (B) |
 | `Belief` | `worlds`, `posterior()`, `entropy()`, `update(probe, obs, sensor)`, `map_index()` | `bbx/belief.py` (A) |
 | `Selector` | `name`, `select(belief, probes, sensor, predictor) -> Selection` | `bbx/selectors.py` (A) |
+| `ParallelSimulator` | **optional** (ADR-0008, R-25): `run_parallel(world, (probe, probe)) -> (Observation, Observation)` — input order, exactly the scalar `run` results; a `Simulator` without it stays valid | `BoardSimulator` once B lands R-25 |
+
+Parallel mode (ADR-0008) adds no new trace object: `EpisodeTrace.meta` carries `probe_mode: "parallel"`
+and `probe_batches: [{steps: [a, a+1], selection_after_step: a-1}, ...]`; `check_parallel_batches(trace)`
+in `bbx/contracts.py` enforces the invariant (every step exactly once, ordered contiguous pairs,
+`selection_after_step` = last observation before the pair, one posterior per step). A scalar trace
+carries none of this.
 
 `Predictor` is what makes the seam cheap: the same array drives the likelihood (for a given world,
 the predicted vector of a probe), and the learned-surrogate rung later swaps the implementation

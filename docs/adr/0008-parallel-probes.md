@@ -1,6 +1,8 @@
 # 0008 · Commit a pair of independent probes before observing either result
 
-**Status:** proposed — specification only; not permission to change the frozen seam
+**Status:** **accepted 2026-12-21 (integrator)** — the contract is landed: `ParallelSimulator` protocol +
+`check_parallel_batches(trace)` in `bbx/contracts.py`, tests in `tests/test_contracts.py`. B (sim)
+and G (loop/CLI/UI) may now implement against it; the rest of this document is the accepted spec.
 **Date:** 2026-12-20
 **Owner:** integrator (accepts and lands the contract) · requested by: B
 
