@@ -1,6 +1,7 @@
 # progress/ — append-only claim ledger
 
-One file per seat: `deepseek.md` (I) · `opencode.md` (O) · `codex-a.md` (G) · `codex-b.md` (B).
+One file per seat: `deepseek.md` (I) · `opencode.md` (O) · `codex-a.md` (G) · `codex-b.md` (B) ·
+`auditor.md` (A — added 21 Dec, rung R-45).
 **Append to your own file only.** Each seat ticks **its own** rung row in `docs/03-LADDER.md`
 (`[ ]` → `[~]` → `[x]`) in the same commit; the progress lines are the audit trail the integrator
 spot-checks (and the record of `GATE Sx` lines).

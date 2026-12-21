@@ -101,11 +101,12 @@ row · R-16's row exists · R-17/R-18 have a verdict **either way** (win or hone
 **After S3:** `R-38` (final pack) becomes claimable automatically. Stages 4 and 5 stay shut until the
 leader opens them.
 
-### Stage 4 — stretch · R-23 … R-27 · **leader-opened only, one rung at a time**
+### Stage 4 — stretch · R-23 … R-27, R-45 · **leader-opened only, one rung at a time**
 **R-22 live hardware is CUT (18 Dec, leader): no hardware can be obtained — the demo is software-only.**
 R-23 beat-the-AI (B, was G) · R-24 plain-language "why this probe" (G, light) · R-25 parallel probes
 (B; contract change → ADR first) · R-26 3D box render (O, was G) · R-27 real-anchor slide (G, light,
-labelled synthetic).
+labelled synthetic) · **R-45 audit pass (A — the auditor seat; open by leader 21 Dec, any time; see
+`prompts/08-auditor.md`)**.
 **Staffing (18 Dec):** G is on vacation from 18 Dec on a much weaker laptop → G takes only light,
 one-sitting rungs (S/M, no GPU, no long eval): R-20 in stage 3 and R-24/R-27 in stage 4. R-19 → O,
 R-23 → B, R-26 → O.
@@ -128,6 +129,7 @@ the leader opens a new stage to build one.
 | **O** inference | R-03 · R-05 ‖ R-11 · R-12 · R-10 (code) ‖ R-39 (UI design pass) · R-16 · R-17 · R-18 · R-19 ‖ R-26 [stage 4, leader] |
 | **G** generalist | R-08 · R-06 · R-07 ‖ R-09 · R-14 · R-15 ‖ R-20 ‖ R-24 · R-27 [stage 4, leader] — light, one-sitting rungs only while on vacation from 18 Dec |
 | **I** integrator | ladder/state hygiene from progress files · ADRs · the S3 write-up table · R-38 pack · learning-pack prompt · reviews |
+| **A** auditor (21 Dec) | R-45 audit pass — any time; re-run after a checkpoint. Files: `docs/AUDIT.md` · `progress/auditor.md` · small docs-text edits |
 
 After a seat's list ends: review, or the leader reassigns an Owner, or it reports `queue empty` and
 waits for the next gate/WRAP. A rung's Owner cell may change; the queue is a default, not a cage.

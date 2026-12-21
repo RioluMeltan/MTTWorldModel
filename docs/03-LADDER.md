@@ -1,7 +1,7 @@
 # 03 · The ladder — the work queue
 
 **STATE (the first thing a seat reads; any seat may update it only per the rule below):**
-`STAGE 4 open by leader for R-23, R-24 and R-25 only · gate passed: S1 · S2 demo and S3 gate verification pending · last evidence: progress/codex-a.md`
+`STAGE 4 open by leader for R-23, R-24, R-25 and R-45 (auditor) only · gate passed: S1 · S2 demo and S3 gate verification pending · last evidence: progress/codex-a.md`
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
 
@@ -20,7 +20,7 @@ The leader may set `[!]` (cut) or `HOLD`; the integrator spot-checks. Nobody wai
 leader opens. Seats obey a `HOLD` / `CUT` / `REASSIGN` line from the leader; the integrator records it.
 
 **Estimate:** S ≤ 1 h · M 2–4 h · L half a day to a day · XL multi-day.
-**Owner:** `O` opencode seat (inference + the R-39 UI design pass — the user's machine, DeepSeek via OpenCode; `prompts/opencode/`) · `G` generalist (`codex-a`, Codex — product surface) · `B` physics (`codex-b`, Codex) · `I` integrator (`deepseek`, docs only, no code).
+**Owner:** `O` opencode seat (inference + the R-39 UI design pass — the user's machine, DeepSeek via OpenCode; `prompts/opencode/`) · `G` generalist (`codex-a`, Codex — product surface) · `B` physics (`codex-b`, Codex) · `I` integrator (`deepseek`, docs only, no code) · `A` auditor (a person with several AI models — audits, links loose ends, adds small details; R-45; `prompts/08-auditor.md`; added 21 Dec).
 
 **Ship lines.** A ship line is a state of the *product*, not of the code.
 - **S1** (after R-08) — one command runs the loop; `docs/RESULTS.md` shows the four baselines side by
@@ -118,6 +118,7 @@ result table and can say what each row compares against.
 | R-25 | **parallel probes** — two simultaneous launches | B | R-04 | contract change first (ADR); the episode still fits the same trace | L | [~] |
 | R-26 | **3D render** — the box in three.js, lid opens at reveal | O | R-15 | 30 fps; no regression in the 90-second run | L | [ ] |
 | R-27 | **real-anchor slide** — underground service-line survey (EPA 2024: $40.50 visual / $371.81 vacuum / $1,490 mechanical per pipe; 100 000 pipes ≈ $30 M) or geothermal ($6–10 M per well; most probable spot ≠ most informative next hole): probes of different cost, a decision at the end | G | R-19 | one slide, one number from RESULTS.md, the words "analogue / synthetic" on it, sources cited [K11][K13], no field-accuracy claim | M | [ ] |
+| R-45 | **audit pass — the auditor** (seat `A`, added 21 Dec): an independent reader with several AI models checks the repo, links loose ends, adds small details; open any time, re-run after a checkpoint | A | none | (a) `docs/AUDIT.md` signed and dated; every finding has `file:line`, severity and status (`fixed` / `disputed` / `accepted-risk`); (b) every number in `docs/00-BRIEF.md` §Evidence and `docs/06-DEMO-90S.md` re-derived from `docs/RESULTS.md` or a named command, and `uv run bbx report-check` exits 0; (c) ≥ 10 `[x]` rungs spot-checked: the artefact their acceptance names exists (list the failures); (d) no doc names a path, CLI flag or R-xx id that does not exist — broken links fixed or listed; (e) edits only to `docs/AUDIT.md`, docs text (typos, wording, broken links, small clarifications) and `progress/auditor.md` — any change to a number, a claim or a contract is filed in `docs/AUDIT.md` for the owner; never tick another seat's row, never set `[!]` | M | [ ] |
 
 ## Tier 5 — Quality of life (only when ahead of a ship line, never mid-tier)
 

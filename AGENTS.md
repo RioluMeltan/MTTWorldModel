@@ -2,9 +2,9 @@
 
 BLACK BOX: a world-model hackathon repo — a hidden-physics board, active probing, a posterior
 over candidate worlds, identifiability, change detection. Python 3.11+, numpy, uv.
-**MVP due 28 Dec 2026.** Four seats write to this repo concurrently; you own exactly one column of
-the table below. Seat letters: `O` opencode (inference), `G` generalist, `B` physics, `I` integrator
-(docs only, no code).
+**MVP due 28 Dec 2026.** Four builder seats write to this repo concurrently; you own exactly one
+column of the table below. Seat letters: `O` opencode (inference), `G` generalist, `B` physics,
+`I` integrator (docs only, no code), `A` **auditor** (added 21 Dec — a person with several AI models: independent check, links loose ends, small details; rung R-45; `prompts/08-auditor.md`; never edits a number, a claim or a contract).
 
 ## Read in this order
 1. `docs/00-BRIEF.md` — what and why.
@@ -28,6 +28,7 @@ Skills in `.agents/skills/` load on demand: `rung` (claim → branch → accepta
 | `bbx/belief.py` `bbx/selectors.py` `bbx/identify.py` `bbx/smc.py` `bbx/surrogate.py` `bbx/amortized.py` `tests/test_belief.py` `tests/test_selectors.py` `tests/test_identify.py` | **O** opencode seat |
 | `bbx/sim.py` `bbx/family.py` `bbx/changes.py` `bbx/resistors.py` `tests/test_sim.py` `tests/test_family.py` `tests/test_changes.py` | **B** physics (codex-b) |
 | `bbx/contracts.py` `bbx/verify.py` `tests/test_contracts.py` `tests/test_boot.py` `docs/**` `prompts/**` `.agents/skills/**` `knowledge/**` | **I** integrator — changes go through an ADR; writes no code |
+| `docs/AUDIT.md` `progress/auditor.md` + small docs-text edits (typos, wording, broken links, clarifications) | **A** auditor (R-45) — files anything touching a number, a claim or a contract into `docs/AUDIT.md` for its owner |
 | `docs/03-LADDER.md` | every seat may edit **only the Status cell of its own rung's row** (and the `STATE` line when closing a stage) |
 | `docs/RESULTS.md` | **generated** by `uv run bbx eval` — the seat that runs the eval writes it (the one carve-out from `docs/**`); nobody hand-edits a number |
 | `progress/<seat>.md` | each seat appends to its own file only |

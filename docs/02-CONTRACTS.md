@@ -13,6 +13,7 @@ Seats (renamed 17 Dec, ADR-0005): `O` opencode · `G` generalist (`codex-a`) · 
 | `bbx/belief.py` `bbx/selectors.py` `bbx/identify.py` `bbx/smc.py` `bbx/surrogate.py` `bbx/amortized.py` `tests/test_belief.py` `tests/test_selectors.py` `tests/test_identify.py` | **O** (opencode seat, the user's machine) | R-03, R-05, R-10\*, R-11, R-12, R-16, R-17, R-18 |
 | `bbx/sim.py` `bbx/family.py` `bbx/changes.py` `bbx/resistors.py` `tests/test_sim.py` `tests/test_family.py` `tests/test_changes.py` | **B** (physics, codex-b) | R-01, R-02, R-04, R-13\*, R-21, R-25 |
 | `bbx/contracts.py` `bbx/verify.py` `tests/test_contracts.py` `tests/test_boot.py` `docs/**` `prompts/**` `.agents/skills/**` `knowledge/**` | **I** integrator — writes no code; contract edits land only through an ADR | R-00 |
+| `docs/AUDIT.md` `progress/auditor.md` + docs text edits (typos, wording, broken links, small clarifications) | **A** auditor (added 21 Dec) — independent check, links, small details | R-45 |
 | `progress/<each own>` | each seat appends to its own | — |
 | `docs/03-LADDER.md` | each seat edits **only the Status cell of its own row** (and the STATE line when closing a stage) | — |
 | `docs/RESULTS.md` (generated) | the seat that runs `uv run bbx eval` — the one carve-out from `docs/**`; regenerated, never hand-edited | R-07, R-20 |
@@ -41,8 +42,8 @@ the UI/evaluator reads), `ChangeEvent`, and `GridSpec` (documents the predictor 
 |---|---|---|
 | `Predictor` | `__call__(worlds, probes) -> ndarray (W, P, 3)` | `BoardSimulator.simulate_grid` (bound method) |
 | `Simulator` | `run(world, probe) -> Observation`; `simulate_grid(...)` | `bbx/sim.py` (B) |
-| `Belief` | `worlds`, `posterior()`, `entropy()`, `update(probe, obs, sensor)`, `map_index()` | `bbx/belief.py` (A) |
-| `Selector` | `name`, `select(belief, probes, sensor, predictor) -> Selection` | `bbx/selectors.py` (A) |
+| `Belief` | `worlds`, `posterior()`, `entropy()`, `update(probe, obs, sensor)`, `map_index()` | `bbx/belief.py` (O) |
+| `Selector` | `name`, `select(belief, probes, sensor, predictor) -> Selection` | `bbx/selectors.py` (O) |
 | `ParallelSimulator` | **optional** (ADR-0008, R-25): `run_parallel(world, (probe, probe)) -> (Observation, Observation)` — input order, exactly the scalar `run` results; a `Simulator` without it stays valid | `BoardSimulator` once B lands R-25 |
 
 Parallel mode (ADR-0008) adds no new trace object: `EpisodeTrace.meta` carries `probe_mode: "parallel"`
