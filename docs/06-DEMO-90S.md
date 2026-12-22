@@ -17,7 +17,7 @@ it)**, `uv run bbx demo --serve --scenario all --seed 0`, and one pre-recorded b
 | 0:55–1:05 | two worlds remain; badge: **NO PROBE IN THE 27 SEPARATES THESE TWO**; then a ranked list, top row highlighted: *+1 sensor at (x, y) → separates them in 1 probe* | "It stops. Two worlds explain everything; nothing it is allowed to do can tell them apart. And it says which one extra sensor would." | R-11, R-12 |
 | 1:05–1:15 | judge flips a hidden switch; next prediction misses; banner **UNEXPECTED — model may be invalid**; two quick probes; posterior re-forms on a new world | "Then the judge changes the inside. It notices within two probes, says its model is invalid, and recovers." | R-13 |
 | 1:15–1:25 | **OPEN THE BOX**: truth board ‖ inferred board; numbers: probes used 8, structural accuracy, counterfactual error, recovery probes | "Here is the truth, and here is what it believed. The numbers on the right are its error, not ours." | R-14 |
-| 1:25–1:30 | results table from RESULTS.md: random / fixed / map-only / ours | "One protocol, four baselines. Active probing, a posterior instead of a single guess, and the honesty to say what cannot be known." | R-07, R-20 |
+| 1:25–1:30 | results table from [RESULTS.md](RESULTS.md): random / fixed / map-only / ours | "One protocol, four baselines. Active probing, a posterior instead of a single guess, and the honesty to say what cannot be known." | R-07, R-20 |
 
 ## Timing budget
 | beat | budget | rung owner | why it could slip |
