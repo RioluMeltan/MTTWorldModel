@@ -11,3 +11,5 @@ SYNC 2026-12-22T12:04:37Z main=4d1d1ac tree=dirty
 NOTE R-45 Reviewed R-25 after sync. All 26 completed rows checked against 4d1d1ac. Parallel CLI, paired browser replay and full evaluation verified.
 SYNC 2026-12-22T12:06:13Z main=4d1d1ac tree=clean
 DONE R-45 cccdfba 121 tests passed, verify and report-check exit 0, 26 completed rungs checked. Owner findings in docs/AUDIT.md. S2 and S3 remain pending.
+SYNC 2026-12-22T12:36:34Z main=4d1d1ac tree=clean
+NOTE R-45 Clarified the three tied probe choices (FR-01) and the R-15 exception recorded by G (FR-02). S2 and S3 remain pending.
