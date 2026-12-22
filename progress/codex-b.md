@@ -87,3 +87,7 @@ NOTE R-22 removal confirmed upstream: hardware unavailable, software-only demo. 
 CLAIM R-25 2026-12-20T12:26:47+00:00
 NOTE R-25 proposal docs/adr/0008-parallel-probes.md: independent simultaneous pair, commit both choices before observations, unchanged scalar/grid and timeout semantics, optional ParallelSimulator protocol, existing StepRecords plus public batch metadata, launch-count budgets. Proposed only; no executable contracts or dependent code changed.
 BLOCKED R-25 implementation waiting on integrator acceptance and landing of ADR-0008 contract. G loop/UI integration allocation is explicit in the proposal. Existing S2/S3 verification remains pending; no new performance claim.
+NOTE ADR-0008 accepted upstream in 94273f8. BoardSimulator.run_parallel implemented in 4609c96; independent scalar launches share simulated start time, retain input order, and preserve timeout encoding.
+NOTE R-25 acceptance: uv run pytest tests/test_sim.py -k parallel -q: 8 passed, 12 deselected in 1.52s; loop parallel: 3 passed, 3 deselected in 11.03s. uv run bbx demo --scenario parallel --budget 6 --seed 0 exited 0, trace scenario parallel with 6 steps and 3 batches; full pytest 121 passed in 66.65s; bbx verify contracts OK, zero stubs. G reported Chrome common-clock replay and pair navigation in progress/codex-a.md.
+NOTE R-25 does not claim a CPU speedup, joint-EIG optimum, or a demo-laptop visual FPS measurement. Existing S2/S3 verification remains pending.
+DONE R-25 4609c96 121 passed in 66.65s; physics, loop, trace and CLI integration green.
