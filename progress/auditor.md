@@ -3,3 +3,13 @@
 Append-only. Line grammar in `progress/README.md`: JOIN · CLAIM · DONE · NOTE · SYNC · FINAL.
 
 JOIN auditor 2026-12-21 seat created (leader): independent audit, links, small details — see prompts/08-auditor.md and docs/AUDIT.md
+SYNC 2026-12-22T11:26:14Z main=c2aaeed tree=clean
+CLAIM R-45 2026-12-22T11:26:14Z
+SYNC 2026-12-22T11:54:40Z main=c2aaeed tree=clean
+NOTE R-45 Primary checks and same-commit Antigravity review reconciled in docs/AUDIT.md. Owner decisions and S2/S3 evidence remain open.
+SYNC 2026-12-22T12:04:37Z main=4d1d1ac tree=dirty
+NOTE R-45 Reviewed R-25 after sync. All 26 completed rows checked against 4d1d1ac. Parallel CLI, paired browser replay and full evaluation verified.
+SYNC 2026-12-22T12:06:13Z main=4d1d1ac tree=clean
+DONE R-45 cccdfba 121 tests passed, verify and report-check exit 0, 26 completed rungs checked. Owner findings in docs/AUDIT.md. S2 and S3 remain pending.
+SYNC 2026-12-22T12:36:34Z main=4d1d1ac tree=clean
+NOTE R-45 Clarified the three tied probe choices (FR-01) and the R-15 exception recorded by G (FR-02). S2 and S3 remain pending.
