@@ -29,11 +29,13 @@ The Codex seats get `prompts/04-end.md`; the OpenCode seat gets the same text in
 ## Step 2 — integrator (Hermes/DeepSeek; the user pushes)
 1. `git fetch origin && git checkout main && git pull --rebase`; merge open PRs in dependency
    order; `uv run pytest -q && uv run bbx verify` green on `main`.
-2. `uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out docs/RESULTS.md` (use `--all` once
-   R-20 exists) → then `uv run bbx report-check` if present. Fix prose to match the table; never
-   edit a table to match prose.
-3. `uv run bbx demo --scenario all --seed 0 --record demo-out/90s.mp4`; watch it once against
-   `docs/06-DEMO-90S.md`; time it (≤ 90 s).
+2. `uv run bbx eval --n-worlds 100 --budget 8 --seed 0 --all --out docs/RESULTS.md` → then
+   `uv run bbx report-check`. Fix prose to match the table; never edit a table to match prose.
+3. **Team (the leader, not an agent) — the demo video.** Screen-record one clean
+   `uv run bbx demo --scenario all --seed 0 --serve` run against `docs/06-DEMO-90S.md`, ≤ 90 s →
+   `demo-out/90s.mp4`; watch it once against the script; link it from the README top. (`bbx demo` has
+   no `--record` flag.) The integrator then confirms the file exists, is ≤ 90 s, plays offline, and
+   that the numbers on screen match the current `docs/RESULTS.md`.
 4. Reconcile `docs/03-LADDER.md` with the `FINAL` lines (owners should already have ticked); mark any
    `HALF` row `[!]` with a one-line note; set the STATE line.
 5. Tag `v<YYYYMMDD>`; print the push/tag commands for the user (they hold the GitHub account).
@@ -44,9 +46,11 @@ The Codex seats get `prompts/04-end.md`; the OpenCode seat gets the same text in
 - [ ] Write-up: problem, method (posterior, EIG selection, equivalence classes, change detection),
       the RESULTS.md table, limitations (synthetic world, bounded grammar), real-world anchor
       labelled synthetic, what is **not** verified.
-- [ ] `demo-out/90s.mp4`.
+- [ ] `demo-out/90s.mp4` — **recorded by the team** (screen capture of one clean `--seed 0` run,
+      ≤ 90 s), linked from the README top, plays offline.
 - [ ] Every number in the write-up matches `docs/RESULTS.md`.
-- [ ] Licence present; no secrets; `demo-out/` is not gitignored if the video is the deliverable.
+- [ ] Licence present; no secrets. The video has a home: committed after un-ignoring
+      `demo-out/90s.mp4`, or an unlisted link pasted into the README top.
 - [ ] One link, submitted once, not edited after.
 
 ## Step 4 — learning packs (required at both WRAPs)

@@ -81,8 +81,8 @@ a domain change re-opens only the B rows.
 
 G owns the loop wiring and the UI side of R-10/R-13; O owns the detection logic in R-13.
 **Gate S2 evidence:** the `docs/06-DEMO-90S.md` script runs live 3× back to back, ≤ 90 s each, `--seed 0`,
-no manual fixups · `demo-out/90s.mp4` recorded · RESULTS.md current · reveal numbers read from the
-trace · control episode 0 false alarms. Then **WRAP (W-MVP, `docs/09` steps 1–4)** — seat FINAL
+no manual fixups · RESULTS.md current · reveal numbers read from the trace · control episode 0 false
+alarms. (The backup video is **not** an S2 item: the team records `demo-out/90s.mp4` at R-38 — docs/09.) Then **WRAP (W-MVP, `docs/09` steps 1–4)** — seat FINAL
 blocks, merge, `bbx eval` re-run, tag, submission package, **learning packs**.
 **After the submission + WRAP, stage 3 opens automatically** (same automatic rule).
 **Cut if behind (leader):** R-15 first, then simplify R-14. Never R-11, R-12, R-13.

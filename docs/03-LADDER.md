@@ -1,7 +1,7 @@
 # 03 · The ladder — the work queue
 
 **STATE (the first thing a seat reads; any seat may update it only per the rule below):**
-`STAGE 4 open by leader for R-23, R-24, R-25 and R-45 (auditor) only · gate passed: S1, S3 (21 Dec, integrator-verified) · S2: leader-overridden; demo-out/90s.mp4 and a live 3× rehearsal still missing · last evidence: progress/deepseek.md`
+`STAGE 4 open by leader for R-23, R-24, R-25 and R-45 (auditor) only · gate passed: S1, S3 (21 Dec, integrator-verified) · S2: leader-overridden; a live 3× rehearsal not evidenced (the demo video moved to R-38 — the team records it) · last evidence: progress/deepseek.md`
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
 
@@ -90,8 +90,9 @@ can run the demo from the README in under 2 minutes.
 | R-14 | **open-the-box** — reveal view: truth ‖ inferred, structural accuracy, probes used, cf error, unresolved slots shaded | G | R-09, R-13 | `uv run bbx demo --scenario all` → reveal page shows both boards; every number on it is read from the trace/meta (no constants in the page); truth features appear only after `/reveal` | M | [x] |
 | R-15 | **spectacle** — translucent overlay of the top-3 candidate worlds, animated trajectory, camera, reduce-motion fallback | G | R-14 | 60 fps on the demo laptop; `docs/06-DEMO-90S.md` rehearsed 3× back to back, each under 90 s, with no manual fixups. *If S2 lands early, R-26 (three.js box with a lid) is the same rung in the track page's own vocabulary — pull it forward before tier 3* | L | [x] |
 
-**S2 gate:** record one uninterrupted 90-second run(screen capture) and watch it with the script in
-`docs/06-DEMO-90S.md` open. If a beat is unclear to someone who has not read the docs, it is not done.
+**S2 gate:** the `docs/06-DEMO-90S.md` script runs live 3× back to back, ≤ 90 s each, `--seed 0`, no
+manual fixups, watched with the script open. If a beat is unclear to someone who has not read the
+docs, it is not done. (The backup video is **not** an S2 item — the team records it at R-38, docs/09.)
 
 ## Tier 3 — Depth a technical judge can pull on → **S3** · opens after gate S2 + the submission (docs/11)
 
@@ -133,7 +134,7 @@ fits in one sitting (S/M, no GPU, no long eval). All `[ ]`, none ranked above ti
 
 | ID | Rung | Owner | Deps | Acceptance (falsifiable) | Est | Status |
 |---|---|---|---|---|---|---|
-| R-38 | **final pack & freeze** — the end rung: submission package + learning packs + rehearsal + tag (`docs/09` steps 1–4) | I (with every seat's `FINAL`) | S3 passed (or the leader calls WRAP earlier) | `docs/09` step 3 checklist ticked; `bbx report-check` exits 0; `demo-out/90s.mp4` ≤ 90 s; `docs/learn/*.pdf` exist for every seat; `v<date>` tag pushed; **one** link submitted | M | [ ] |
+| R-38 | **final pack & freeze** — the end rung: submission package + learning packs + rehearsal + tag + the demo video (`docs/09` steps 1–4; the check is `prompts/09-final-check.md`) | I (with every seat's `FINAL`); the **video is the team's** — the leader records it, no agent | S3 passed (or the leader calls WRAP earlier) | `docs/09` step 3 checklist ticked; `bbx report-check` exits 0; `demo-out/90s.mp4` ≤ 90 s (**team-recorded** — screen capture of one clean `--seed 0` run, linked from README top); `docs/learn/*.pdf` exist for every seat; `v<date>` tag pushed; **one** link submitted | M | [ ] |
 
 **R-38 is the end rung.** When it is `[x]` the ladder is done; after that only a demo-breaking fix or a README link changes. (R-39 exists but sits in **stage 3** — IDs are never renumbered; the tier decides the order, not the number.) The ladder stays open for the future through **Parking** (R-40+) — the leader appends and opens a stage (docs/11).
 

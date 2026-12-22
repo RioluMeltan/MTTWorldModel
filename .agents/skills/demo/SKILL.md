@@ -11,8 +11,9 @@ does not block S2.
 ## Run it
 ```
 uv run bbx demo --scenario all --seed 0 --serve     # live path
-uv run bbx demo --scenario all --seed 0 --record demo-out/90s.mp4
 ```
+The backup video `demo-out/90s.mp4` is **not recorded by an agent** (there is no `--record` flag): the
+team screen-records one clean `--seed 0` run at the final pack (R-38, `docs/09`).
 Scenarios: `mini` (R-06), `ambig` (R-11/R-12 — two worlds no probe separates), `change` (R-13),
 `all` (R-09 … R-15).
 
@@ -25,7 +26,8 @@ Scenarios: `mini` (R-06), `ambig` (R-11/R-12 — two worlds no probe separates),
 ## Checklist before calling S2 done
 - [ ] three consecutive runs, each ≤ 90 s
 - [ ] `docs/06-DEMO-90S.md` must-say sentences are verbatim
-- [ ] `demo-out/90s.mp4` recorded from a green run and plays offline on the demo laptop
+- [ ] the backup video (team-recorded at R-38, `docs/09`) is linked from the README top and plays
+      offline on the demo laptop
 - [ ] the numbers shown match the current docs/RESULTS.md
 - [ ] control episode (no change) shows zero false alarms
 - [ ] the fallback is rehearsed: switching to the video takes < 10 s, no live debugging

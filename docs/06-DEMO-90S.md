@@ -3,9 +3,8 @@
 The script is written **before** the code. If a rung does not appear in a beat below, it does not
 get built before S2. Every beat maps to rungs, so "done" is checkable.
 
-Assume the projector, **the demo laptop (the user's RTX 5070 laptop — it records the backup and plays
-it)**, `uv run bbx demo --serve --scenario all --seed 0`, and one pre-recorded backup
-`demo-out/90s.mp4` on the desktop. Total ≤ 1:30.
+Assume the projector, **the demo laptop (the user's RTX 5070 laptop — it plays the backup)**, `uv run bbx demo --serve --scenario all --seed 0`, and one pre-recorded backup `demo-out/90s.mp4` on the desktop.
+Total ≤ 1:30. The backup is recorded by the **team** (the leader), once, at the final pack (R-38, docs/09) — no agent records it, and there is no `--record` flag in `bbx demo`.
 
 | t (s) | what the judge sees | what is said (one sentence) | rungs |
 |---|---|---|---|
@@ -42,14 +41,17 @@ consistent* · *complete pipeline, demoable live* · *a real use for it*. Do not
 posterior" before the judge has seen the bar chart move; say "it keeps every world that still fits".
 
 ## If it breaks on stage
-1. `demo-out/90s.mp4` (recorded from a green run at S2) plays; say the same sentences over it.
-2. If the server dies: `uv run bbx demo --scenario all --seed 0 --record demo-out/90s.mp4` and play
-   the file. The fallback is rehearsed, not improvised.
+1. `demo-out/90s.mp4` (recorded by the team from a clean `--seed 0` run at the final pack) plays; say
+   the same sentences over it.
+2. If the server dies mid-demo: switch to the recording (item 1) and explain afterwards. There is no
+   `--record` flag in `bbx demo` — the recording is made with any screen recorder by the team.
 3. Never debug live for more than 10 seconds: switch to the recording, explain afterwards.
 
 ## Rehearsal checklist (before S2 is called done)
 - [ ] three consecutive runs, each ≤ 90 s, `--seed 0`, no manual fixups
 - [ ] a person who has not read the docs watches once and can say what happened
-- [ ] `demo-out/90s.mp4` exists and plays on the demo laptop (no network needed)
 - [ ] the numbers shown match the current `docs/RESULTS.md` (R-20 check)
 - [ ] after the change beat, the false-alarm counter is 0 on the control run
+
+**Not an S2 item:** the backup video `demo-out/90s.mp4` is recorded by the team at the final pack
+(R-38, `docs/09`), not by an agent — the S2 rehearsal is the live run only.

@@ -18,8 +18,8 @@ Ownership is a column in `docs/02-CONTRACTS.md`; edits outside it fail review.
 gate (R-04 `< 10 s`), and the physics home PC (~3070) is only reachable from 27 Dec → nothing may
 depend on it. Generalist = **RTX 4080** (strongest GPU on the team) and a slightly faster CPU
 laptop → runs the eval harness (`bbx eval --n-worlds 50` < 5 min); the 4080 is the natural home for
-the tier-3 learned rungs (R-17/R-18). User's RTX 5070 laptop = the demo machine (records
-`demo-out/90s.mp4`, plays it live) — everything through the MVP is CPU-only numpy, so no torch/CUDA
+the tier-3 learned rungs (R-17/R-18). User's RTX 5070 laptop = the demo machine (plays the
+team-recorded `demo-out/90s.mp4` backup, runs the live demo) — everything through the MVP is CPU-only numpy, so no torch/CUDA
 installs before 28 Dec.
 
 ## Why the work is split this way (the evidence, read 17 Dec 2026)
