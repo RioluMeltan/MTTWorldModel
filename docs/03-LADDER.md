@@ -156,3 +156,53 @@ line, and the integrator places it into a tier or leaves it here. Ideas not in a
   sometimes the environment is already running experiments for us. Future work.
 - **R-44 — the information-cost research agenda** (12 problems, six kinds of unknowability, five
   questions: see `knowledge/INFORMATION-COST.md`). A post-hackathon direction, not a rung.
+
+### Extra-time menu — evaluated 22 Dec (leader asked for a menu; nothing here is open)
+
+**Verdicts:** `recommended` = worth the time before the freeze · `optional` = only if the recommended
+list is done · `skip` = not worth forcing. The leader opens one at a time, as for any stage-4 rung.
+With the anchor now the **service-line survey**, **R-42 (probe costs)** — already parked above — is the
+most relevant of the old five. **In front of us** (already in the plan, not new): R-26 · R-27 · R-38 ·
+R-42 · stage-5 QoL (R-28…R-37) · the auditor's disputed findings (R-67).
+
+- **R-46 — optimal-policy oracle** (B · L · offline) — *recommended*: exhaustive search over the 1 320-world
+  family, 3 probes deep; report the **optimality gap** of greedy EIG ("greedy is within X % of optimal").
+- **R-47 — family scaling law** (B · L · offline) — *optional*: bigger grammars via SMC; probes_to_identify vs
+  family size, one log-log chart.
+- **R-48 — distilled selector** (B/O · L · offline) — *optional*: a small net trained on EIG's choices; a win
+  only if it matches EIG at a fraction of the cost (the two learned rungs before it lost).
+- **R-49 — surrogate v2 / amortised v2** (O · L · offline) — *optional*: retrain fixing audit A01 (leakage,
+  scaling); a win would turn two honest losses — or stay honest losses.
+- **R-50 — N=1000 eval** (G/B · M · offline) — *recommended (cheap)*: one long run; tighter intervals in the
+  same table shape; report-check unchanged.
+- **R-51 — continuous-parameter world** (B · L · ADR) — *skip*: friction/radius as continuous unknowns needs
+  a new family and a new belief; no judge-facing gain over the current grammar.
+- **R-52 — decision-driven stop rule** (O · M) — *recommended*: close audit A09 — define an action + utility
+  and stop when no allowed probe can change the action; R-19's stop claim then holds.
+- **R-53 — identifiability certificate** (O · M) — *optional*: per ambiguous class, the minimal added-sensor
+  set (set cover) that separates it — a stronger form of C3's advice.
+- **R-54 — joint-EIG parallel pairs** (B · M) — *optional*: select the pair by joint EIG instead of R-25's
+  marginal greedy; a small measured gap either way.
+- **R-55 — multi-change / gradual drift** (B/O · L) — *optional*: unknown change point, two switches, slow
+  drift; CUSUM / GLR detector.
+- **R-56 — phone-as-the-box** (G/O · M) — *recommended*: the judge's phone holds the world; the projector
+  only receives probe outcomes — the blindness claim becomes structural.
+- **R-57 — "what would this probe tell you" preview** (G · M) — *optional*: click a probe → both outcome
+  branches with the worlds each would rule out.
+- **R-58 — audience tournament** (G · S) — *optional*: many rounds of R-23; a human win-rate leaderboard.
+- **R-59 — resistor domain tab in the UI** (G · M) — *optional*: show R-21's second domain live in the page.
+- **R-60 — cost ladder beside the EIG bars** (G · S) — *recommended*: the EPA ladder ($40.50 → $1,490) next to
+  the information bars (anchor decision 22 Dec).
+- **R-61 — service-line toy city** (B · L) — *skip for the hackathon*: a 2D street grid, hidden pipe layout,
+  three dig tiers as probes on the same loop — the anchor as a runnable domain; big, post-freeze idea.
+- **R-62 — VOI in dollars** (O/G · M) — *recommended*: put the EPA costs on R-19's arithmetic; expected cost
+  to the right dig decision, eig vs random; depends on R-42.
+- **R-63 — cost-uncertainty sensitivity** (B · S) — *optional*: sweep the EPA costs ±50 %; does the policy change?
+- **R-64 — `bbx reproduce`** (G · S) — *recommended*: one command re-derives every RESULTS number into a temp
+  file and diffs it — the auditor's reproduction, packaged.
+- **R-65 — blindness proof pack** (G · S) — *recommended*: no-leak tests + an "observation inbox" line on the
+  projector + an observations-only replay. Pairs with R-56.
+- **R-66 — paper (4–6 pages)** (I/A · M) — *optional*: claims → command → row chain, limits, the anchor.
+- **R-67 — work the auditor's disputed findings** (all · M–L) — *recommended, in front*: `docs/AUDIT.md` has
+  27 findings (7 high, 14 medium, 6 low); start with the 7 high (A01–A07).
+
