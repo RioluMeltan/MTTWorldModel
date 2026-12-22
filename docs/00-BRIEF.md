@@ -56,12 +56,13 @@ surviving worlds; one added sensor can* — a statement about the value of a mea
 yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
 is digested in `knowledge/INFORMATION-COST.md` — a post-hackathon research agenda, not a rung.
 
-**The anchor we quote** (a labelled analogue, never an accuracy claim): underground service-line
-surveys (EPA 2024 unit costs: visual check **$40.50**, vacuum excavation **$371.81**, mechanical
-excavation **$1,490** per pipe — a city with 100 000 lines is ≈ **$30 M** of inspection at $300 each
-[K11]) and geothermal exploration (DOE historical estimate **$6–10 M** per well; *the most probable
-spot is not the most informative next hole* [K13]). Both have the shape of our board: probes of
-different cost and informativeness, a prior from incomplete records, a decision at the end.
+**The anchor we quote — underground service-line surveys** (leader decision, 22 Dec 2026): EPA 2024
+unit costs [K11] — visual check **$40.50**, vacuum excavation **$371.81**, mechanical excavation
+**$1,490** per pipe; a city with 100 000 lines is ≈ **$30 M** of inspection at $300 each. It has the
+shape of our board: probes of different cost and informativeness, a prior from incomplete records, a
+decision at the end. A labelled analogue, never an accuracy claim. (The other candidate — geothermal
+wells, DOE **$6–10 M** per well, *the most probable spot is not the most informative next hole*
+[K13] — stays in the notes only; it is not the anchor we quote.)
 
 ## Why this is not a toy (the "why AI" answer)
 Every claim is a comparison under one protocol: same prior, same budget, same sensor noise, same
@@ -75,7 +76,7 @@ they must beat the analytic baseline on a metric, or they are reported honestly 
 - No arbitrary judge-drawn worlds — infinite hypothesis space, inference impossible. The grammar is the contract.
 - No GNN / Transformer / LLM stack for its own sake. Tier-3 rungs carry gates.
 - No real accuracy claim from synthetic data. The real-world anchor is a labelled slide (R-27:
-  underground service-line survey or geothermal — see §The economic frame), not a field claim.
+  underground service-line survey — see §The economic frame), not a field claim.
 - No ten modules at 50%. Ship line **S2** (the 90-second demo) is the project; tiers 4–5 are garnish.
 - No hardware. R-22 (ESP32 resistor bench) is cut — no parts can be obtained; every demonstration is
   software, and the R-21 resistor domain is simulated, not bench-measured.
