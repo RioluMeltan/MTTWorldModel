@@ -1,7 +1,7 @@
 # 03 · The ladder — the work queue
 
 **STATE (the first thing a seat reads; any seat may update it only per the rule below):**
-`STAGE 4 open by leader for R-23, R-24, R-25 and R-45 (auditor) only · gate passed: S1 · S2 demo and S3 gate verification pending · last evidence: progress/codex-a.md`
+`STAGE 4 open by leader for R-23, R-24, R-25 and R-45 (auditor) only · gate passed: S1, S3 (21 Dec, integrator-verified) · S2: leader-overridden; demo-out/90s.mp4 and a live 3× rehearsal still missing · last evidence: progress/deepseek.md`
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
 

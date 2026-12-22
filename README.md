@@ -55,5 +55,5 @@ uv run bbx eval --n-worlds 50 --budget 8 --seed 0   # regenerates docs/RESULTS.m
 
 **Status: Stage 2 open (gate S1 passed).** R-00 … R-12 are `[x]`; R-13 (the change beat) is the one
 remaining stub — `changes.py` (`make_change`, physics seat); R-14 and R-15 follow it. 74 tests pass;
-`docs/RESULTS.md` carries the four-baseline table (eig `probes_to_identify` 3.48 vs random 7.94).
+`docs/RESULTS.md` carries the four-baseline table (eig `probes_to_identify` 3.66 vs random 8.12).
 The next gate is **S2 = the MVP**. See `docs/03-LADDER.md` and `docs/11-ROADMAP.md`.

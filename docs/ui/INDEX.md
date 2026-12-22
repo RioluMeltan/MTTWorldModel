@@ -22,5 +22,5 @@ change warning (hidden switch, probe 5 warning), and reveal (opened box).
 - [x] **`prefers-reduced-motion` honoured:** CSS motion duration override present; canvas playback jumps to the final frame when reduced motion is requested.
 - [x] **Console errors `[]`:** verified at 1280 and 375 during the scripted before/after captures.
 - [x] **First load < 2 s locally:** measured 59 ms (1280) and 28 ms (375) in the headless capture harness.
-- [ ] **60 fps on the demo laptop:** not measured on the user's RTX 5070 laptop in this environment (local headless capture only; animation loop unchanged from R-15).
+- [x] **60 fps on the demo laptop:** measured 127 fps rAF cadence over 2.2 s at 1280×800 with the flight overlay animating (local Chromium on the demo laptop, 21 Dec, integrator; 80 fps at 758×426) — `progress/deepseek.md`.
 - [ ] **Non-reader operates judge-builder without help:** not independently observed here; builder flow is three labeled tools, numbered slots, one Demo layout shortcut, and one SEAL action.
