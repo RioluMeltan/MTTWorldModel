@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from bbx.contracts import Board, Feature, Probe, ProbeSpace, WorldSpec
+from bbx.contracts import Board, Feature, ParallelSimulator, Probe, ProbeSpace, WorldSpec
 from bbx.family import enumerate_family
 from bbx.sim import T_MAX, BoardSimulator
 
@@ -156,3 +156,71 @@ def test_grid_preserves_empty_axes():
     assert sim.simulate_grid([], [probe]).shape == (0, 1, 3)
     assert sim.simulate_grid([world], []).shape == (1, 0, 3)
     assert sim.simulate_grid([], []).shape == (0, 0, 3)
+
+
+def test_parallel_matches_scalar_and_grid_exactly():
+    sim = BoardSimulator()
+    assert isinstance(sim, ParallelSimulator)
+    probes = ProbeSpace().probes()
+    worlds = enumerate_family()[::61]
+    grid = sim.simulate_grid(worlds, probes)
+    for i, world in enumerate(worlds):
+        for j in range(len(probes)):
+            k = (j + 1) % len(probes)
+            pair = (probes[j], probes[k])
+            observed = sim.run_parallel(world, pair)
+            assert isinstance(observed, tuple) and len(observed) == 2
+            assert observed == (sim.run(world, pair[0]), sim.run(world, pair[1]))
+            np.testing.assert_array_equal([obs.vector() for obs in observed], grid[i, [j, k]])
+
+
+def test_parallel_common_start_and_input_order():
+    sim = BoardSimulator()
+    world = WorldSpec()
+    slow, fast = Probe(0, 0.0, 2.0), Probe(2, 0.0, 4.0)
+    first, second = sim.run_parallel(world, (slow, fast))
+    assert not first.timeout and not second.timeout
+    assert first.flight_time == pytest.approx(sim.board.height / slow.speed)
+    assert second.flight_time == pytest.approx(sim.board.height / fast.speed)
+    assert first.flight_time > second.flight_time
+    assert first.exit_x == pytest.approx(ProbeSpace().entry_x(sim.board, slow.entry))
+    assert second.exit_x == pytest.approx(ProbeSpace().entry_x(sim.board, fast.entry))
+    assert sim.run_parallel(world, (fast, slow)) == (second, first)
+
+
+def test_parallel_repetition_duplicates_and_world_immutability():
+    sim = BoardSimulator()
+    world = enumerate_family()[0]
+    before = world.to_dict()
+    a, b = ProbeSpace().probes()[0], ProbeSpace().probes()[-1]
+    result = sim.run_parallel(world, (a, b))
+    assert sim.run_parallel(world, (a, b)) == result
+    assert sim.run_parallel(world, (b, a)) == result[::-1]
+    assert sim.run_parallel(world, (a, a)) == (result[0], result[0])
+    assert world.to_dict() == before
+
+
+def test_parallel_mixed_timeout_does_not_delay_or_timeout_other_ball():
+    sim = BoardSimulator(Board(cols=3))
+    world = WorldSpec((Feature('wall', 4, 0.9),))
+    trapped, clear = Probe(1, 0.0, 3.0), Probe(0, 0.0, 3.0)
+    timeout, exit_obs = sim.run_parallel(world, (trapped, clear))
+    assert timeout.timeout and timeout.vector().tolist() == [-1.0, 0.0, T_MAX]
+    assert not exit_obs.timeout
+    assert exit_obs.flight_time == pytest.approx(sim.board.height / clear.speed)
+    assert exit_obs == sim.run(world, clear)
+    assert sim.run_parallel(world, (clear, trapped)) == (exit_obs, timeout)
+    np.testing.assert_array_equal(sim.simulate_grid([world], [trapped, clear])[0],
+                                  [timeout.vector(), exit_obs.vector()])
+
+
+@pytest.mark.parametrize('arity', [0, 1, 3, 4])
+def test_parallel_rejects_invalid_arity_before_any_simulation(monkeypatch, arity):
+    sim = BoardSimulator()
+
+    def forbidden(*args):
+        pytest.fail('Invalid arity reached scalar simulation')
+
+    monkeypatch.setattr(sim, 'run', forbidden)
+    with pytest.raises(ValueError, match='exactly two'):
+        sim.run_parallel(WorldSpec(), (Probe(0, 0.0, 2.0),) * arity)

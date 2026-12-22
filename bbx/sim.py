@@ -114,10 +114,24 @@ def _collision(
 
 
 class BoardSimulator:
-    """BoardSimulator satisfies contracts.Simulator."""
+    """BoardSimulator satisfies Simulator and the optional ParallelSimulator."""
 
     def __init__(self, board: Board | None = None) -> None:
         self.board = board or Board()
+
+    def run_parallel(
+        self, world: WorldSpec, probes: tuple[Probe, Probe]
+    ) -> tuple[Observation, Observation]:
+        """Independent point balls launched at the same simulated instant (ADR-0008).
+
+        Each scalar rollout starts at time zero against the unchanged world.
+        Results retain input order and exact scalar timeout encoding; neither
+        ball affects the other. This does not promise concurrent CPU execution.
+        """
+        if len(probes) != 2:
+            raise ValueError("parallel launch requires exactly two probes")
+        first, second = probes
+        return self.run(world, first), self.run(world, second)
 
     def run(self, world: WorldSpec, probe: Probe) -> Observation:
         """Advance from one collision or friction boundary to the next."""
