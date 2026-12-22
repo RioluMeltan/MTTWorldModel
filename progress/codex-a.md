@@ -71,3 +71,4 @@ NOTE R-25 G integration started 2026-12-21T15:48:20Z per ADR-0008. B retains the
 NOTE R-25 G integration: uv run pytest tests/test_loop.py -k parallel -q (3 passed), full suite 113 passed in 43.85s. Test-only paired judge using scalar physics. Chrome confirmed common animation starts, pair navigation, restart and three automated scalar demo rehearsals. No S2 gate claim.
 BLOCKED R-25 end-to-end waiting on BoardSimulator.run_parallel (B). uv run bbx demo --scenario parallel --budget 6 --seed 0 reports missing capability. B retains ladder ownership.
 SYNC 2026-12-22T01:51:58Z main=e6c0e8a tree=clean delayed=2026-12-22(09:30) HKT
+SYNC 2026-12-22T14:03:59Z main=9ef6306 tree=clean skipped=2026-12-22(14:00) HKT delayed=2026-12-22(21:00) HKT R-25=verified(real CLI trace, Chrome paired timing, back, restart)
