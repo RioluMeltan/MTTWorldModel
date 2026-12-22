@@ -122,6 +122,13 @@ the 90 s run gets no slower.* The leader closes it by calling WRAP.
 that only a demo-breaking fix or a README link may change. Later ideas go to **Parking** (R-40+), and
 the leader opens a new stage to build one.
 
+### Tier 6 — extra time (added 22 Dec) · **leader-opened, one rung at a time**
+The recommended picks from the extra-time menu sit in `docs/03-LADDER.md` Tier 6: **R-46** optimal-policy
+oracle · **R-50** N=1000 eval · **R-52** decision-driven stop rule · **R-56** phone-as-the-box · **R-60**
+cost ladder · **R-62** VOI in dollars · **R-64** `bbx reproduce` · **R-65** blindness proof pack · **R-67**
+auditor's disputed findings. Optional ideas stay in Parking (ignored for now); R-51 and R-61 were
+dropped.
+
 ## Per-seat full queue (your whole path, start to finish)
 | seat | queue in stage order (`‖` = a stage gate — auto, but don't cross one on your own before its evidence is green) |
 |---|---|
