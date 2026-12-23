@@ -72,3 +72,4 @@ NOTE R-25 G integration: uv run pytest tests/test_loop.py -k parallel -q (3 pass
 BLOCKED R-25 end-to-end waiting on BoardSimulator.run_parallel (B). uv run bbx demo --scenario parallel --budget 6 --seed 0 reports missing capability. B retains ladder ownership.
 SYNC 2026-12-22T01:51:58Z main=e6c0e8a tree=clean delayed=2026-12-22(09:30) HKT
 SYNC 2026-12-22T14:03:59Z main=9ef6306 tree=clean skipped=2026-12-22(14:00) HKT delayed=2026-12-22(21:00) HKT R-25=verified(real CLI trace, Chrome paired timing, back, restart)
+SYNC 2026-12-23T01:52:28Z main=9ae71a9 tree=clean delayed=2026-12-23(09:30) HKT
