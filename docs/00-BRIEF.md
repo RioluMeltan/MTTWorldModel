@@ -31,8 +31,8 @@ That the hidden world is *inside our simulator* but *not inside our agent* is th
 | # | Claim | Measured by (docs/05-EVALUATION.md) |
 |---|---|---|
 | C1 | Active probe selection reaches a confident posterior in fewer probes than random probing | `probes_to_identify` over random / fixed / disagreement / eig |
-| C2 | Keeping a posterior over worlds predicts unseen probes more accurately than committing to one best-fit world | `counterfactual_rmse`, posterior vs `map_only` |
-| C3 | The agent distinguishes "not yet known" from "not knowable with the allowed probes", and names the one added sensor that would resolve it | `identifiability_rate`; sensor advice verified by simulation |
+| C2 | Keeping a posterior over worlds predicts unseen probes more accurately than committing to one best-fit world — **against `map_only`, which collapses after *every* observation (a different probe history)**; with EIG's observations held fixed the posterior-mean and MAP point forecasts tie (audit A08) | `cf_rmse_x`, `cf_rmse_speed`: posterior (eig) vs `map_only` |
+| C3 | The agent distinguishes "not yet known" from "not knowable with the allowed probes", and names an added measurement (a new probe, not a board sensor) that splits the class — **where one exists**: the top advice fully splits 26 of 140 ambiguous classes (audit A03) | `identifiability_rate`; advice verified by simulation in `tests/test_identify.py` |
 | C4 | When the hidden world changes, the agent notices, says its model is invalid, re-probes and recovers | detection latency, recovery probes, false-alarm rate |
 
 **C3 is the beat nobody else will have** and the one the prior conversation called the project's
@@ -49,9 +49,10 @@ changed).
 ## The economic frame — the value of the next measurement
 *Net value of information = E[decision improvement] − cost of acquiring it.* A probe is worth paying
 for only if it can change a decision; a probe that cannot change any decision is not worth its cost,
-however informative it sounds. That is the quantity our selector computes — expected information gain
-per unit cost (`eig_per_cost`, R-19) plus the stop rule "stop when the remaining uncertainty cannot
-change the recommended action". C3 is its sharpest form: *no available probe can resolve the two
+however informative it sounds. The selector computes expected information gain per unit cost
+(`eig_per_cost`, R-19); `probes_to_decision` is the first probe at which the top world's posterior
+reaches 0.9 — a confidence threshold, **not** an action-invariance stop rule (that is R-52, not built;
+audit A09). C3 is its sharpest form: *no available probe can resolve the two
 surviving worlds; one added sensor can* — a statement about the value of a measurement we do not own
 yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
 is digested in `knowledge/INFORMATION-COST.md` — a post-hackathon research agenda, not a rung.

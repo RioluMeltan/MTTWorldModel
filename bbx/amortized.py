@@ -53,6 +53,7 @@ class AmortizedPosterior:
 
     def posterior(self, observations) -> np.ndarray:
         x = self._history_input(observations)
+        x = x / np.tile(_OBS_SCALE, x.size // 3)  # same scale the training statistics were computed on (A01)
         xn = (x - self.x_mean) / self.x_std
         logits, _ = _forward(self.params, xn[None, :])
         logits = logits[0]
@@ -123,7 +124,10 @@ def train_amortized(
     friction_slot = np.argmax(friction_oh, axis=1)
 
     rng = np.random.default_rng(seed)
-    world_indices = rng.integers(0, len(family), size=n_episodes)
+    # Hold out every tenth world: those histories never occur in training (A01).
+    holdout = np.flatnonzero(np.arange(len(family)) % 10 == 9)
+    train_worlds = np.flatnonzero(np.arange(len(family)) % 10 != 9)
+    world_indices = rng.choice(train_worlds, size=n_episodes)
     obs = _noisy_histories(grid, world_indices, rng, sensor, sim.board.width)
     x = obs.reshape(n_episodes, budget * 3).copy()
     x /= np.tile(_OBS_SCALE, budget)
@@ -181,7 +185,8 @@ def train_amortized(
     model = AmortizedPosterior(
         tuple(params), x_mean, x_std, peg_oh, wall_oh, friction_oh,
         {"n_episodes": n_episodes, "budget": budget, "seed": seed, "hidden": hidden,
-         "epochs": epochs},
+         "epochs": epochs, "holdout_worlds": int(len(holdout)),
+         "holdout_rule": "world index % 10 == 9; never seen in training"},
     )
     report = evaluate_amortized(model, n_worlds=100, seed=seed)
     model.metadata.update(report)
@@ -209,7 +214,10 @@ def evaluate_amortized(model: AmortizedPosterior, n_worlds: int = 100, seed: int
     class_of = {member: group for group in groups for member in group}
     grid = full_grid[:, :budget, :]
     prior = _candidate_belief(grid, probes)
-    hidden_worlds = sample_family(n_worlds, rng=np.random.default_rng((seed, 0)))
+    holdout = [i for i in range(len(family)) if i % 10 == 9]
+    pick = np.random.default_rng((seed, 0)).choice(holdout, size=min(n_worlds, len(holdout)), replace=False)
+    hidden_worlds = [family[int(i)] for i in sorted(pick)]
+    n_worlds = len(hidden_worlds)
 
     exact_conf, exact_hits, amort_conf, amort_hits = [], [], [], []
     for i, hidden in enumerate(hidden_worlds):

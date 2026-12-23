@@ -9,9 +9,9 @@ Seats (renamed 17 Dec, ADR-0005): `O` opencode · `G` generalist (`codex-a`) · 
 
 | Path | Owner | Rungs |
 |---|---|---|
-| `bbx/loop.py` `bbx/metrics.py` `bbx/evals.py` `bbx/cli.py` `bbx/ui/**` `tests/test_loop.py` `tests/test_metrics.py` `tests/fixtures/**` | **G** (generalist, codex-a) | R-06, R-07, R-08, R-09, R-14, R-15, R-19, R-20, R-23, R-24, R-26, R-27, R-28…37 |
-| `bbx/belief.py` `bbx/selectors.py` `bbx/identify.py` `bbx/smc.py` `bbx/surrogate.py` `bbx/amortized.py` `tests/test_belief.py` `tests/test_selectors.py` `tests/test_identify.py` | **O** (opencode seat, the user's machine) | R-03, R-05, R-10\*, R-11, R-12, R-16, R-17, R-18 |
-| `bbx/sim.py` `bbx/family.py` `bbx/changes.py` `bbx/resistors.py` `tests/test_sim.py` `tests/test_family.py` `tests/test_changes.py` | **B** (physics, codex-b) | R-01, R-02, R-04, R-13\*, R-21, R-25 |
+| `bbx/loop.py` `bbx/metrics.py` `bbx/evals.py` `bbx/cli.py` `bbx/ui/**` `tests/test_loop.py` `tests/test_metrics.py` `tests/fixtures/**` | **G** (generalist, codex-a) | R-06, R-07, R-08, R-09, R-14, R-15, R-20, R-24, R-27, R-28…37 · also `tests/test_ui.py` |
+| `bbx/belief.py` `bbx/selectors.py` `bbx/identify.py` `bbx/smc.py` `bbx/surrogate.py` `bbx/amortized.py` `tests/test_belief.py` `tests/test_selectors.py` `tests/test_identify.py` | **O** (opencode seat, the user's machine) | R-03, R-05, R-10\*, R-11, R-12, R-16, R-17, R-18, R-19, R-26, R-39 · also `tests/test_smc.py` `tests/test_surrogate.py` `tests/test_amortized.py` `tests/test_voi.py` `bbx/surrogate_weights.npz` `bbx/amortized_weights.npz` |
+| `bbx/sim.py` `bbx/family.py` `bbx/changes.py` `bbx/resistors.py` `tests/test_sim.py` `tests/test_family.py` `tests/test_changes.py` | **B** (physics, codex-b) | R-01, R-02, R-04, R-13\*, R-21, R-23, R-25 |
 | `bbx/contracts.py` `bbx/verify.py` `tests/test_contracts.py` `tests/test_boot.py` `docs/**` `prompts/**` `.agents/skills/**` `knowledge/**` | **I** integrator — writes no code; contract edits land only through an ADR | R-00 |
 | `docs/AUDIT.md` `progress/auditor.md` + docs text edits (typos, wording, broken links, small clarifications) | **A** auditor (added 21 Dec) — independent check, links, small details | R-45 |
 | `progress/<each own>` | each seat appends to its own | — |

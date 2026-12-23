@@ -8,7 +8,9 @@ Everything here is a definition. Definitions are frozen: changing one is a contr
 - Episode seed: `default_rng((seed, i))` for world `i`.
 - Budget `B` probes (default 8), the same `ProbeSpace` (27), the same `SensorConfig`, the same
   uniform prior over the family, the same predictor (`BoardSimulator.simulate_grid`).
-- Reported as mean over N with a 95 % CI; N ≥ 30 for a quick run, N = 100 for RESULTS.md.
+- Reported as mean over N with a 95 % CI; N ≥ 30 for a quick run; the published RESULTS.md is the
+  `--n-worlds 1000` run (R-50; seed 0). The board table carries paired bootstrap 95 % CIs; the
+  change table and the counts below it are point estimates (no CI).
 - No baseline may use information another does not have. The hidden world is never shown to any of them.
 
 ## Baselines
@@ -34,10 +36,18 @@ Everything here is a definition. Definitions are frozen: changing one is a contr
 | `change_detection_latency` ↓ | probes after the change until the agent flags "model invalid" (scenario `change`) |
 | `change_recovery_probes` ↓ | probes after the flag until posterior mass on the new class ≥ 0.9 |
 | `false_alarm_rate` ↓ | fraction of control episodes (no change) where the agent flags invalid |
-| `probes_to_decision` | R-19: probes until the remaining uncertainty cannot change the recommended action |
+| `probes_to_decision` | R-19: first step at which the top world's posterior is ≥ 0.9 — a **confidence threshold, not an action-invariance stop** (an action-based stop rule is R-52, not built; audit A09) |
 
 `cf_rmse_*` and `cf_coverage` are the operational meaning of "predicts an unseen intervention". They
 are what makes claim C2 more than a posterior-matching exercise.
+
+**Estimand notes (audit A10–A12).** `cf_coverage` is marginal: each of the three channels is scored
+separately and the interval is the posterior predictive one, which includes sensor noise while the
+held-out target is noiseless (`bbx/belief.py` — the predictive mean and the 90 % interval). `ece`
+compares one world's MAP confidence — `max_i w_i`, a single-world quantity — with the binary event
+"MAP lies in the true equivalence class"; a correct tie can therefore look over-confident. The
+column names are `cf_rmse_x` and `cf_rmse_speed` (not `counterfactual_rmse`), and change metrics are
+`detected_rate / change_latency / recovery_probes / false_alarm_rate`.
 
 ## RESULTS.md table (generated — never edited by hand)
 ```
@@ -66,9 +76,9 @@ A claim whose kill criterion never fired is reported with the criterion beside i
 
 ## Commands
 ```
-uv run bbx eval --n-worlds 50 --budget 8 --seed 0            # quick, R-07
+uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out $TMP/results.md   # quick check — scratch --out, never the published file (A16)
 uv run bbx eval --n-worlds 100 --budget 8 --seed 0 --all     # RESULTS.md, R-20
-uv run bbx eval --domain resistors                           # R-21
+uv run bbx eval --domain resistors --all --out $TMP/results.md   # R-21 section only — keep --all and a scratch --out (A16)
 uv run bbx advise --scenario ambig                           # R-12
 uv run bbx demo --scenario {mini,ambig,change,all} --seed 0  # R-06 … R-15
 ```

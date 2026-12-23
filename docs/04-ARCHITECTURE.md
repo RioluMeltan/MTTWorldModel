@@ -6,21 +6,21 @@
    ┌──────────────────────────────────┐                ┌──────────────────────────────┐
    │  WorldSpec (hidden)              │                │  ExactBelief                 │
    │    ▲ bbx/family.py        [B]    │                │   p(world | observations)    │
-   │  BoardSimulator.run()     [B]    │──Observation──▶│   bbx/belief.py        [A]   │
+   │  BoardSimulator.run()     [B]    │──Observation──▶│   bbx/belief.py        [O]   │
    │    bbx/sim.py                    │  (noisy 3-vec) │   entropy()  map_index()     │
    └──────────────┬───────────────────┘                └──────────────┬───────────────┘
                   ▲ probe                                              │ p(w)
                   │                                                    ▼
    ┌──────────────┴───────────────────┐                ┌──────────────────────────────┐
-   │  run_episode()  bbx/loop.py [I]  │◀──Selection────│  Selector  bbx/selectors.py  │
+   │  run_episode()  bbx/loop.py [G]  │◀──Selection────│  Selector  bbx/selectors.py  │
    │  budget, sensor rng, change hook │  probe+rationale│  eig / disagreement / random │
    └──────────────┬───────────────────┘                └──────────────▲───────────────┘
                   │ EpisodeTrace                                        │ predictor(worlds, probes)
                   ▼                                                     │ = BoardSimulator.simulate_grid
    ┌──────────────────────────────┐  ┌───────────────────────────────┐  │
-   │ metrics.py / evals.py  [I]   │  │ identify.py            [A]    │──┘
+   │ metrics.py / evals.py  [G]   │  │ identify.py            [O]    │──┘
    │ -> docs/RESULTS.md           │  │ equivalence classes;          │
-   │ ui/ FastAPI + 1 page   [I]   │  │ "one more sensor" advisor     │
+   │ ui/ FastAPI + 1 page   [G]   │  │ "one more sensor" advisor     │
    └──────────────────────────────┘  └───────────────────────────────┘
 ```
 
@@ -46,7 +46,7 @@ loop keeps going on the old belief until the agent flags it.
 | Learned forward model first (GNN/MLP) | You cannot evaluate inference if the forward model is the thing that is wrong, and training eats the days before anything is measurable. R-17 is a gated rung: it must beat the analytic simulator on speed at equal accuracy or it is reported as losing. |
 | Arbitrary judge-designed worlds | Infinite hypothesis space → posterior over nothing. Replaced by the grammar (`bbx/family.py`); the judge picks from it. |
 | Three repos, one per module | Needs a published contract package + version pinning + three CI setups. One repo + path ownership + a frozen `contracts.py` is cheaper at this scale. |
-| One shared progress/status file every agent edits | A merge conflict on every commit from three machines. Replaced by per-agent append-only logs + a single-writer ladder (integrator). |
+| One shared progress/status file every agent edits | A merge conflict on every commit from three machines. Replaced by per-agent append-only logs + a one shared ladder (each seat ticks its own row, ADR-0006). |
 | Streamlit / React for the UI | Streamlit cannot do the canvas animation that is the spectacle; React adds a build step for one page. Chosen: FastAPI + one static page with a `<canvas>`; the page reads only `EpisodeTrace` JSON. |
 | LLM in the loop (as the "world model") | The inference is Bayesian and measurable; an LLM can narrate the choice (R-24) but must not produce the number, and it never sees the hidden world. |
 

@@ -16,4 +16,4 @@ definition in words first · one worked numeric example · three self-test quest
 Prompt that produces the markdown + conversion command: `prompts/05-learn-packs.md`. Protocol and
 acceptance: `docs/09-WRAP-UP.md` step 4. Keep the `.md` next to the `.pdf` so a fix is one edit.
 
-Status: not started (nothing to learn from yet — the numbers are still stubs).
+Status: not started — the packs are produced at R-38 (`docs/09-WRAP-UP.md` step 4) from `knowledge/CONCEPTS.md`; the numbers are no longer stubs.

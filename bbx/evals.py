@@ -247,6 +247,11 @@ def _board_report(lines, rate, change_at, change_latencies, change_recovered,
         f"| change vs control | {detected_rate:.5f} | {mean_latency} | {mean_recovery} | "
         f"{false_alarm_rate:.5f} |",
         "",
+        f"counts: detected {int(np.sum(change_detected))}/{len(change_detected)} · change_latency over "
+        f"{len(change_latencies)} detected · recovery_probes mean over {len(change_recovered)} recovered "
+        f"(of {len(change_latencies)} detected, within budget) · false alarms "
+        f"{int(np.sum(false_alarms))}/{len(false_alarms)} control episodes",
+        "",
     ])
     surrogate = default_surrogate()
     sm = surrogate.metadata
@@ -394,6 +399,8 @@ def check_report(brief: Path, results: Path) -> None:
         change = dict(zip(table["change scenario"], table["change vs control"], strict=True))
         cell = claims["C4"][1]
         labels = re.findall(r"\b(?:detected_rate|change_latency|recovery_probes|false_alarm_rate)\b", cell)
+        if not labels:
+            raise ValueError("C4 quotes none of detected_rate, change_latency, recovery_probes, false_alarm_rate")
         _compare("C4", _numbers(cell), [change[name] for name in labels])
     except (KeyError, IndexError, ArithmeticError) as exc:
         raise ValueError(f"missing or malformed evidence: {exc}") from exc

@@ -19,6 +19,11 @@ MODULES = [
     ("bbx/loop.py", "G generalist", "R-06"),
     ("bbx/metrics.py", "G generalist", "R-07"),
     ("bbx/evals.py", "G generalist", "R-07"),
+    ("bbx/smc.py", "O opencode", "R-16"),
+    ("bbx/surrogate.py", "O opencode", "R-17"),
+    ("bbx/amortized.py", "O opencode", "R-18"),
+    ("bbx/resistors.py", "B physics", "R-21"),
+    ("bbx/ui/__init__.py", "G generalist", "R-08"),
 ]
 
 STUB_RE = re.compile(r'raise NotImplementedError\("([^"]+)"\)')

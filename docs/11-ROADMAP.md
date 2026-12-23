@@ -94,8 +94,8 @@ blocks, merge, `bbx eval` re-run, tag, submission package, **learning packs**.
 | G | R-20 ablations + report-check (light — the one stage-3 rung G keeps) |
 | B | R-21 second domain (resistor network) |
 
-**Gate S3 evidence:** `uv run bbx eval --n-worlds 100 --budget 8 --seed 0 --all` regenerates every
-number · `uv run bbx report-check` exits 0 · every claim quoted in `docs/00-BRIEF.md` §Evidence has a
+**Gate S3 evidence:** `uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md`
+regenerates every number (N ≥ 100; the published run is N = 1000 — R-50) · `uv run bbx report-check` exits 0 · every claim quoted in `docs/00-BRIEF.md` §Evidence has a
 row · R-16's row exists · R-17/R-18 have a verdict **either way** (win or honest loss) · R-39's
 `docs/ui/` before/after screenshots exist and the checklist is ticked.
 **After S3:** `R-38` (final pack) becomes claimable automatically. Stages 4 and 5 stay shut until the

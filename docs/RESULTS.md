@@ -32,6 +32,8 @@ Change at step 4; control is the same episode without a change event.
 |---|---|---|---|---|
 | change vs control | 0.49500 | 1.27677 | 2.31412 | 0.00100 |
 
+counts: detected 495/1000 · change_latency over 495 detected · recovery_probes mean over 347 recovered (of 495 detected, within budget) · false alarms 1/1000 control episodes
+
 ## surrogate
 
 MLP trained on 50000 simulator pairs; held-out 100 worlds; required channel RMSE <= 2x sensor sigma (0.1, 0.1, 0.06).
@@ -56,8 +58,8 @@ Fixed-probe histories, 100 held-out worlds; 10000 training episodes.
 
 | posterior | top1_acc | ece |
 |---|---|---|
-| ExactBelief | 0.27000 | 0.15477 |
-| Amortised | 0.00000 | 0.96597 |
+| ExactBelief | 0.16000 | 0.08409 |
+| Amortised | 0.00000 | 0.07084 |
 
 Amortised posterior verdict: losing.
 
@@ -95,4 +97,4 @@ Offline, uniform prior over a seeded sample of the public board family. The sear
 |---|---|---|---|---|---|
 | 0 | 60 | 3 | 2.366667 | 2.216667 | 6.7669 |
 | 1 | 60 | 3 | 2.200000 | 2.183333 | 0.7634 |
-<!-- sha256: 826f3d2f3b9a4fd1ab1aacc9918616fc928f53b64783ec0c101b91fd3ca77921 -->
+<!-- sha256: 14eee019addd153aeaf9435483ae2dc067c1977097092adc103ec551262c44c4 -->

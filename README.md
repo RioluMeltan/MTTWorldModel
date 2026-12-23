@@ -12,9 +12,9 @@ the truth is put next to the inference.
 | | |
 |---|---|
 | Track | World Model |
-| **MVP due** | **Mon 28 Dec 2026** — submission-ready Sun 27 Dec, freeze after (`docs/adr/0004`) |
+| **MVP due** | **Mon 28 Dec 2026** — submission-ready Sun 27 Dec, freeze after (`docs/adr/0004-mvp-28-dec.md`) |
 | Semi-final | 22–24 Jan 2027, Xidian University Guangzhou Institute (in person, 3 days) |
-| Team seats | DeepSeek runs two seats: `I` integrator (Hermes, this machine — docs, ladder, eval, no code) and `O` opencode (OpenCode on the user's machine — inference code); the user, the ML person, directs both. `G` generalist (`codex-a`, Codex) · `B` physics (`codex-b`, Codex). |
+| Team seats | DeepSeek runs two seats: `I` integrator (Hermes, this machine — docs, ladder, eval, no code) and `O` opencode (OpenCode on the user's machine — inference code); the user, the ML person, directs both. `G` generalist (`codex-a`, Codex) · `B` physics (`codex-b`, Codex) · `A` auditor (a person with several AI models, R-45). |
 | Licence | MIT (`LICENSE`), repo public |
 
 ## Where things are
@@ -47,13 +47,13 @@ the truth is put next to the inference.
 
 ```bash
 uv sync
-uv run pytest          # 74 tests
-uv run bbx verify      # contracts OK + which modules are implemented / still stubs (1 stub left: changes.py, R-13)
+uv run pytest          # the full suite
+uv run bbx verify      # contracts OK + module status (0 stubs)
 uv run bbx demo --scenario mini --budget 6     # one closed-loop episode (R-06)
-uv run bbx eval --n-worlds 50 --budget 8 --seed 0   # regenerates docs/RESULTS.md (R-07)
+uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out "$TMP/results.md"   # quick check into scratch (A16) — the published file is N=1000
 ```
 
-**Status: Stage 2 open (gate S1 passed).** R-00 … R-12 are `[x]`; R-13 (the change beat) is the one
-remaining stub — `changes.py` (`make_change`, physics seat); R-14 and R-15 follow it. 74 tests pass;
-`docs/RESULTS.md` carries the four-baseline table (eig `probes_to_identify` 3.66 vs random 8.12).
-The next gate is **S2 = the MVP**. See `docs/03-LADDER.md` and `docs/11-ROADMAP.md`.
+**Status: gates S1 and S3 verified; stage 4 open; Tier 6 (extra time) opened by the leader.** R-00 … R-25
+(R-22 cut), R-39, R-45, R-46 and R-50 are `[x]`; `bbx verify` reports zero stubs; `docs/RESULTS.md` is
+the N = 1000 run (eig `probes_to_identify` 3.75 vs random 8.03; R-50). Next: R-26, R-27 and the rest of
+Tier 6. See `docs/03-LADDER.md` and `docs/11-ROADMAP.md`.

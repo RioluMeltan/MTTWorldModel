@@ -34,6 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     p_eval.add_argument("--out", default="docs/RESULTS.md")
     p_eval.add_argument("--all", action="store_true", help="include forecast ablations")
     p_eval.add_argument("--domain", choices=("board", "resistors"), default="board")
+    p_adv = sub.add_parser("advise", help="rank extra launches that split an ambiguous class (R-12)")
+    p_adv.add_argument("--scenario", default="ambig")
     check = sub.add_parser("report-check", help="compare Brief evidence with generated results")
     check.add_argument("--brief", type=Path, default=Path("docs/00-BRIEF.md"))
     check.add_argument("--results", type=Path, default=Path("docs/RESULTS.md"))
@@ -67,8 +69,8 @@ def main(argv: list[str] | None = None) -> int:
             from .selectors import ExpectedInfoGainSelector
             from .sim import BoardSimulator
 
-            if args.scenario not in ("mini", "change", "control", "parallel"):
-                p_demo.error("use --scenario mini, change, control, parallel or all")
+            if args.scenario not in ("mini", "change", "control", "parallel", "ambig"):
+                p_demo.error("use --scenario mini, change, control, parallel, ambig or all")
             if args.seed < 0 or budget < 0:
                 p_demo.error("seed and budget must be nonnegative")
             if args.scenario == "parallel":
@@ -76,7 +78,24 @@ def main(argv: list[str] | None = None) -> int:
                     p_demo.error("parallel mode requires an even launch budget")
                 if budget and not hasattr(BoardSimulator, "run_parallel"):
                     p_demo.error("parallel mode requires BoardSimulator.run_parallel")
-            if args.scenario in ("change", "control"):
+            if args.scenario == "ambig":
+                from .contracts import ProbeSpace
+                from .identify import equivalence_classes
+
+                family = enumerate_family()
+                probes = ProbeSpace().probes()
+                sim = BoardSimulator()
+                groups = equivalence_classes(family, probes, sim.simulate_grid)
+                cls = next((g for g in groups if len(g) > 1), None)
+                if cls is None:
+                    p_demo.error("the default family has no ambiguous class")
+                print(f"NO PROBE IN PROBE SPACE SEPARATES {len(cls)} WORLDS")
+                print(f"ambiguous class: worlds {cls[:8]}{' …' if len(cls) > 8 else ''}")
+                trace = run_episode(
+                    family[cls[0]], sim, ExpectedInfoGainSelector(), family=family,
+                    budget=budget, seed=args.seed, scenario="ambig",
+                )
+            elif args.scenario in ("change", "control"):
                 from .changes import make_change
 
                 family = enumerate_family()
@@ -109,11 +128,38 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "eval":
         from .evals import run_eval
 
+        partial = args.domain == "resistors" or not args.all
+        if partial and Path(args.out).resolve() == Path("docs/RESULTS.md").resolve():
+            p_eval.error("a partial eval must not overwrite docs/RESULTS.md — use --all for the full "
+                         "report, or --out to a scratch file")
         try:
             run_eval(n_worlds=args.n_worlds, budget=args.budget, seed=args.seed, out=args.out,
                      all_models=args.all, domain=args.domain)
         except ValueError as exc:
             p_eval.error(str(exc))
+        return 0
+    if args.cmd == "advise":
+        from .contracts import ProbeSpace
+        from .family import enumerate_family
+        from .identify import equivalence_classes, sensor_advisor
+        from .sim import BoardSimulator
+
+        family = enumerate_family()
+        probes = ProbeSpace().probes()
+        sim = BoardSimulator()
+        groups = equivalence_classes(family, probes, sim.simulate_grid)
+        cls = next((g for g in groups if len(g) > 1), None)
+        if cls is None:
+            print("no ambiguous class in the default family")
+            return 1
+        ranked = sensor_advisor(family, probes, sim.simulate_grid, cls)
+        print(f"ambiguous class: {len(cls)} worlds {cls[:8]}{' …' if len(cls) > 8 else ''}")
+        for i, item in enumerate(ranked, 1):
+            print(f"{i}. {item['where']} — info_bits {item['info_bits']:.3f} · cost {item['cost']:.1f}")
+        if ranked:
+            print(f"give me one extra launch: {ranked[0]['where']} and I can tell you")
+        else:
+            print("no extra launch in the candidate set separates this class")
         return 0
     if args.cmd == "report-check":
         from .evals import check_report

@@ -31,7 +31,7 @@ answers, ≤ 8 pages, no unexplained acronym.
 | log-probabilities | Multiplying tiny probabilities underflows; add their logs and subtract the largest before exponentiating. | R-03 |
 | entropy (bits) | How many yes/no questions it takes to pin the world down: log₂(1320) ≈ 10.4 bits when all worlds are equally likely. | `Belief.entropy`, R-03 |
 | expected information gain | Before running a probe, average the entropy drop over the outcomes you think are possible: how much you expect to learn. | `ExpectedInfoGainSelector`, R-05 |
-| the posterior-weighted outcome approximation | EIG ≈ H(p) − Σᵢ pᵢ·H(p(·|yᵢ)) with yᵢ = world i's noiseless prediction: exact without noise, approximate with noise; stated in the docstring. | `bbx/selectors.py`, R-05 |
+| the posterior-weighted outcome approximation | EIG ≈ H(p) − Σᵢ pᵢ·H(p(·\|yᵢ)) with yᵢ = world i's noiseless prediction: exact without noise, approximate with noise; stated in the docstring. | `bbx/selectors.py`, R-05 |
 | why greedy EIG is a heuristic | It picks the best single next probe, not the best plan of eight — planning would need a tree over all outcomes. | `docs/05`, R-19 |
 | max disagreement | Cheaper proxy: probe where the candidate worlds' predictions are most spread out. | `MaxDisagreementSelector` |
 | equivalence class | A group of worlds that predict the same thing on every allowed probe (within `atol`). A class of size 2 means "cannot distinguish". | `equivalence_classes`, R-11 |
@@ -57,12 +57,12 @@ answers, ≤ 8 pages, no unexplained acronym.
 ## B — physics (codex-b)
 | concept | plain-language hook | where it bites |
 |---|---|---|
-| 2D kinematics, y down | The ball starts at the entry at the top; each tick its position moves by velocity × dt, and y increases downward. | `BoardSimulator.run` |
+| 2D kinematics, y down | The ball starts at the entry at the top; its position advances by velocity × the event interval, and y increases downward. | `BoardSimulator.run` |
 | launch velocity | Angle 0 is straight down; positive angle steers right: vx = speed·sin(angle), vy = speed·cos(angle). | `Probe.launch_velocity` |
 | wall reflection | Hitting a vertical wall flips the horizontal velocity, hitting a horizontal wall flips the vertical one. | R-01 |
 | circle collision | At a peg, reflect the velocity about the line from the peg centre to the ball (a mirror about the radius). | R-01 |
 | friction decay | Inside a friction cell the speed decays with distance: v ← v·exp(−μ·ds). | R-01 |
-| time step & tunnelling | Too large a step lets a fast ball jump through a thin obstacle; dt = 0.01 s keeps a 4 u/s ball at 0.04 u per tick. | `sim.DT`, `sim.T_MAX` |
+| event-driven stepping | No fixed `dt`: the simulator advances to the next event (segment end, collision, friction boundary, `T_MAX = 12 s`) and moves the ball over that interval — a fast ball cannot tunnel through a peg. | `bbx/sim.py` (`BoardSimulator.run`), `T_MAX` |
 | timeout encoding | A ball that never exits records exit_x = −1, exit_speed = 0, flight_time = time reached — the same vector everywhere. | `docs/02-CONTRACTS.md` |
 | counting the family | Pick 1 of 12 slots for the peg, 1 of the remaining 11 for the wall, 1 of 10 for the friction cells: 12·11·10 = 1 320. | `enumerate_family`, R-02 |
 | change event | A secret edit after step k: move a feature, swap its kind, or remove it — the new world must differ and stay in the grammar. | `make_change`, R-13 |

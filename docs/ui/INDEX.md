@@ -24,3 +24,7 @@ change warning (hidden switch, probe 5 warning), and reveal (opened box).
 - [x] **First load < 2 s locally:** measured 59 ms (1280) and 28 ms (375) in the headless capture harness.
 - [x] **60 fps on the demo laptop:** measured 127 fps rAF cadence over 2.2 s at 1280×800 with the flight overlay animating (local Chromium on the demo laptop, 21 Dec, integrator; 80 fps at 758×426) — `progress/deepseek.md`.
 - [ ] **Non-reader operates judge-builder without help:** not independently observed here; builder flow is three labeled tools, numbered slots, one Demo layout shortcut, and one SEAL action.
+
+*This file's checklist **is** the R-39 checklist the ladder refers to (audit A14: there is no separate PR
+checklist). The 60 fps item was measured 21 Dec on the demo laptop by the integrator; the non-reader
+item stays open until a person who has not read the docs operates the builder.*

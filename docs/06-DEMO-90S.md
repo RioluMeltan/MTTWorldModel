@@ -8,26 +8,30 @@ Total ≤ 1:30. The backup is recorded by the **team** (the leader), once, at th
 
 | t (s) | what the judge sees | what is said (one sentence) | rungs |
 |---|---|---|---|
-| 0:00–0:08 | a dark board, sealed; 1 320 faint candidate worlds behind the lid | "This box was built by the judges. Its inside is hidden. The AI knows one thing: which 1 320 worlds are allowed." | R-09, R-15 |
-| 0:08–0:20 | judge fills slots (peg / wall / friction) on the panel and presses **SEAL** | "The judge builds a world, and then the lid closes." | R-09 |
-| 0:20–0:30 | AI picks probe 1 from the 27; a caption: *probe 2·0·+30° — expected information 0.41 bits*; ball launches | "Every probe costs one ball, so it picks the probe that splits the remaining worlds most." | R-08, R-05 |
-| 0:30–0:45 | posterior bars: 1 320 → ~40 → 6 → 2; entropy waterfall descends; ghost worlds thin out | "After five probes, six worlds, then two." | R-08, R-15 |
-| 0:45–0:55 | judge asks for an unrun probe; AI prints a predicted exit position with an interval; the simulation runs; actual lands inside | "It predicts a probe it has never run — before the box answers." | R-10 |
-| 0:55–1:05 | two worlds remain; badge: **NO PROBE IN THE 27 SEPARATES THESE TWO**; then a ranked list, top row highlighted: *+1 sensor at (x, y) → separates them in 1 probe* | "It stops. Two worlds explain everything; nothing it is allowed to do can tell them apart. And it says which one extra sensor would." | R-11, R-12 |
-| 1:05–1:15 | judge flips a hidden switch; next prediction misses; banner **UNEXPECTED — model may be invalid**; two quick probes; posterior re-forms on a new world | "Then the judge changes the inside. It notices within two probes, says its model is invalid, and recovers." | R-13 |
-| 1:15–1:25 | **OPEN THE BOX**: truth board ‖ inferred board; numbers: probes used 8, structural accuracy, counterfactual error, recovery probes | "Here is the truth, and here is what it believed. The numbers on the right are its error, not ours." | R-14 |
-| 1:25–1:30 | results table from [RESULTS.md](RESULTS.md): random / fixed / map-only / ours | "One protocol, four baselines. Active probing, a posterior instead of a single guess, and the honesty to say what cannot be known." | R-07, R-20 |
+| 0:00–0:08 | the judge builder is open (panel, tools, **Demo layout** and **SEAL**) | "The judge builds a world — three hidden features on a board." | R-09 |
+| 0:08–0:18 | judge presses **Demo layout** (or fills peg / wall / friction) and **SEAL**; the lid closes; the prior shows 1 320 worlds | "The judge builds a world, and then the lid closes: 1 320 possible insides." | R-09, R-15 |
+| 0:18–0:28 | AI's first pick of the 27: entry 0 · +30° · speed 4 — expected information **3.566739 bits**; the ball launches | "Every probe costs one ball, so it picks the probe that splits the remaining worlds most." | R-08, R-05 |
+| 0:28–0:42 | **Next probe** steps the posterior down: 1 320 → 21 → 5 → 3 → 2 worlds over the four probes (weights ≥ 0.0001) | "Four probes: from 1 320 worlds to two." | R-08, R-15 |
+| 0:42–0:52 | at **Test prediction** the judge keeps the first untried probe (entry 0 · 0° · speed 3) → **Predict**: x 2.000 [1.918, 2.082] · speed 1.180 [1.097, 1.262] · time 4.619 [4.569, 4.668] → **Run probe**: the actual lands inside | "It predicts a probe it has never run — before the box answers." | R-10 |
+| 0:52–1:02 | worlds **193** and **1194** agree on all 27 probes; the badge says no probe in the probe space separates them; three tied extra-launch options (entry 1 · −45° · speed 2 / 3 / 4, 1 bit each) split the pair | "Two worlds explain everything; nothing it is allowed to do can distinguish them — one extra launch can." | R-11, R-12 |
+| 1:02–1:15 | the judge flips the hidden switch (after probe 4); probe 5 flags **UNEXPECTED — model may be invalid**; three more probes (counts 11 → 9 → 7 → 6) recover the posterior by step 8 | "Then the judge changes the inside. It notices within two probes, says its model is invalid, and recovers." | R-13 |
+| 1:15–1:25 | **OPEN THE BOX**: truth board ‖ inferred board; numbers read from the trace: 8 loop probes (4 + 4), structural accuracy 3/3, exit RMSE 0.000 on 3 unseen probes, recovery 3 probes | "Here is the truth, and here is what it believed. The numbers on the right are its error, not ours." | R-14 |
+| 1:25–1:30 | results table from [RESULTS.md](RESULTS.md): random / fixed / map_only / disagreement / ours — 8.03 · 8.82 · 8.46 · 5.38 · 3.75 probes | "One protocol, five rows. Active probing, a posterior instead of a single guess, and the honesty to say what cannot be known." | R-07, R-20 |
+
+*Live numbers are the `--seed 0` **Demo layout** run, checked against the trace in `docs/AUDIT.md`
+§Demo number check and restated at N = 1000. A judge-built board takes a different probe path —
+read the on-screen values if the judge builds their own world.*
 
 ## Timing budget
 | beat | budget | rung owner | why it could slip |
 |---|---|---|---|
-| build + seal | 12 s | I | the panel takes too many clicks — pre-fill a world, judge only presses SEAL if time is short |
-| probe 1 + rationale | 10 s | A | the caption reads as jargon — use R-24 wording |
-| posterior narrowing | 15 s | I | animation too slow → reduce to 2× speed |
-| counterfactual | 10 s | A | interval too wide → it is what it is; say the number |
-| identifiability + advice | 10 s | A | class may be a singleton on the judged world → scenario `ambig` exists for this |
-| change + recover | 10 s | B+A | recovery takes > 2 probes → retune threshold before the event |
-| reveal | 10 s | I | numbers must be read from the trace, not typed |
+| build + seal | 12 s | G | the panel takes too many clicks — the Demo layout button pre-fills a world, the judge only presses SEAL |
+| probe 1 + rationale | 10 s | G / O | the caption reads as jargon — use R-24 wording |
+| posterior narrowing | 15 s | G | animation too slow → step on; there is no speed control yet (R-31) |
+| counterfactual | 10 s | G | interval too wide → it is what it is; say the number |
+| identifiability + advice | 10 s | O | class may be a singleton on the judged world → scenario `ambig` exists for this |
+| change + recover | 10 s | B / G | recovery takes 3 probes on the Demo layout (8 − 5) — say "three probes", not two |
+| reveal | 10 s | G | numbers must be read from the trace, not typed |
 | close | 5 s | I | keep the last sentence memorised |
 
 ## Must-say sentences (rehearse verbatim)
