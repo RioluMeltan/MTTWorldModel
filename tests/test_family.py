@@ -5,7 +5,10 @@ import numpy as np
 import pytest
 
 from bbx.contracts import Board, Feature, WorldSpec
-from bbx.family import FamilyConfig, enumerate_family, log_prior, sample_family
+from bbx.family import (
+    FamilyConfig, enumerate_family, log_prior, oracle_gap_from_grid, run_oracle,
+    sample_family,
+)
 
 
 def test_default_family_size_and_uniqueness():
@@ -70,3 +73,47 @@ def test_uniform_log_prior_is_normalized():
     assert prior.shape == (len(worlds),)
     np.testing.assert_allclose(np.exp(prior), 1 / len(worlds))
     assert np.exp(prior).sum() == pytest.approx(1.0)
+
+
+def test_oracle_exhausts_adaptive_trees_not_just_greedy_entropy():
+    # Probe 1 has the most balanced outcomes, but probe 0 identifies two
+    # individual worlds immediately. Other probes make all worlds distinguishable.
+    outcome_ids = np.array([
+        [0, 0, 0, 0],
+        [1, 0, 0, 0],
+        [2, 1, 0, 0],
+        [2, 1, 0, 1],
+        [2, 2, 0, 0],
+        [2, 2, 1, 0],
+    ], dtype=float)
+    grid = np.zeros((6, 4, 3))
+    grid[:, :, 0] = outcome_ids
+    result = oracle_gap_from_grid(grid, depth=1)
+    assert result.greedy_mean == pytest.approx(2.0)
+    assert result.optimal_mean == pytest.approx(10 / 6)
+    assert result.gap_percent == pytest.approx(20.0)
+
+
+def test_oracle_stops_at_full_probe_equivalence_class():
+    grid = np.zeros((3, 2, 3))
+    grid[2, 1, 0] = 1.0
+    result = oracle_gap_from_grid(grid, depth=3)
+    assert result.optimal_mean == result.greedy_mean == 1.0
+
+
+def test_oracle_handles_an_already_identified_class():
+    result = oracle_gap_from_grid(np.zeros((2, 1, 3)))
+    assert result.optimal_mean == result.greedy_mean == result.gap_percent == 0.0
+
+
+@pytest.mark.parametrize("seed", [0, 1])
+def test_oracle_seeded_board_run_is_reproducible(seed):
+    first = run_oracle(seed=seed, n_worlds=12, depth=2)
+    assert first == run_oracle(seed=seed, n_worlds=12, depth=2)
+    assert first.optimal_mean <= first.greedy_mean
+    assert first.gap_percent >= -1e-10
+
+
+def test_oracle_rejects_unsupported_search_size():
+    with pytest.raises(ValueError, match="1..60"):
+        oracle_gap_from_grid(np.zeros((61, 1, 3)))

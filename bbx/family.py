@@ -8,7 +8,9 @@ but never one outside it (docs/01-PRINCIPLES.md rule 1).
 from __future__ import annotations
 
 import math
+import argparse
 from dataclasses import dataclass, field
+from functools import lru_cache
 from itertools import combinations
 
 import numpy as np
@@ -74,3 +76,131 @@ def log_prior(worlds: list[WorldSpec]) -> np.ndarray:
     if not worlds:
         raise ValueError("a uniform prior requires at least one world")
     return np.full(len(worlds), -math.log(len(worlds)), dtype=np.float64)
+
+
+@dataclass(frozen=True)
+class OracleGap:
+    """Capped probe counts for the same uniform, noiseless candidate set."""
+
+    n_worlds: int
+    n_probes: int
+    depth: int
+    greedy_mean: float
+    optimal_mean: float
+
+    @property
+    def gap_percent(self) -> float:
+        if self.optimal_mean == 0.0:
+            return 0.0
+        return 100.0 * (self.greedy_mean - self.optimal_mean) / self.optimal_mean
+
+
+def oracle_gap_from_grid(grid: np.ndarray, depth: int = 3, *, atol: float = 1e-6) -> OracleGap:
+    """Exhaust adaptive probe trees and compare with greedy noiseless EIG.
+
+    At each node the policy knows only the candidate set left by earlier outcomes.
+    Worlds have a uniform prior. A probe partitions them by its three-channel
+    noiseless prediction, using the same representative-and-atol grouping as
+    ``identify.equivalence_classes``. Search minimizes the mean first probe that
+    identifies the true world *up to full-probe equivalence*. An unresolved leaf
+    after ``depth`` probes scores ``depth + 1``, as probes_to_identify does.
+
+    Greedy EIG maximizes the entropy of the same deterministic outcome partition.
+    It is an idealized offline comparator, not the deployed Gaussian-noise selector.
+    """
+    raw = np.asarray(grid, dtype=np.float64)
+    if raw.ndim != 3 or raw.shape[2] != 3:
+        raise ValueError("grid must have shape (worlds, probes, 3)")
+    n_worlds, n_probes, _ = raw.shape
+    if not 1 <= n_worlds <= 60 or n_probes < 1:
+        raise ValueError("expected 1..60 worlds and at least one probe")
+    if not 1 <= depth <= 3 or atol < 0 or not np.isfinite(atol) or not np.isfinite(raw).all():
+        raise ValueError("expected depth 1..3, nonnegative atol and finite predictions")
+
+    # Make each probe's outcome labels. The full label tuple is the terminal
+    # equivalence class; an experiment need not distinguish members of one class.
+    labels = np.empty((n_probes, n_worlds), dtype=np.int16)
+    for pi in range(n_probes):
+        representatives: list[int] = []
+        for wi in range(n_worlds):
+            for outcome, rep in enumerate(representatives):
+                if bool(np.all(np.abs(raw[wi, pi] - raw[rep, pi]) <= atol)):
+                    labels[pi, wi] = outcome
+                    break
+            else:
+                labels[pi, wi] = len(representatives)
+                representatives.append(wi)
+    classes = tuple(tuple(int(labels[pi, wi]) for pi in range(n_probes))
+                    for wi in range(n_worlds))
+    full = tuple(range(n_worlds))
+
+    @lru_cache(maxsize=None)
+    def split(state: tuple[int, ...], pi: int) -> tuple[tuple[int, ...], ...]:
+        groups: dict[int, list[int]] = {}
+        for wi in state:
+            groups.setdefault(int(labels[pi, wi]), []).append(wi)
+        return tuple(tuple(group) for group in groups.values())
+
+    @lru_cache(maxsize=None)
+    def solved(state: tuple[int, ...]) -> bool:
+        return all(classes[wi] == classes[state[0]] for wi in state)
+
+    @lru_cache(maxsize=None)
+    def optimal(state: tuple[int, ...], remaining: int) -> float:
+        if solved(state):
+            return 0.0
+        if remaining == 0:
+            return 1.0
+        best = float("inf")
+        for pi in range(n_probes):
+            groups = split(state, pi)
+            if len(groups) == 1:
+                continue
+            after = sum(len(group) * optimal(group, remaining - 1) for group in groups) / len(state)
+            best = min(best, 1.0 + after)
+        return best if math.isfinite(best) else 1.0 + optimal(state, remaining - 1)
+
+    @lru_cache(maxsize=None)
+    def greedy(state: tuple[int, ...], remaining: int) -> float:
+        if solved(state):
+            return 0.0
+        if remaining == 0:
+            return 1.0
+        # Equal priors imply outcome entropy is exactly noiseless EIG. np.argmax
+        # tie behavior matches the public probe order: the first maximum wins.
+        scores = []
+        for pi in range(n_probes):
+            weights = [len(group) / len(state) for group in split(state, pi)]
+            scores.append(-sum(p * math.log2(p) for p in weights))
+        pi = int(np.argmax(scores))
+        groups = split(state, pi)
+        return 1.0 + sum(len(group) * greedy(group, remaining - 1)
+                         for group in groups) / len(state)
+
+    return OracleGap(n_worlds, n_probes, depth, greedy(full, depth), optimal(full, depth))
+
+
+def run_oracle(seed: int = 0, n_worlds: int = 60, depth: int = 3) -> OracleGap:
+    """Run the offline oracle on a seeded subset of the public board family."""
+    if seed < 0:
+        raise ValueError("seed must be nonnegative")
+    from .contracts import ProbeSpace
+    from .sim import BoardSimulator
+
+    worlds = sample_family(n_worlds, rng=np.random.default_rng((seed, 0)))
+    probes = ProbeSpace().probes()
+    return oracle_gap_from_grid(BoardSimulator().simulate_grid(worlds, probes), depth)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="R-46 noiseless adaptive-policy oracle")
+    parser.add_argument("--oracle", action="store_true", required=True)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--n-worlds", type=int, default=60)
+    parser.add_argument("--depth", type=int, default=3)
+    args = parser.parse_args()
+    result = run_oracle(args.seed, args.n_worlds, args.depth)
+    print(f"seed={args.seed} N={result.n_worlds} B={result.depth} "
+          f"probes={result.n_probes} model=noiseless uniform capped_at=B+1")
+    print(f"greedy_eig_mean={result.greedy_mean:.6f} "
+          f"optimal_mean={result.optimal_mean:.6f} gap_percent={result.gap_percent:.4f}")
