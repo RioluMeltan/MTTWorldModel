@@ -1,7 +1,7 @@
 # 03 · The ladder — the work queue
 
 **STATE (the first thing a seat reads; any seat may update it only per the rule below):**
-`STAGE 4 open by leader for R-23, R-24, R-25 and R-45 (auditor) only; Tier 6 R-46 open by leader (23 Dec) · gate passed: S1, S3 (21 Dec, integrator-verified) · S2: leader-overridden; a live 3× rehearsal not evidenced (the demo video moved to R-38 — the team records it) · last evidence: progress/deepseek.md`
+`STAGE 4 open by leader for R-23, R-24, R-25 and R-45 (auditor) only; Tier 6 R-46 complete, R-50 open by leader (23 Dec) · gate passed: S1, S3 (21 Dec, integrator-verified) · S2: leader-overridden; a live 3× rehearsal not evidenced (the demo video moved to R-38 — the team records it) · last evidence: progress/deepseek.md`
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
 
@@ -138,7 +138,7 @@ the leader opens a rung; sizes and seats are proposals. The optional ideas stay 
 | ID | Rung | Owner | Deps | Acceptance (falsifiable) | Est | Status |
 |---|---|---|---|---|---|---|
 | R-46 | **optimal-policy oracle** (offline) — exhaustive depth-d search on a small world subset; report the **optimality gap** of greedy EIG | B | R-04 | an offline command/script searches adaptive probe trees up to depth d (|W| ≤ 60, d ≤ 3, budget stated) and prints greedy vs optimal mean probes on the same subset plus the gap %; reproducible on seeds 0 and 1; a row in RESULTS.md | L | [x] |
-| R-50 | **N=1000 eval** (offline) — wider sample, tighter intervals | G+B | R-20 | `uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md` completes; `uv run bbx report-check` exits 0; Brief §Evidence updated to the new numbers; wall time recorded | M | [ ] |
+| R-50 | **N=1000 eval** (offline) — wider sample, tighter intervals | G+B | R-20 | `uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md` completes; `uv run bbx report-check` exits 0; Brief §Evidence updated to the new numbers; wall time recorded | M | [~] |
 | R-52 | **decision-driven stop rule** — define an action + utility; stop when no allowed probe can change the action (closes audit A09) | O | R-05, R-19 | a test shows the early stop on a constructed case and no stop while an action can still change; `probes_to_decision` reported in RESULTS | M | [ ] |
 | R-56 | **phone-as-the-box** — the judge's phone holds the world; the projector app receives only probe outcomes | G | R-09, R-14 | a LAN page a judge opens on a phone can build + seal a board; a test asserts the projector app never receives the world before reveal; a same-screen fallback is documented | M | [ ] |
 | R-60 | **cost ladder beside the EIG bars** — the EPA numbers (visual $40.50 · vacuum $371.81 · mechanical $1,490) next to the information bars | G | R-08, R-19 | every numeral comes from one constant table; the word "analogue" is on screen; the 90 s run is unchanged | S | [ ] |
