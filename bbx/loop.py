@@ -95,6 +95,7 @@ def run_episode(
     prior: ExactBelief | None = None,
     map_only: bool = False,
     decision_rule: DecisionStopRule | None = None,
+    stop_on_unidentifiable: bool = False,
 ) -> EpisodeTrace:
     """Record each decision, noisy observation and posterior in public family order."""
     if change is not None and not 0 <= change.at_step < budget:
@@ -128,8 +129,18 @@ def run_episode(
     width = 2 if parallel else 1
     if decision_rule is not None and (parallel or change is not None):
         raise ValueError("decision stop is available only for stationary sequential episodes")
+    if stop_on_unidentifiable and (parallel or change is not None):
+        raise ValueError("ambiguity stop is available only for stationary sequential episodes")
     stopped_for_decision = False
+    stopped_for_ambiguity = False
     for after in range(0, budget, width):
+        if stop_on_unidentifiable:
+            possible = np.flatnonzero(np.isfinite(belief._log_weights))
+            if len(possible) > 1:
+                predictions = belief.predictor(belief.worlds, probes)[possible]
+                if np.all(np.abs(predictions - predictions[0]) <= 1e-6):
+                    stopped_for_ambiguity = True
+                    break
         if decision_rule is not None and decision_rule.can_stop(
             belief.posterior(), possible=np.isfinite(belief._log_weights)
         ):
@@ -181,7 +192,7 @@ def run_episode(
 
     executed = {step.probe for step in steps}
     unexecuted = [probe for probe in probes if probe not in executed]
-    selected = unexecuted[:3]
+    selected = [] if stopped_for_ambiguity else unexecuted[:3]
     # Commit posterior-predictive predictions before the judge runs the simulator.
     predictions = [
         predict_counterfactual(belief, probe, belief.predictor, sensor)
@@ -218,6 +229,8 @@ def run_episode(
             **({"stopped_for_decision": stopped_for_decision,
                 "decision_action": decision_rule.action(belief.posterior())}
                if decision_rule is not None else {}),
+            **({"stopped_for_ambiguity": stopped_for_ambiguity}
+               if stop_on_unidentifiable else {}),
             "counterfactuals": counterfactuals,
         },
     )

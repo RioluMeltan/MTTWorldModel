@@ -87,21 +87,25 @@ def main(argv: list[str] | None = None) -> int:
                     p_demo.error("parallel mode requires BoardSimulator.run_parallel")
             if args.scenario == "ambig":
                 from .contracts import ProbeSpace
-                from .identify import equivalence_classes
+                from .identify import equivalence_classes, sensor_advisor
 
                 family = enumerate_family()
                 probes = ProbeSpace().probes()
                 sim = BoardSimulator()
                 groups = equivalence_classes(family, probes, sim.simulate_grid)
-                cls = next((g for g in groups if len(g) > 1), None)
+                cls = next((g for g in groups if len(g) == 2), None)
                 if cls is None:
-                    p_demo.error("the default family has no ambiguous class")
-                print(f"NO PROBE IN PROBE SPACE SEPARATES {len(cls)} WORLDS")
-                print(f"ambiguous class: worlds {cls[:8]}{' …' if len(cls) > 8 else ''}")
+                    p_demo.error("the default family has no two-world ambiguous class")
                 trace = run_episode(
-                    family[cls[0]], sim, ExpectedInfoGainSelector(), family=family,
-                    budget=budget, seed=args.seed, scenario="ambig",
+                    family[cls[0]], sim, ExpectedInfoGainSelector(),
+                    family=[family[i] for i in cls], budget=budget, seed=args.seed,
+                    scenario="ambig", stop_on_unidentifiable=True,
                 )
+                print(f"NO PROBE IN PROBE SPACE SEPARATES {len(cls)} WORLDS")
+                print(f"constructed prior restricted to default-family worlds {cls}; stopped_for_ambiguity={trace.meta['stopped_for_ambiguity']}")
+                advice = sensor_advisor(family, probes, sim.simulate_grid, cls)
+                if advice:
+                    print(f"first added launch: {advice[0]['where']} · info_bits {advice[0]['info_bits']:.3f}")
             elif args.scenario in ("change", "control"):
                 from .changes import make_change
 
