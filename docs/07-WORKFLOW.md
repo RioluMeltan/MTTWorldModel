@@ -198,7 +198,7 @@ A seat that was offline runs this **before** claiming anything:
   demo beat must be able to answer "why this probe, why a world model?" without notes
   (`docs/06-DEMO-90S.md` must-say sentences).
 - **Integrator becomes the bottleneck.** → nobody waits on the integrator to code: ownership is per
-  file; the integrator's files are exactly the wiring; the ladder is shared — each seat ticks its own row (ADR-0006).
+  file; G owns the loop/UI wiring; I maintains integration docs and merges; the ladder is shared — each seat ticks its own row (ADR-0006).
 - **The contract drifts.** → ADR + one PR + rebase; `tests/test_contracts.py` is the executable copy.
 - **Rung inflation.** → tier gates; an unplaced idea goes to Parking and is not work.
 - **A silent number.** → `uv run bbx report-check` (R-20) fails when prose and RESULTS.md disagree.

@@ -36,8 +36,7 @@ The Codex seats get `prompts/04-end.md`; the OpenCode seat gets the same text in
    `demo-out/90s.mp4`; watch it once against the script; link it from the README top. (`bbx demo` has
    no `--record` flag.) The integrator then confirms the file exists, is ≤ 90 s, plays offline, and
    that the numbers on screen match the current `docs/RESULTS.md`.
-4. Reconcile `docs/03-LADDER.md` with the `FINAL` lines (owners should already have ticked); mark any
-   `HALF` row `[!]` with a one-line note; set the STATE line.
+4. Reconcile `docs/03-LADDER.md` with the `FINAL` lines (owners should already have ticked); list any `HALF` row for a leader cut decision; only the leader marks `[!]`. Set the STATE line.
 5. Tag `v<YYYYMMDD>`; print the push/tag commands for the user (they hold the GitHub account).
 
 ## Step 3 — the submission package (in the repo + one video)

@@ -18,7 +18,7 @@ Seats (renamed 17 Dec, ADR-0005): `O` opencode · `G` generalist (`codex-a`) · 
 | `docs/03-LADDER.md` | each seat edits **only the Status cell of its own row** (and the STATE line when closing a stage) | — |
 | `docs/RESULTS.md` (generated) | the seat that runs `uv run bbx eval` — the one carve-out from `docs/**`; regenerated, never hand-edited | R-07, R-20 |
 
-\* shared rungs: the owner column names who writes the code; the integrator wires the loop/UI side.
+\* shared rungs: the owner column names who writes the code; G wires the loop/UI side. I maintains integration docs and merges; only the leader calls cuts.
 **Nobody** but its owner edits a file; readers may import anything. If you need a change in
 something you do not own, write an ADR (template in `docs/adr/`) and message the integrator; the
 integrator lands it on `main` first, then you rebase.
