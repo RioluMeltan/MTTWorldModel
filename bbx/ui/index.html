@@ -155,6 +155,7 @@ progress { display:block; width:100%; height:10px; accent-color:var(--color-prim
 .board button:hover,.board button:focus-visible { outline:2px solid var(--color-focus); outline-offset:2px }
 .board .uncertain { background-image:repeating-linear-gradient(135deg,var(--color-uncertain-fill) 0 5px,transparent 5px 10px);
   outline:2px dashed var(--color-warning); outline-offset:-2px }
+.board .uncertain[data-kind=peg] { background-image:repeating-linear-gradient(135deg,rgba(6,33,27,.55) 0 5px,transparent 5px 10px) }
 .board [data-kind=peg] { background-color:var(--color-peg); color:var(--color-peg-ink) }
 .board [data-kind=wall] { background-color:var(--color-wall); color:var(--color-wall-ink) }
 .board [data-kind=friction] { background-color:var(--color-friction); color:var(--color-friction-ink) }

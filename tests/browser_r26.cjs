@@ -69,6 +69,9 @@ async function main() {
       "!!window.__box3dMetrics?.fps",10000);
     const metrics=await evaluate('window.__box3dMetrics');
     const reveal=await evaluate("({title:document.getElementById('title').textContent,actual:document.getElementById('actual').children.length,inferred:document.getElementById('inferred').children.length,canvas:!!document.querySelector('#box3d canvas'),viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth})");
+    const uncertainPeg=await evaluate("(()=>{const grid=document.getElementById('inferred');const peg=grid.querySelector('[data-kind=peg]');if(!peg)return null;const was=peg.classList.contains('uncertain');peg.classList.add('uncertain');const style=getComputedStyle(peg);const result={background:style.backgroundColor,stripes:style.backgroundImage,outline:style.outlineStyle};if(!was)peg.classList.remove('uncertain');return result})()");
+    if (!uncertainPeg || !uncertainPeg.stripes.includes('rgba(6, 33, 27, 0.55)') || uncertainPeg.outline!=='dashed')
+      throw Error('Unresolved peg does not show contrasting stripes: '+JSON.stringify(uncertainPeg));
     const elapsedMs=Date.now()-cycleStarted;
     if (!metrics.available || !reveal.canvas || reveal.title !== 'Box opened' ||
         reveal.actual !== reveal.inferred || reveal.scrollWidth > reveal.viewport || elapsedMs>90000)
