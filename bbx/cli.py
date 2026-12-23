@@ -179,11 +179,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "reproduce":
         try:
-            published = args.results.read_bytes()
+            initial = args.results.read_bytes()
         except OSError as exc:
             print(f"reproduce failed: {exc}", file=sys.stderr)
             return 1
-        protocol = re.search(rb"seed=(\d+)  N=(\d+)  B=(\d+)", published)
+        protocol = re.search(rb"seed=(\d+)  N=(\d+)  B=(\d+)", initial)
         if protocol is None:
             print("reproduce failed: missing seed, N or B in results", file=sys.stderr)
             return 1
@@ -198,6 +198,11 @@ def main(argv: list[str] | None = None) -> int:
                       file=sys.stderr)
                 return result.returncode
             actual = generated.read_bytes()
+        try:
+            published = args.results.read_bytes()
+        except OSError as exc:
+            print(f"reproduce failed: {exc}", file=sys.stderr)
+            return 1
         if actual == published:
             print(f"reproduce OK: {args.results} matches regenerated eval --all byte for byte")
             return 0

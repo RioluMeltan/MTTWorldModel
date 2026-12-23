@@ -30,3 +30,11 @@ def test_reproduce_reruns_all_and_detects_one_byte_edit(tmp_path, monkeypatch, c
     assert main(["reproduce", "--results", str(published)]) == 1
     assert len(commands) == 2
     assert "differs from regenerated eval --all at byte" in capsys.readouterr().err
+
+    def regenerated_while_published_updates(command, **kwargs):
+        Path(command[-1]).write_bytes(generated_bytes)
+        published.write_bytes(generated_bytes)
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr("subprocess.run", regenerated_while_published_updates)
+    assert main(["reproduce", "--results", str(published)]) == 0
