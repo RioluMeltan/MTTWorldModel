@@ -36,8 +36,7 @@ That the hidden world is *inside our simulator* but *not inside our agent* is th
 | C4 | When the hidden world changes, the agent notices, says its model is invalid, re-probes and recovers | detection latency, recovery probes, false-alarm rate |
 
 **C3 is the beat nobody else will have** and the one the prior conversation called the project's
-most distinctive moment ("There are two worlds consistent with everything I observed. No available
-experiment can distinguish them. Give me one additional sensor and I can tell you which is real").
+most distinctive moment: the agent can say when allowed probes cannot distinguish worlds and suggest an added measurement that narrows the class. It promises a unique answer only when that measurement separates every class member in noiseless simulation.
 Protect it: no tier-1 or tier-2 rung may be dropped in a way that removes it.
 
 **Prior art to cite, not to claim:** closed-loop battery optimisation (Stanford et al. 2020 — 224
@@ -54,9 +53,7 @@ however informative it sounds. The selector computes expected information gain p
 (a timeout has zero utility). `probes_to_decision` counts probes until every observationally
 distinct class with mathematical posterior support favors that same launch, even if its
 floating-point weight rounds to zero. This is a conservative certificate:
-no allowed probe can change the action. C3 is its sharpest form: *no available probe can resolve the two
-surviving worlds; one added sensor can* — a statement about the value of a measurement we do not own
-yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
+no allowed probe can change the action. C3 is its sharpest form: *no available probe can resolve the surviving class; an added measurement may split it* — a statement about the value of a measurement we do not own yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
 is digested in `knowledge/INFORMATION-COST.md` — a post-hackathon research agenda, not a rung.
 
 **The anchor we quote — underground service-line surveys** (leader decision, 22 Dec 2026): EPA 2024

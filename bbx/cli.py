@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import subprocess
 import sys
@@ -163,7 +164,10 @@ def main(argv: list[str] | None = None) -> int:
         for i, item in enumerate(ranked, 1):
             print(f"{i}. {item['where']} — info_bits {item['info_bits']:.3f} · cost {item['cost']:.1f}")
         if ranked:
-            print(f"give me one extra launch: {ranked[0]['where']} and I can tell you")
+            if ranked[0]["info_bits"] >= math.log2(len(cls)) - 1e-9:
+                print(f"one extra launch {ranked[0]['where']} separates this class in noiseless predictions")
+            else:
+                print(f"one extra launch {ranked[0]['where']} narrows this class but does not uniquely identify its world")
         else:
             print("no extra launch in the candidate set separates this class")
         return 0
