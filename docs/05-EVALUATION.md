@@ -61,6 +61,13 @@ that produced the weights. The SMC evaluator uses a particle count equal to the 
 family and the default zero jitter. These rows compare the stated saved models and settings; they
 are not fresh training benchmarks or evidence of scaling to a smaller particle budget.
 
+**Amortised holdout distribution (audit A28).** R-18 reserves every tenth world in
+canonical family order. That index split is strongly structured: none of the 1,188
+training worlds has friction in slot 11, while 110 of 132 holdout worlds do. The
+seed-0 evaluation sample has 87 slot-11 worlds among 100 cases. The reported
+amortised score measures this shifted holdout and should not be read as a
+random-world generalisation estimate.
+
 ## RESULTS.md table (generated — never edited by hand)
 ```
 | baseline      | probes_to_identify ↓ | solved@B | top1_acc | cf_rmse_x ↓ | cf_rmse_speed ↓ | cf_coverage | ece ↓ |
