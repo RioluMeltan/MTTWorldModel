@@ -13,3 +13,6 @@ SYNC 2026-12-22T12:06:13Z main=4d1d1ac tree=clean
 DONE R-45 cccdfba 121 tests passed, verify and report-check exit 0, 26 completed rungs checked. Owner findings in docs/AUDIT.md. S2 and S3 remain pending.
 SYNC 2026-12-22T12:36:34Z main=4d1d1ac tree=clean
 NOTE R-45 Clarified the three tied probe choices (FR-01) and the R-15 exception recorded by G (FR-02). S2 and S3 remain pending.
+SYNC 2026-12-23T11:13:04Z main=fb67788 tree=dirty
+NOTE R-45 2026-12-23T11:13:41Z Rechecked fb67788 and reconciled Antigravity's 64512a1 review in docs/AUDIT.md. Reviewed all 32 completed rungs and 27 prior findings. Added A28-A36. Of 36 findings, 9 are fixed, 26 disputed and 1 accepted-risk. Human sign-off pending.
+NOTE R-45 2026-12-23T11:13:41Z 132 tests passed, 0 skipped. bbx verify and bbx report-check exited 0. The seed-0 demo and all four Brief claims reproduced. The 1,000-world rerun gave probes_to_decision 3.40100 vs 6.21700 published (A09, A29).
