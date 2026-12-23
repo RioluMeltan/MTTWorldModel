@@ -9,9 +9,9 @@ The [ladder](03-LADDER.md) records S1 and S3 as passed and S2 as a leader overri
 
 | Scope | Result |
 |---|---|
-| Original 27 | **9 verified fixes** · 11 partial · 5 failed · 2 unverified |
+| Original 27 at the auditor's reviewed commit | **9 verified fixes** · 11 partial · 5 failed · 2 unverified |
 | New A28–A36 | **9 findings** · 2 high · 5 medium · 2 low |
-| All 36 | **26 disputed** · 1 leader-accepted risk · 9 fixed |
+| Current status cells, all 36 | **31 fixed** · 4 disputed · 1 leader-accepted risk; later owner fixes still await independent review |
 | Evidence | [Brief](#brief-evidence) · [Demo](#demo-number-check) · [Decision rule](#decision-rule) · [32 completed rungs](#rung-checks) |
 
 ## Findings
