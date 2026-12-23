@@ -4,13 +4,8 @@
 `STAGE 4 open by leader for R-23–R-27 and R-45 (auditor); B covering remaining peer rungs by leader call (23 Dec); Tier 6 R-52, R-64 and R-65 open by leader takeover call; R-56 and R-60 complete; R-46, R-50 and R-67 complete (23 Dec) · gate passed: S1, S3 (21 Dec, integrator-verified) · S2: leader-overridden; a live 3× rehearsal not evidenced (the demo video moved to R-38 — the team records it) · last evidence: progress/deepseek.md`
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
-R-65 · owner G · covered by B since 2026-12-23T11:47:47Z by leader call · scope bbx/loop.py, bbx/ui/projector.html, tests/test_loop.py, tests/test_ui.py, docs/04-ARCHITECTURE.md · back-to-owner: observations-only replay and no-leak pack.
-R-64 · owner G · covered by B since 2026-12-23T11:42:47Z by leader call · scope bbx/cli.py, tests/test_reproduce.py, README.md · back-to-owner: full report regeneration and byte diff.
-R-60 · owner G · covered by B since 2026-12-23T11:36:19Z by leader call · scope bbx/ui/index.html, tests/test_ui.py, tests/browser_r60.cjs · back-to-owner: one cost constant, analogue label, unchanged demo.
-R-56 · owner G · covered by B since 2026-12-23T11:28:38Z by leader call · scope bbx/ui/**, bbx/cli.py, tests/test_ui.py, README.md · back-to-owner: LAN phone builder and no-world-before-reveal test.
 R-52 · owner O · covered by B since 2026-12-23T09:38:29Z by leader call · scope bbx/selectors.py, bbx/loop.py, bbx/metrics.py, bbx/evals.py, tests/test_voi.py, docs/RESULTS.md, docs/00-BRIEF.md, docs/05-EVALUATION.md, docs/adr/0009-action-invariant-decision-stop.md · back-to-owner: constructed stop tests and generated RESULTS metric.
 R-26 · owner O · covered by B since 2026-12-23T09:10:04Z by leader call · scope bbx/ui/**, tests/test_ui.py, tests/browser_r26.*, docs/ui/r26-reveal-*.png · back-to-owner: 3D reveal, 30 fps, 90-second demo.
-R-27 · owner G · covered by B since 2026-12-23T09:28:03Z by leader call · scope bbx/ui/**, tests/test_ui.py, tests/browser_r26.py, tests/browser_r27.cjs, docs/ui/r27-anchor-*.png, docs/06-DEMO-90S.md · back-to-owner: real-anchor slide, RESULTS link, K11 source, 90-second demo.
 
 **How to read this file.** Every rung has a permanent ID, one owner, the rungs it depends on, and
 a *falsifiable* acceptance test. Work top to bottom inside a tier; a rung is claimable when its
