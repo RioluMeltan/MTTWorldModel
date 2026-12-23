@@ -107,3 +107,5 @@ CLAIM R-50 2026-12-23T02:31:36Z
 NOTE R-50 acceptance on this machine via .venv because uv is absent: bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md exited 0; measured wall_seconds=2297.6882771. docs/RESULTS.md regenerated and docs/00-BRIEF.md §Evidence recopied from it; bbx report-check OK; pytest 129 passed in 62.06s; bbx verify zero stubs; git diff --check clean.
 NOTE R-50 kill criteria from generated N=1000 report: K1 not fired (eig and random probes_to_identify 95% intervals do not overlap); K2 not fired (identifiability_rate 0.50200); K3 not fired (eig cf_rmse_x 0.00000 vs map_only 0.26295); K4 not fired (false_alarm_rate 0.00100, change_latency 1.27677). No new stage opens automatically from this leader-opened extra-time rung.
 DONE R-50 ff4c628 129 passed; N=1000 generated RESULTS and Brief evidence verified; report-check OK; wall_seconds=2297.6882771.
+NOTE Leader's continuing-work authorization opens shared R-67 after completed R-50; I coordinates the audit ledger. B will resolve or evidence B-scoped findings without changing another seat's implementation files.
+CLAIM R-67 2026-12-23T03:27:10Z
