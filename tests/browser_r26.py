@@ -24,7 +24,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--motion", choices=("normal", "reduce"), default="normal")
-    parser.add_argument("--script", choices=("browser_r26.cjs", "browser_r27.cjs", "browser_r56.cjs"),
+    parser.add_argument("--script", choices=("browser_r26.cjs", "browser_r27.cjs", "browser_r56.cjs", "browser_r60.cjs"),
                         default="browser_r26.cjs")
     parser.add_argument("--screenshot", type=Path)
     args = parser.parse_args()

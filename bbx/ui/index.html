@@ -182,6 +182,11 @@ progress { display:block; width:100%; height:10px; accent-color:var(--color-prim
 #advice:not(:empty) { margin:var(--space-4) 0; padding:var(--space-4); background:var(--color-board-bg); border:1px solid var(--color-border); border-radius:var(--radius-md) }
 #advice .line:first-child { color:var(--color-primary); font-weight:bold }
 #advice .line { overflow-wrap:anywhere }
+#economics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); margin-top:var(--space-4) }
+#economics>div { padding:var(--space-3); background:var(--color-board-bg); border:1px solid var(--color-border); border-radius:var(--radius-md) }
+#economics h3 { margin:0 0 var(--space-2); font-size:var(--text-sm) }
+#economics progress { margin-bottom:var(--space-3) }
+#economics small { display:block }
 #history { display:flex; align-items:end; gap:var(--space-2); height:var(--chart-height) }
 #history div { background:var(--color-warning); flex:1; position:relative; min-height:2px; border-radius:var(--radius-sm) var(--radius-sm) 0 0 }
 #history span { position:absolute; bottom:100%; width:100%; text-align:center; font-family:var(--font-mono); font-size:var(--text-xs); padding-bottom:var(--space-1) }
@@ -197,6 +202,7 @@ tr:last-child { color:var(--color-primary) }
   body { padding:var(--space-5) var(--space-3) }
   #comparison,#scores { grid-template-columns:1fr; gap:var(--space-3) }
   #anchor-costs { grid-template-columns:1fr }
+  #economics { grid-template-columns:1fr }
   #scores .line { display:flex }
 }
 @media(min-width:781px){
@@ -271,7 +277,11 @@ tr:last-child { color:var(--color-primary) }
 <div id="pair" hidden></div>
 <nav><button id="back" class="secondary" disabled>Back</button><output id="position"></output><button id="next" disabled>Next probe</button></nav>
 </section>
-<section><h2>Posterior · top worlds</h2><div id="bars"></div></section>
+<section><h2>Posterior · top worlds</h2><div id="bars"></div>
+<div id="economics" hidden>
+<div id="info-bars"><h3>Expected information · bits</h3><small>Gain <output id="gain-bits"></output></small><progress id="gain-bar"></progress><small>Expected uncertainty after <output id="after-bits"></output></small><progress id="after-bar"></progress></div>
+<div id="cost-ladder"><h3>Investigation costs · analogue</h3><small>Customer visual inspection <output id="ladder-visual"></output></small><small>Vacuum excavation <output id="ladder-vacuum"></output></small><small>Mechanical excavation <output id="ladder-mechanical"></output></small><small>EPA 2024 [K11] · field costs, not board prices</small></div>
+</div></section>
 <section><h2>Entropy history · bits</h2><div id="history"></div><small>Prior → latest probe</small></section>
 <section><h2 id="whyTitle">Why this probe?</h2><p id="explanation" aria-live="polite"></p><div id="why"></div></section>
 </main>
@@ -309,6 +319,22 @@ const main = document.querySelector('main');
 main.after(byId('challenge'));
 const symbols = {peg:'● Peg', wall:'■ Wall', friction:'▧ Friction'};
 const serviceLineCosts = Object.freeze({visual:40.50, vacuum:371.81, mechanical:1490}); // EPA 2024 [K11], Exhibit 4-77
+function showEconomics(rationale) {
+  const gain = rationale?.expected_info_bits;
+  const after = rationale?.expected_entropy_after;
+  const available = Number.isFinite(gain) && Number.isFinite(after);
+  byId('economics').hidden = !available;
+  if (!available) return;
+  const total = Math.max(gain + after, Number.EPSILON);
+  byId('gain-bits').textContent = String(gain);
+  byId('after-bits').textContent = String(after);
+  byId('gain-bar').max = byId('after-bar').max = total;
+  byId('gain-bar').value = gain;
+  byId('after-bar').value = after;
+  const dollars = value => value.toLocaleString('en-US',{style:'currency',currency:'USD'});
+  for (const [key,value] of Object.entries(serviceLineCosts))
+    byId('ladder-'+key).textContent = dollars(value);
+}
 function showAnchor(meta) {
   const dollars = value => value.toLocaleString('en-US',{style:'currency',currency:'USD'});
   byId('cost-visual').textContent = dollars(serviceLineCosts.visual);
@@ -735,6 +761,7 @@ function replay({scenario, steps, meta, recovered_at, changed_at},start=0) {
     const why = byId('why');
     byId('explanation').textContent = !k ? 'Advance to see the first selection.'
       : parallel ? 'Each estimate uses the same starting belief.' : explainProbe(step.rationale);
+    showEconomics(step?.rationale);
     why.replaceChildren();
     for (const member of members) {
       const {entry,angle,speed} = member.probe;

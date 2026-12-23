@@ -267,6 +267,32 @@ console.log(JSON.stringify({probes:byId('anchor-probes').textContent,
     assert "pre-adjustment survey average" in page
 
 
+@pytest.mark.skipif(not shutil.which('node'), reason='Node checks the cost ladder renderer')
+def test_cost_ladder_shares_one_epa_table_with_information_bars():
+    page = (Path(__file__).resolve().parents[1] / 'bbx/ui/index.html').read_text(encoding='utf8')
+    costs = re.search(r'^const serviceLineCosts.*$', page, re.M).group()
+    renderer = re.search(r'function showEconomics\(.*?^}', page, re.M | re.S).group()
+    script = costs + '\n' + renderer + r'''
+const elements=new Map();
+const byId=id=>{
+  if(!elements.has(id)) elements.set(id,{hidden:true,textContent:'',max:0,value:0});
+  return elements.get(id);
+};
+showEconomics({expected_info_bits:1.25,expected_entropy_after:2.5});
+console.log(JSON.stringify({hidden:byId('economics').hidden,
+  gain:byId('gain-bits').textContent,after:byId('after-bits').textContent,
+  costs:['visual','vacuum','mechanical'].map(key=>byId('ladder-'+key).textContent),
+  bars:[byId('gain-bar').value,byId('after-bar').value]}));
+'''
+    rendered = json.loads(subprocess.check_output(['node', '-e', script], text=True))
+    assert rendered == {'hidden': False, 'gain': '1.25', 'after': '2.5',
+                        'costs': ['$40.50', '$371.81', '$1,490.00'], 'bars': [1.25, 2.5]}
+    assert page.count('const serviceLineCosts') == 1
+    assert page.count('40.50') == page.count('371.81') == page.count('1490') == 1
+    assert 'Investigation costs · analogue' in page
+    assert 'showEconomics(step?.rationale)' in page
+
+
 @pytest.fixture
 def judge():
     with socket.socket() as sock:
