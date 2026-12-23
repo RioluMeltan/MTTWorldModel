@@ -130,7 +130,9 @@ def run_episode(
         raise ValueError("decision stop is available only for stationary sequential episodes")
     stopped_for_decision = False
     for after in range(0, budget, width):
-        if decision_rule is not None and decision_rule.can_stop(belief.posterior()):
+        if decision_rule is not None and decision_rule.can_stop(
+            belief.posterior(), possible=np.isfinite(belief._log_weights)
+        ):
             stopped_for_decision = True
             break
         # Freeze all choices at the same observation boundary.

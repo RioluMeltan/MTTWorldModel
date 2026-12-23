@@ -44,7 +44,8 @@ class DecisionStopRule:
     with timeouts worth zero. Worlds with identical outcomes for every allowed
     probe cannot be separated by any observation, even with sensor noise.
     Within each such class, the posterior ratios are fixed. If every class
-    with positive mass favors the same action, no further probe can change it.
+    with mathematical support favors the same action, no further probe can
+    change it. Rounded posterior zeros are not evidence of impossibility.
     """
 
     def __init__(self, predictions: np.ndarray) -> None:
@@ -54,6 +55,8 @@ class DecisionStopRule:
         self.utility = grid[:, :, 1].copy()
         self.utility[grid[:, :, 0] < 0] = 0.0
         _, self.classes = np.unique(grid.reshape(len(grid), -1), axis=0, return_inverse=True)
+        _, representatives = np.unique(self.classes, return_index=True)
+        self.class_actions = np.argmax(self.utility[representatives], axis=1)
 
     def action(self, posterior: np.ndarray) -> int:
         weights = np.asarray(posterior, dtype=np.float64)
@@ -61,13 +64,13 @@ class DecisionStopRule:
             raise ValueError("posterior must have one nonnegative mass per world")
         return int(np.argmax(weights @ self.utility))
 
-    def can_stop(self, posterior: np.ndarray) -> bool:
+    def can_stop(self, posterior: np.ndarray, *, possible: np.ndarray | None = None) -> bool:
         weights = np.asarray(posterior, dtype=np.float64)
         chosen = self.action(weights)
-        class_mass = np.bincount(self.classes, weights=weights)
-        class_utility = np.zeros((len(class_mass), self.utility.shape[1]), dtype=np.float64)
-        np.add.at(class_utility, self.classes, weights[:, None] * self.utility)
-        return bool(np.all(np.argmax(class_utility[class_mass > 0], axis=1) == chosen))
+        support = np.ones(len(weights), dtype=bool) if possible is None else np.asarray(possible, dtype=bool)
+        if support.shape != weights.shape or not np.any(support):
+            raise ValueError("possible mask must select at least one world")
+        return bool(np.all(self.class_actions[np.unique(self.classes[support])] == chosen))
 
 
 class RandomSelector:

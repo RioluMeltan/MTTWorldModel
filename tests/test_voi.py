@@ -71,11 +71,12 @@ def test_decision_stop_certifies_shared_action_and_rejects_changeable_action():
     changeable[1, 1, 1] = 4.0
     rule = DecisionStopRule(changeable)
     assert not rule.can_stop(np.array([0.5, 0.5]))
-    assert rule.can_stop(np.array([1.0, 0.0]))
+    assert not rule.can_stop(np.array([1.0, 0.0]))  # rounded zero may revive
+    assert rule.can_stop(np.array([1.0, 0.0]), possible=np.array([True, False]))
     trace = EpisodeTrace("eval", 0, meta={"posteriors": [
         {"0": 0.5, "1": 0.5}, {"0": 1.0},
     ]})
-    assert probes_to_decision(trace, rule=rule) == 2
+    assert probes_to_decision(trace, rule=rule) == 3
 
 
 def test_episode_stops_before_probe_only_when_decision_is_invariant():
@@ -131,5 +132,27 @@ def test_episode_stops_before_probe_only_when_decision_is_invariant():
     judge = Judge(changeable)
     trace = run_episode(worlds[0], judge, First(), family=worlds,
                         probe_space=space, budget=2, decision_rule=DecisionStopRule(changeable))
-    assert len(trace.steps) == 1
-    assert trace.meta["stopped_for_decision"] is True
+    assert len(trace.steps) == 2
+    assert trace.meta["stopped_for_decision"] is False
+
+
+def test_rounded_zero_can_revive_after_an_allowed_observation():
+    worlds = [WorldSpec(label='W0'), WorldSpec(label='W1')]
+    grid = np.array([
+        [[1.0, 4.0, 1.0], [1.0, 1.0, 1.0]],
+        [[10.0, 1.0, 1.0], [10.0, 4.0, 1.0]],
+    ])
+
+    def predict(candidates, probes):
+        all_probes = [A, B]
+        return grid[np.ix_([worlds.index(w) for w in candidates],
+                           [all_probes.index(p) for p in probes])]
+
+    belief = ExactBelief(worlds, predict)
+    sensor = SensorConfig(sigma_x=0.05, sigma_speed=1e6, sigma_time=1.0)
+    first = belief.update(A, Observation(1.0, 4.0, 1.0), sensor)
+    assert first.posterior()[1] == 0.0
+    rule = DecisionStopRule(grid)
+    assert not rule.can_stop(first.posterior(), possible=np.isfinite(first._log_weights))
+    revived = first.update(A, Observation(10.0, 1.0, 1.0), sensor)
+    assert revived.posterior()[1] == pytest.approx(0.5)
