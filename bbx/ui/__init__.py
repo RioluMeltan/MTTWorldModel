@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict
 
 from ..belief import ExactBelief, complete_counterfactual, predict_counterfactual
 from ..changes import make_change
-from ..contracts import EpisodeTrace, Probe, ProbeSpace, SensorConfig
+from ..contracts import EpisodeTrace, Observation, Probe, ProbeSpace, SensorConfig
 from ..family import enumerate_family
 from ..loop import SharedEIG, _candidate_belief, run_episode
 from ..sim import BoardSimulator
@@ -31,6 +31,19 @@ class ProbeChoice(BaseModel):
     entry: int
     angle: float
     speed: float
+
+
+class PhoneReading(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    exit_x: float
+    exit_speed: float
+    flight_time: float
+    timeout: bool = False
+
+
+class PhoneReveal(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    world_index: int
 
 
 def reveal_meta(trace, family, truth):
@@ -111,6 +124,100 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
     hidden = None
     current = None
     revision = 0
+
+    # The phone selects a public-family row in its own browser. The server never
+    # receives that row until reveal; it sees only the readings submitted below.
+    phone_revision = 0
+    phone_belief = prior
+    phone_steps = []
+    phone_next = None
+    phone_truth = None
+    phone_rng = np.random.default_rng(seed)
+    phone_sensor = SensorConfig()
+
+    @app.get("/phone")
+    def phone_page():
+        return FileResponse(Path(__file__).with_name("phone.html"))
+
+    @app.get("/projector")
+    def projector_page():
+        return FileResponse(Path(__file__).with_name("projector.html"))
+
+    @app.get("/phone/catalog")
+    def phone_catalog():
+        # This is the complete public family, never the judge's selected row.
+        return {
+            "worlds": [{feature.kind: feature.slot for feature in world.features} for world in family],
+            "predictions": grid.tolist(),
+            "probes": [probe.to_dict() for probe in probes],
+            "rows": sim.board.rows,
+            "cols": sim.board.cols,
+            "budget": budget,
+        }
+
+    def phone_snapshot():
+        result = {
+            "sealed": phone_next is not None or bool(phone_steps),
+            "revision": phone_revision,
+            "steps": list(phone_steps),
+            "next_probe": phone_next.to_dict() if phone_next is not None else None,
+            "budget": budget,
+        }
+        if phone_truth is not None:
+            result["truth"] = phone_truth.to_dict()
+        return result
+
+    @app.get("/phone/state")
+    def phone_state():
+        with lock:
+            return phone_snapshot()
+
+    @app.post("/phone/seal")
+    def phone_seal():
+        nonlocal phone_revision, phone_belief, phone_steps, phone_next, phone_truth, phone_rng
+        with lock:
+            phone_revision += 1
+            phone_belief = prior
+            phone_steps = []
+            phone_truth = None
+            phone_rng = np.random.default_rng((seed, phone_revision))
+            phone_next = selector.select(prior, probes, phone_sensor, prior.predictor).probe
+            return phone_snapshot()
+
+    @app.post("/phone/reading")
+    def phone_reading(reading: PhoneReading, expected: int):
+        nonlocal phone_belief, phone_next
+        with lock:
+            if expected != phone_revision or phone_next is None or phone_truth is not None:
+                raise HTTPException(409, "No active phone probe.")
+            if reading.timeout:
+                if reading.exit_x != -1.0 or reading.exit_speed != 0.0:
+                    raise HTTPException(422, "Invalid timeout encoding.")
+            elif not (0 <= reading.exit_x <= sim.board.width and reading.exit_speed >= 0):
+                raise HTTPException(422, "Reading outside the board or speed range.")
+            if reading.flight_time <= 0:
+                raise HTTPException(422, "Flight time must be positive.")
+            raw = Observation(**reading.model_dump())
+            observed = phone_sensor.corrupt(raw, sim.board, phone_rng)
+            probe = phone_next
+            phone_belief = phone_belief.update(probe, observed, phone_sensor)
+            phone_steps.append({"probe": probe.to_dict(), "observation": observed.to_dict()})
+            phone_next = (
+                selector.select(phone_belief, probes, phone_sensor, phone_belief.predictor).probe
+                if len(phone_steps) < budget else None
+            )
+            return phone_snapshot()
+
+    @app.post("/phone/reveal")
+    def phone_reveal(choice: PhoneReveal, expected: int):
+        nonlocal phone_truth
+        with lock:
+            if expected != phone_revision or not (phone_next is not None or phone_steps):
+                raise HTTPException(409, "No matching phone session.")
+            if not 0 <= choice.world_index < len(family):
+                raise HTTPException(422, "Unknown public-family row.")
+            phone_truth = family[choice.world_index]
+            return phone_snapshot()
 
     @app.get("/world")
     def status():

@@ -195,6 +195,49 @@ def test_serve_trace(monkeypatch):
     assert main(["demo", "--serve", "--trace", str(FIXTURE)]) == 0
 
 
+def test_phone_session_keeps_selected_world_off_projector_until_reveal(judge):
+    catalog = judge('/phone/catalog')
+    layout = {'peg': 1, 'wall': 9, 'friction': 4}
+    chosen = next(i for i, world in enumerate(catalog['worlds']) if world == layout)
+    before = judge('/phone/state')
+    assert before['sealed'] is False
+    sealed = judge('/phone/seal', {})
+    assert sealed['sealed'] is True
+    assert sealed['next_probe'] in catalog['probes']
+    assert 'truth' not in sealed
+    assert all(secret not in json.dumps(sealed) for secret in ('world_index', 'features', 'slot', 'peg', 'wall', 'friction'))
+
+    index = catalog['probes'].index(sealed['next_probe'])
+    x, speed, flight_time = catalog['predictions'][chosen][index]
+    reading = {'exit_x': x, 'exit_speed': speed, 'flight_time': flight_time, 'timeout': x < 0}
+    observed = judge('/phone/reading?expected=' + str(sealed['revision']), reading)
+    assert observed['steps'][0]['probe'] == sealed['next_probe']
+    assert 'truth' not in observed
+    assert all(secret not in json.dumps(observed) for secret in ('world_index', 'features', 'slot', 'peg', 'wall', 'friction'))
+    assert judge('/phone/state') == observed
+
+    revealed = judge('/phone/reveal?expected=' + str(sealed['revision']), {'world_index': chosen})
+    assert {f['kind']: f['slot'] for f in revealed['truth']['features']} == layout
+    assert judge('/phone/state') == revealed
+
+
+def test_lan_flag_serves_phone_and_projector(monkeypatch):
+    def check(app, host, port):
+        assert (host, port) == ('0.0.0.0', 8000)
+        routes = {route.path: route.endpoint for route in app.routes}
+        assert routes['/phone']().path.name == 'phone.html'
+        assert routes['/projector']().path.name == 'projector.html'
+        phone = routes['/phone']().path.read_text(encoding='utf8')
+        projector = routes['/projector']().path.read_text(encoding='utf8')
+        assert "request('/phone/seal',{method:'POST'})" in phone
+        assert 'world_index:worldIndex' in phone.split("$('reveal').onclick=")[1]
+        assert "fetch('/phone/state'" in projector
+        assert '/phone/catalog' not in projector
+
+    monkeypatch.setattr('uvicorn.run', check)
+    assert main(['demo', '--scenario', 'all', '--serve', '--lan', '--budget', '1']) == 0
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="Node checks the anchor slide renderer")
 def test_real_anchor_slide_uses_generated_result_and_labels_source():
     from bbx.ui.stage import comparison

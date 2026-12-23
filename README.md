@@ -53,6 +53,21 @@ uv run bbx demo --scenario mini --budget 6     # one closed-loop episode (R-06)
 uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out "$TMP/results.md"   # quick check into scratch (A16) — the published file is N=1000
 ```
 
+### Judge phone and projector
+
+On a trusted local network, run `uv run bbx demo --serve --scenario all --lan` on the demo laptop.
+Open `http://<laptop-LAN-IP>:8000/phone` on the judge's phone and
+`http://<laptop-LAN-IP>:8000/projector` on the projector. The phone downloads the public
+candidate grid, builds and seals a layout locally, and sends one probe reading at a time.
+The projector's inbox receives only probes and observations until the phone presses **Reveal**;
+only then does the selected world index cross the network. Use the machine's firewall to allow
+the local server port if needed. Keep the demo on a trusted LAN because the phone session has
+no authentication.
+
+**Same-screen fallback:** run `uv run bbx demo --serve --scenario all` and use the regular
+judge builder at `http://127.0.0.1:8000/`. This preserves the scripted demo if phone or LAN
+access is unavailable.
+
 **Status: gates S1 and S3 verified; stage 4 open; Tier 6 (extra time) opened by the leader.** R-00 … R-25
 (R-22 cut), R-39, R-45, R-46 and R-50 are `[x]`; `bbx verify` reports zero stubs; `docs/RESULTS.md` is
 the N = 1000 run (eig `probes_to_identify` 3.75 vs random 8.03; R-50). Next: R-26, R-27 and the rest of

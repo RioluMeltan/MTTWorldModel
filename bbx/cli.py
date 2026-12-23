@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     p_demo.add_argument("--budget", type=int, default=None)
     p_demo.add_argument("--seed", type=int, default=0)
     p_demo.add_argument("--serve", action="store_true", help="serve replay or --scenario all judge UI")
+    p_demo.add_argument("--lan", action="store_true", help="bind the demo server to the LAN for a judge phone")
     p_demo.add_argument("--trace", type=Path, help="EpisodeTrace JSON for --serve")
 
     p_eval = sub.add_parser("eval", help="run baselines and write docs/RESULTS.md")
@@ -121,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
             from .ui import create_app
 
             app = create_app(trace, seed=args.seed, budget=budget)
-            uvicorn.run(app, host="127.0.0.1", port=8000)
+            uvicorn.run(app, host="0.0.0.0" if args.lan else "127.0.0.1", port=8000)
         else:
             print(trace.to_json())
         return 0
