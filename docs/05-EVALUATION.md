@@ -41,6 +41,11 @@ Everything here is a definition. Definitions are frozen: changing one is a contr
 `cf_rmse_*` and `cf_coverage` are the operational meaning of "predicts an unseen intervention". They
 are what makes claim C2 more than a posterior-matching exercise.
 
+`bbx demo --scenario ambig` uses a constructed prior restricted to an observationally
+equivalent pair from the default family. The loop checks its public predictions and stops
+before probing because every allowed launch has the same noiseless response. This demo
+does not claim that a full-family Gaussian posterior collapses to that pair exactly.
+
 **Estimand notes (audit A10–A12).** `cf_coverage` is marginal: each of the three channels is scored
 separately and the interval is the posterior predictive one, which includes sensor noise while the
 held-out target is noiseless (`bbx/belief.py` — the predictive mean and the 90 % interval). `ece`
