@@ -125,3 +125,11 @@ def test_episode_stops_before_probe_only_when_decision_is_invariant():
                         probe_space=space, budget=1, decision_rule=DecisionStopRule(changeable))
     assert len(trace.steps) == 1
     assert trace.meta["stopped_for_decision"] is False
+
+    changeable[1, 0, 0] = 10.0
+    changeable[1, 1, 0] = 11.0
+    judge = Judge(changeable)
+    trace = run_episode(worlds[0], judge, First(), family=worlds,
+                        probe_space=space, budget=2, decision_rule=DecisionStopRule(changeable))
+    assert len(trace.steps) == 1
+    assert trace.meta["stopped_for_decision"] is True
