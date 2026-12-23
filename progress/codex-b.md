@@ -122,3 +122,5 @@ NOTE Leader authorized B to take over peers' remaining work on 2026-12-23; inter
 COVER R-26 2026-12-23T09:10:04Z owner=O covering=B scope=bbx/ui/**,tests/test_ui.py gate=3D three.js lid reveal; 30 fps; 90-second demo unchanged.
 CLAIM R-26 2026-12-23T09:10:04Z
 DONE R-26 8819e54 129 passed in 56.19s; reproducible browser gate: 3 desktop reveal cycles 37.429/59.998/60.008 fps (all ≥30), 2.641/2.022/1.962 s (all ≤90), sealed trace no feature kind or slot; 3 phone reduced-motion cycles one frame each and no overflow; browser console errors []; bbx verify 0 stubs and report-check OK. Handback covers/R-26.md; human-spoken stage rehearsal remains unverified.
+COVER R-27 2026-12-23T09:28:03Z owner=G covering=B scope=bbx/ui/**,tests/test_ui.py,docs/06-DEMO-90S.md gate=real-anchor slide with one RESULTS number, K11, analogue/synthetic labels, 90-second demo unchanged.
+CLAIM R-27 2026-12-23T09:28:03Z
