@@ -129,3 +129,6 @@ NOTE Leader's broad takeover authorization opens Tier 6 R-52 as the next unblock
 COVER R-52 2026-12-23T09:38:29Z owner=O covering=B scope=bbx/selectors.py,bbx/loop.py,bbx/metrics.py,bbx/evals.py,tests/test_voi.py,docs/RESULTS.md gate=R-52 constructed early-stop/no-premature-stop tests and generated RESULTS metric.
 CLAIM R-52 2026-12-23T09:38:29Z
 NOTE R-52 metric definition is a frozen evaluation contract. Under the leader takeover authorization B covers the I-owned ADR/docs slice for this rung; ADR-0009 lands before the implementation and supersedes only the R-19 MAP-confidence definition.
+NOTE Leader's broad all-peer-work authorization opens R-56 while the independent R-52 N=1000 evaluation runs; R-52 remains claimed until generated report acceptance.
+COVER R-56 2026-12-23T11:28:38Z owner=G covering=B scope=bbx/ui/**,bbx/cli.py,tests/test_ui.py,README.md gate=LAN phone builder+seal; projector no-world-before-reveal test; same-screen fallback.
+CLAIM R-56 2026-12-23T11:28:38Z
