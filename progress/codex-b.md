@@ -137,3 +137,7 @@ NOTE Leader's broad peer-work authorization opens independent Tier 6 R-60 after 
 COVER R-60 2026-12-23T11:36:19Z owner=G covering=B scope=bbx/ui/index.html,tests/test_ui.py,tests/browser_r60.cjs gate=single EPA constant; analogue cost ladder beside information bars; unchanged 90-second flow.
 CLAIM R-60 2026-12-23T11:36:19Z
 DONE R-60 0096d6f 135 passed in 107.89s; desktop and 375px browser ladder gates show EPA costs from one constant and trace-derived information bars with no overflow or console errors; three complete scripted browser cycles 2754/2122/1941 ms; verify 0 stubs. Human-spoken 90-second rehearsal unverified. Handback covers/R-60.md.
+BLOCKED R-62 waiting on R-42 (parking; closed stage, no cost table).
+NOTE Leader's broad peer-work authorization opens independent Tier 6 R-64 after R-60 while R-52 evaluation continues.
+COVER R-64 2026-12-23T11:42:47Z owner=G covering=B scope=bbx/cli.py,tests/test_reproduce.py,README.md gate=bbx reproduce reruns all report metrics and byte-diffs generated RESULTS.
+CLAIM R-64 2026-12-23T11:42:47Z
