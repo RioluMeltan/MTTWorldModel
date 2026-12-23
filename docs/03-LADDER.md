@@ -1,7 +1,7 @@
 # 03 · The ladder — the work queue
 
 **STATE (the first thing a seat reads; any seat may update it only per the rule below):**
-`STAGE 4 open by leader for R-23, R-24, R-25 and R-45 (auditor) only; Tier 6 R-46 and R-50 complete, no further Tier 6 rung open · gate passed: S1, S3 (21 Dec, integrator-verified) · S2: leader-overridden; a live 3× rehearsal not evidenced (the demo video moved to R-38 — the team records it) · last evidence: progress/deepseek.md`
+`STAGE 4 open by leader for R-23, R-24, R-25 and R-45 (auditor) only; Tier 6 R-46 and R-50 complete, R-67 open by leader (23 Dec) · gate passed: S1, S3 (21 Dec, integrator-verified) · S2: leader-overridden; a live 3× rehearsal not evidenced (the demo video moved to R-38 — the team records it) · last evidence: progress/deepseek.md`
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
 
@@ -145,7 +145,7 @@ the leader opens a rung; sizes and seats are proposals. The optional ideas stay 
 | R-62 | **VOI in dollars** — the EPA costs on R-19's arithmetic; expected cost to the right dig decision | O+G | R-42, R-19 | with the R-42 cost table, a RESULTS row gives expected cost to the right decision for eig vs random; quoted in Brief §The economic frame with [K11] | M | [ ] |
 | R-64 | **`bbx reproduce`** — one command re-derives every RESULTS number and diffs the file | G | R-20 | `uv run bbx reproduce` re-runs `bbx eval --all` into a temp file and diffs it with docs/RESULTS.md; exit 0 when identical, non-zero when one byte is edited; documented in README | S | [ ] |
 | R-65 | **blindness proof pack** — observations-only replay + an "observation inbox" line on the projector + one doc section citing the no-leak tests | G | R-09, R-14 | an observations-only replay reproduces the posterior; the inbox shows only probe→outcome; a doc section a judge can read names the no-leak tests | S | [ ] |
-| R-67 | **work the auditor's disputed findings** — every finding in `docs/AUDIT.md` gets a resolution; the split by the audit's Owner column is `docs/AUDIT-TRIAGE.md` (B's slice = A20, A24, A26) | all (I coordinates) | R-45 | each of the 27 findings has a line: fixed (commit) / disputed (argument) / accepted-risk (leader only); start with the 7 high (A01–A07) | M–L | [ ] |
+| R-67 | **work the auditor's disputed findings** — every finding in `docs/AUDIT.md` gets a resolution; the split by the audit's Owner column is `docs/AUDIT-TRIAGE.md` (B's slice = A20, A24, A26) | all (I coordinates) | R-45 | each of the 27 findings has a line: fixed (commit) / disputed (argument) / accepted-risk (leader only); start with the 7 high (A01–A07) | M–L | [~] |
 
 ## The final rung
 
