@@ -13,7 +13,7 @@ from .amortized import default_amortized
 from .belief import ExactBelief, complete_counterfactual, predict_counterfactual
 from .changes import make_change
 from .contracts import ProbeSpace, Selection
-from .family import FamilyConfig, enumerate_family, sample_family
+from .family import FamilyConfig, enumerate_family, oracle_results_section, sample_family
 from .identify import equivalence_classes
 from .loop import SharedEIG, _candidate_belief, run_episode
 from .metrics import change_latency, episode_metrics, expected_calibration_error, probes_to_decision
@@ -330,6 +330,7 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
     if domain == "resistors" or all_models:
         circuit = _evaluate(n_worlds, budget, seed, all_models, resistors=True)
         report = (report.rstrip() + "\n\n" if report else "") + circuit
+    report = report.rstrip() + "\n\n" + oracle_results_section()
     report += f"\n<!-- sha256: {sha256(report.encode()).hexdigest()} -->\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(report, encoding="utf8")

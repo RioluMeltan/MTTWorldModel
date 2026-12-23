@@ -87,4 +87,12 @@ Drive from nodes 0–2 to nodes 3–5 at 2, 3 or 4 mA. Observe nodes 0–2 relat
 
 resistors/identifiability_rate = 0.50000 [0.40000, 0.60000]
 
-<!-- sha256: aa517d23f800382b0b63ec4388a14fef14f80b9dcbdcd507a5b1cecd72916aa2 -->
+## optimal-policy oracle
+
+Offline, uniform prior over a seeded sample of the public board family. The search enumerates adaptive probe trees over all 27 public probes; observations are noiseless and grouped at atol=1e-6. Success means identifying the full-probe equivalence class. An unresolved leaf scores B+1 probes. Greedy EIG is exact entropy of noiseless outcomes, not the deployed Gaussian-noise selector.
+
+| seed | N | B | greedy EIG mean probes | optimal mean probes | gap % |
+|---|---|---|---|---|---|
+| 0 | 60 | 3 | 2.366667 | 2.216667 | 6.7669 |
+| 1 | 60 | 3 | 2.200000 | 2.183333 | 0.7634 |
+<!-- sha256: dbf31eb1aece24e6a0ed88a7e16a979c586cf9704f1a894ad8aa2f27d4fef665 -->

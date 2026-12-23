@@ -203,6 +203,27 @@ def run_oracle(seed: int = 0, n_worlds: int = 60, depth: int = 3) -> OracleGap:
     return oracle_gap_from_grid(BoardSimulator().simulate_grid(worlds, probes), depth)
 
 
+def oracle_results_section() -> str:
+    """Reproducible R-46 table for the generated evaluation report."""
+    lines = [
+        "## optimal-policy oracle", "",
+        "Offline, uniform prior over a seeded sample of the public board family. "
+        "The search enumerates adaptive probe trees over all 27 public probes; "
+        "observations are noiseless and grouped at atol=1e-6. "
+        "Success means identifying the full-probe equivalence class. "
+        "An unresolved leaf scores B+1 probes. Greedy EIG is exact entropy of "
+        "noiseless outcomes, not the deployed Gaussian-noise selector.", "",
+        "| seed | N | B | greedy EIG mean probes | optimal mean probes | gap % |",
+        "|---|---|---|---|---|---|",
+    ]
+    for seed in (0, 1):
+        result = run_oracle(seed=seed, n_worlds=60, depth=3)
+        lines.append(f"| {seed} | {result.n_worlds} | {result.depth} | "
+                     f"{result.greedy_mean:.6f} | {result.optimal_mean:.6f} | "
+                     f"{result.gap_percent:.4f} |")
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="R-46 noiseless adaptive-policy oracle")
     parser.add_argument("--oracle", action="store_true", required=True)

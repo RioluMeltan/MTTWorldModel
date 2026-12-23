@@ -6,7 +6,8 @@ import pytest
 
 from bbx.contracts import Board, Feature, WorldSpec
 from bbx.family import (
-    FamilyConfig, enumerate_family, log_prior, oracle_gap_from_grid, run_oracle,
+    FamilyConfig, enumerate_family, log_prior, oracle_gap_from_grid,
+    oracle_results_section, run_oracle,
     sample_family,
 )
 
@@ -128,3 +129,10 @@ def test_oracle_seeded_board_run_is_reproducible(seed):
 def test_oracle_rejects_unsupported_search_size():
     with pytest.raises(ValueError, match="1..60"):
         oracle_gap_from_grid(np.zeros((61, 1, 3)))
+
+
+def test_oracle_results_rows_are_reproducible():
+    section = oracle_results_section()
+    assert section == oracle_results_section()
+    assert "| 0 | 60 | 3 |" in section
+    assert "| 1 | 60 | 3 |" in section
