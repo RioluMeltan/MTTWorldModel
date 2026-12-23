@@ -8,7 +8,10 @@
 from __future__ import annotations
 
 import argparse
+import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from .verify import verify
@@ -40,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
     check = sub.add_parser("report-check", help="compare Brief evidence with generated results")
     check.add_argument("--brief", type=Path, default=Path("docs/00-BRIEF.md"))
     check.add_argument("--results", type=Path, default=Path("docs/RESULTS.md"))
+    reproduce = sub.add_parser("reproduce", help="regenerate and byte-compare the published results")
+    reproduce.add_argument("--results", type=Path, default=Path("docs/RESULTS.md"))
 
     args = ap.parse_args(argv)
     if args.cmd == "verify":
@@ -172,6 +177,36 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print("report-check OK: generated results and Brief evidence agree")
         return 0
+    if args.cmd == "reproduce":
+        try:
+            published = args.results.read_bytes()
+        except OSError as exc:
+            print(f"reproduce failed: {exc}", file=sys.stderr)
+            return 1
+        protocol = re.search(rb"seed=(\d+)  N=(\d+)  B=(\d+)", published)
+        if protocol is None:
+            print("reproduce failed: missing seed, N or B in results", file=sys.stderr)
+            return 1
+        seed, n_worlds, budget = (value.decode("ascii") for value in protocol.groups())
+        with tempfile.TemporaryDirectory(prefix="bbx-reproduce-") as directory:
+            generated = Path(directory) / "RESULTS.md"
+            command = [sys.executable, "-m", "bbx.cli", "eval", "--n-worlds", n_worlds,
+                       "--budget", budget, "--seed", seed, "--all", "--out", str(generated)]
+            result = subprocess.run(command, capture_output=True, text=True)
+            if result.returncode:
+                print(result.stderr or result.stdout or "reproduce failed: eval did not complete",
+                      file=sys.stderr)
+                return result.returncode
+            actual = generated.read_bytes()
+        if actual == published:
+            print(f"reproduce OK: {args.results} matches regenerated eval --all byte for byte")
+            return 0
+        first = next((i for i, pair in enumerate(zip(actual, published)) if pair[0] != pair[1]),
+                     min(len(actual), len(published)))
+        print(f"reproduce failed: {args.results} differs from regenerated eval --all "
+              f"at byte {first} (published {len(published)} bytes, generated {len(actual)} bytes)",
+              file=sys.stderr)
+        return 1
     return 2
 
 
