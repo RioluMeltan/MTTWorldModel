@@ -128,3 +128,4 @@ DONE R-27 a43a4ac 130 passed in 130.93s; desktop and 375px browser slide gates e
 NOTE Leader's broad takeover authorization opens Tier 6 R-52 as the next unblocked extra-time rung; Stage 5 remains closed.
 COVER R-52 2026-12-23T09:38:29Z owner=O covering=B scope=bbx/selectors.py,bbx/loop.py,bbx/metrics.py,bbx/evals.py,tests/test_voi.py,docs/RESULTS.md gate=R-52 constructed early-stop/no-premature-stop tests and generated RESULTS metric.
 CLAIM R-52 2026-12-23T09:38:29Z
+NOTE R-52 metric definition is a frozen evaluation contract. Under the leader takeover authorization B covers the I-owned ADR/docs slice for this rung; ADR-0009 lands before the implementation and supersedes only the R-19 MAP-confidence definition.
