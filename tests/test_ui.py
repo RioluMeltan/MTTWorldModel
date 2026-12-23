@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 
 import pytest
 import uvicorn
+from fastapi import HTTPException
 
 from bbx.cli import main
 from bbx.contracts import EpisodeTrace, ProbeSpace
@@ -180,9 +181,15 @@ def test_serve_trace(monkeypatch):
     def check(app, host, port):
         assert (host, port) == ("127.0.0.1", 8000)
         routes = {r.path: r.endpoint for r in app.routes}
-        assert set(routes) == {"/", "/trace"}
+        assert set(routes) == {"/", "/trace", "/assets/{name}"}
         assert "<canvas" in routes["/"]().path.read_text(encoding="utf8")
         assert json.loads(routes["/trace"]().body) == json.loads(FIXTURE.read_text())
+        assert routes["/assets/{name}"]("box3d.js").path.name == "box3d.js"
+        assert routes["/assets/{name}"]("three.module.js").path.name == "three.module.js"
+        assert routes["/assets/{name}"]("three.core.js").path.name == "three.core.js"
+        with pytest.raises(HTTPException) as exc:
+            routes["/assets/{name}"]("../contracts.py")
+        assert exc.value.status_code == 404
 
     monkeypatch.setattr("uvicorn.run", check)
     assert main(["demo", "--serve", "--trace", str(FIXTURE)]) == 0

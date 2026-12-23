@@ -130,6 +130,10 @@ nav { margin-top:var(--space-4) }
 b,output { color:var(--color-primary) }
 progress { display:block; width:100%; height:10px; accent-color:var(--color-primary) }
 #builder,#truth { margin-top:var(--space-6) }
+#box3d { height:clamp(180px,27vw,290px); margin:var(--space-4) 0 var(--space-2); background:var(--color-board-bg);
+  border:1px solid var(--color-board-frame); border-radius:var(--radius-md); overflow:hidden }
+#box3d canvas { width:100%; height:100%; margin:0; background:transparent; border-radius:0 }
+#box3d-status { display:block; margin-bottom:var(--space-4) }
 #comparison,#scores { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-6) }
 #scores { grid-template-columns:repeat(3,minmax(0,1fr)); margin:var(--space-5) 0; padding:var(--space-4) 0; border-block:1px solid var(--color-border) }
 #scores .line { display:grid; gap:var(--space-2); margin:0; color:var(--color-text-muted) }
@@ -220,6 +224,8 @@ tr:last-child { color:var(--color-primary) }
 </section>
 <section id="truth" hidden>
 <h2 id="beat-result" hidden aria-live="polite"></h2>
+<div id="box3d" role="img" aria-label="Three-dimensional view of the opened box and judge’s board"></div>
+<small id="box3d-status">The lid opens to show the judge’s hidden board.</small>
 <div id="comparison">
 <div><h2>Judge’s board</h2><div class="board" id="actual"></div></div>
 <div><h2>Most likely board</h2><div class="board" id="inferred"></div></div>
@@ -410,6 +416,7 @@ async function reveal(revision) {
     for(const value of cells) row.insertCell().textContent=value;
   }
   byId('truth').hidden = false;
+  window.box3d?.open(truth,geometry);
   byId('notice').textContent = '';
   byId('challenge').hidden = true;
   byId('again').onclick = () => build().catch(fail);
@@ -720,4 +727,5 @@ function replay({scenario, steps, meta, recovered_at, changed_at},start=0) {
 function fail(error) { byId('notice').textContent = error.message; }
 request('/trace').then(trace => trace ? replay(trace) : build()).catch(fail);
 </script>
+<script type="module" src="/assets/box3d.js"></script>
 </html>

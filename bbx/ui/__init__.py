@@ -85,6 +85,12 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
     def index():
         return FileResponse(Path(__file__).with_name("index.html"))
 
+    @app.get("/assets/{name}")
+    def asset(name: str):
+        if name not in {"box3d.js", "three.module.js", "three.core.js"}:
+            raise HTTPException(404, "Unknown UI asset")
+        return FileResponse(Path(__file__).with_name(name), media_type="text/javascript")
+
     @app.get("/trace")
     def episode():
         return Response(payload, media_type="application/json", headers={"Cache-Control": "no-store"})
