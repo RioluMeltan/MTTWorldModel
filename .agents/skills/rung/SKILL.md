@@ -22,7 +22,7 @@ description: Use when starting, working on, or finishing a rung in docs/03-LADDE
    touch. If the rung needs something the contract does not have: stop, write
    docs/adr/NNNN-<slug>.md from the template, and do not edit contracts.py yourself.
 5. **Test, then code.** If the acceptance cell names a test file (tests/test_<module>.py), create it
-   with the acceptance checks first. Replace the stub (`raise NotImplementedError("R-05 (codex-a): …")`).
+   with the acceptance checks first. Replace the stub (`raise NotImplementedError("R-05 (seat O): …")`).
 6. **Definition of done:**
    - [ ] the acceptance command runs and its output is pasted in the PR body
    - [ ] `uv run pytest -q` green; no existing test deleted or weakened
