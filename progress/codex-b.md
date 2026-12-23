@@ -132,3 +132,4 @@ NOTE R-52 metric definition is a frozen evaluation contract. Under the leader ta
 NOTE Leader's broad all-peer-work authorization opens R-56 while the independent R-52 N=1000 evaluation runs; R-52 remains claimed until generated report acceptance.
 COVER R-56 2026-12-23T11:28:38Z owner=G covering=B scope=bbx/ui/**,bbx/cli.py,tests/test_ui.py,README.md gate=LAN phone builder+seal; projector no-world-before-reveal test; same-screen fallback.
 CLAIM R-56 2026-12-23T11:28:38Z
+DONE R-56 306d5be 134 passed in 107.81s; mobile browser 375px build/seal/read/reveal gate exit 0, no pre-reveal world in projector state, no console errors or overflow; LAN binding and same-screen fallback verified in tests/README. Physical phone on team LAN unverified. Handback covers/R-56.md.
