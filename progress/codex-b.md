@@ -104,3 +104,5 @@ NOTE Leader authorized a narrow R-46 edit to G-owned bbx/evals.py in chat. The g
 DONE R-46 80d8aa4 129 passed; seeded depth-3 oracle and generated RESULTS rows verified; report-check OK.
 NOTE Leader authorized continued work and opened the next B/shared rung R-50 in chat; R-46 remains complete. Direct-main commit preference applies.
 CLAIM R-50 2026-12-23T02:31:36Z
+NOTE R-50 acceptance on this machine via .venv because uv is absent: bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md exited 0; measured wall_seconds=2297.6882771. docs/RESULTS.md regenerated and docs/00-BRIEF.md §Evidence recopied from it; bbx report-check OK; pytest 129 passed in 62.06s; bbx verify zero stubs; git diff --check clean.
+NOTE R-50 kill criteria from generated N=1000 report: K1 not fired (eig and random probes_to_identify 95% intervals do not overlap); K2 not fired (identifiability_rate 0.50200); K3 not fired (eig cf_rmse_x 0.00000 vs map_only 0.26295); K4 not fired (false_alarm_rate 0.00100, change_latency 1.27677). No new stage opens automatically from this leader-opened extra-time rung.
