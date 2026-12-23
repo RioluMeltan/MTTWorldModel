@@ -12,6 +12,7 @@ Everything here is a definition. Definitions are frozen: changing one is a contr
   `--n-worlds 1000` run (R-50; seed 0). The board table carries paired bootstrap 95 % CIs; the
   change table and the counts below it are point estimates (no CI).
 - No baseline may use information another does not have. The hidden world is never shown to any of them.
+- The change benchmark keeps every injected event in the detected-rate denominator, including 65/1000 seeded changes whose noiseless public response is identical on all allowed probes. Change latency is averaged over detected episodes; recovery probes over episodes that recovered within budget. These are conditional means, not population-wide rates.
 
 ## Baselines
 | name | rule |
