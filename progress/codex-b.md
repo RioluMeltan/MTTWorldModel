@@ -145,3 +145,4 @@ NOTE Leader's broad peer-work authorization opens R-65 while R-52/R-64 long repo
 COVER R-65 2026-12-23T11:47:47Z owner=G/I covering=B scope=bbx/loop.py,bbx/ui/projector.html,tests/test_loop.py,tests/test_ui.py,docs/04-ARCHITECTURE.md gate=observations-only posterior replay, projector inbox, no-leak documentation.
 CLAIM R-65 2026-12-23T11:47:47Z
 DONE R-65 8cfa9c7 137 passed in 110.28s; observations-only replay reproduces posterior and invalid-model reset, projector inbox shows probe→outcome only, docs/04 cites no-leak tests; verify 0 stubs. Human judge doc review unverified. Handback covers/R-65.md.
+NOTE R-52 audit of numerical support found a false-stop risk: Gaussian log weights remain finite after posterior() underflows to zero, so an apparently eliminated world can revive. Stopped the first N=1000 evaluation before it wrote RESULTS; ADR-0009 now clarifies mathematical support, and the stop code will use structural feasibility.

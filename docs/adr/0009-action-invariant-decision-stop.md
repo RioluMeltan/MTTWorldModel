@@ -19,7 +19,10 @@ posterior-expected utility, with public probe order breaking ties.
 
 The sufficient stop certificate groups candidate worlds by their full public
 noiseless prediction vector over allowed probes. For every group with positive
-posterior mass, compute its conditional expected utility for each action. Stop
+**mathematical** posterior mass, compute its conditional expected utility for each action. A
+Gaussian likelihood keeps every finite-prior world possible, even if floating-point
+`posterior()` rounds its mass to zero. The implementation must use structural
+support from the prior, not rounded posterior entries, for this certificate. Stop
 only if every group favors the same action as the overall posterior. Any
 possible allowed-probe observation changes group masses, not ratios within a
 group, so it cannot change the action. The certificate may continue probing
