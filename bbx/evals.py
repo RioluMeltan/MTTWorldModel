@@ -235,7 +235,8 @@ def _board_report(lines, rate, change_at, change_latencies, change_recovered,
     lines.extend([
         "", f"identifiability_rate = {rate}", "",
         "MAP-only uses EIG and collapses to its MAP after each observation. "
-        "Fixed cycles through the public probe order.", "",
+        "Fixed cycles through the public probe order. SMC uses the full candidate-family "
+        "particle count with zero jitter here; this row is not a particle-scaling test.", "",
         "Each world uses 20 shared unseen probes, repeating shuffled cycles when necessary. "
         "RMSE is normalized by board width or launch speed. Coverage averages the "
         "marginal 90% intervals across all three noiseless channels.", "",
@@ -263,6 +264,9 @@ def _board_report(lines, rate, change_at, change_latencies, change_recovered,
         f"MLP trained on {sm.get('n_samples', '—')} simulator pairs; held-out "
         f"{sm.get('heldout_worlds', '—')} worlds; required channel RMSE <= 2x sensor sigma "
         f"({threshold[0]:g}, {threshold[1]:g}, {threshold[2]:g}).",
+        "Surrogate values below come from saved model metadata, not a fresh benchmark in this "
+        "evaluation. Training pairs were sampled with replacement; the saved speed ratio "
+        "depends on the machine that produced the weights.",
         "",
         "| surrogate metric | speedup | heldout_rmse_x | heldout_rmse_speed | heldout_rmse_time | accuracy_ok | verdict |",
         "|---|---|---|---|---|---|---|",
@@ -291,6 +295,7 @@ def _board_report(lines, rate, change_at, change_latencies, change_recovered,
         "",
         f"Fixed-probe histories, {am.get('n_worlds', 100)} held-out worlds; "
         f"{am.get('n_episodes', '—')} training episodes.",
+        "The scores below are saved model metadata, not a fresh score on this evaluation sample.",
         "",
         "| posterior | top1_acc | ece |",
         "|---|---|---|",

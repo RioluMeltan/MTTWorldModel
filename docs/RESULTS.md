@@ -20,7 +20,7 @@ Means over worlds with paired 95% bootstrap intervals (1,000 resamples). ECE use
 
 identifiability_rate = 0.50200 [0.47100, 0.53300]
 
-MAP-only uses EIG and collapses to its MAP after each observation. Fixed cycles through the public probe order.
+MAP-only uses EIG and collapses to its MAP after each observation. Fixed cycles through the public probe order. SMC uses the full candidate-family particle count with zero jitter here; this row is not a particle-scaling test.
 
 Each world uses 20 shared unseen probes, repeating shuffled cycles when necessary. RMSE is normalized by board width or launch speed. Coverage averages the marginal 90% intervals across all three noiseless channels.
 
@@ -37,6 +37,7 @@ counts: detected 495/1000 · change_latency over 495 detected · recovery_probes
 ## surrogate
 
 MLP trained on 50000 simulator pairs; held-out 100 worlds; required channel RMSE <= 2x sensor sigma (0.1, 0.1, 0.06).
+Surrogate values below come from saved model metadata, not a fresh benchmark in this evaluation. Training pairs were sampled with replacement; the saved speed ratio depends on the machine that produced the weights.
 
 | surrogate metric | speedup | heldout_rmse_x | heldout_rmse_speed | heldout_rmse_time | accuracy_ok | verdict |
 |---|---|---|---|---|---|---|
@@ -55,6 +56,7 @@ probe-cost field (heterogeneous costs are parked as R-42); the anchor arithmetic
 ## amortised posterior
 
 Fixed-probe histories, 100 held-out worlds; 10000 training episodes.
+The scores below are saved model metadata, not a fresh score on this evaluation sample.
 
 | posterior | top1_acc | ece |
 |---|---|---|
@@ -97,4 +99,4 @@ Offline, uniform prior over a seeded sample of the public board family. The sear
 |---|---|---|---|---|---|
 | 0 | 60 | 3 | 2.366667 | 2.216667 | 6.7669 |
 | 1 | 60 | 3 | 2.200000 | 2.183333 | 0.7634 |
-<!-- sha256: 14eee019addd153aeaf9435483ae2dc067c1977097092adc103ec551262c44c4 -->
+<!-- sha256: e92a20aa83d9bab4e200e0960584f36cf68d8260975bfe311d7134726e45ed11 -->

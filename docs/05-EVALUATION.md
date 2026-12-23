@@ -49,6 +49,13 @@ compares one world's MAP confidence — `max_i w_i`, a single-world quantity —
 column names are `cf_rmse_x` and `cf_rmse_speed` (not `counterfactual_rmse`), and change metrics are
 `detected_rate / change_latency / recovery_probes / false_alarm_rate`.
 
+**Learned-row provenance (audit A22).** `bbx eval` reads the saved surrogate and amortised model
+metadata for their rows; it does not retrain or time them on the evaluation machine. The surrogate
+training draws world–probe pairs with replacement, and its saved speed ratio belongs to the machine
+that produced the weights. The SMC evaluator uses a particle count equal to the full candidate
+family and the default zero jitter. These rows compare the stated saved models and settings; they
+are not fresh training benchmarks or evidence of scaling to a smaller particle budget.
+
 ## RESULTS.md table (generated — never edited by hand)
 ```
 | baseline      | probes_to_identify ↓ | solved@B | top1_acc | cf_rmse_x ↓ | cf_rmse_speed ↓ | cf_coverage | ece ↓ |

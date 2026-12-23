@@ -9,7 +9,7 @@ description: Use before reporting any number, before changing a selector or the 
    `uv run pytest -q`. A number produced on a stale checkout is not evidence.
 1. **Regenerate, do not remember:**
    `uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out docs/RESULTS.md`
-   (a rung may add `--n-worlds 100`, `--all`, `--domain resistors`, `--with-surrogate`).
+   (a rung may add `--n-worlds 100`, `--all`, or `--domain resistors`).
 2. **Quote only from docs/RESULTS.md**, with `N`, `budget` and `seed` beside the number. A number
    typed by hand into prose is a bug (docs/01-PRINCIPLES.md rule 3).
 3. **Paired comparisons only:** every baseline on the same worlds, same budget, same sensor noise,

@@ -34,6 +34,7 @@ def test_feature_encoding_and_default_model_shape():
     assert np.all(np.isfinite(grid))
     assert predictor.metadata["n_samples"] >= 50_000
     assert predictor.metadata["hidden"]
+    assert predictor.hidden == tuple(predictor.metadata["hidden"])
     assert predictor.metadata["verdict"] in {"winning", "losing"}
     assert predictor.metadata["accuracy_ok"] == (
         all(a <= b for a, b in zip(

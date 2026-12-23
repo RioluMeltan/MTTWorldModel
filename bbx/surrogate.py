@@ -74,7 +74,7 @@ class SurrogatePredictor:
 
     @property
     def hidden(self):
-        return tuple(self.params[i].shape[0] for i in (0, 2))
+        return tuple(self.params[i].shape[1] for i in (0, 2))
 
     def __call__(self, worlds, probes) -> np.ndarray:
         worlds = list(worlds)

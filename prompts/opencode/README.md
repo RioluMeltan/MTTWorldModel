@@ -43,9 +43,9 @@ waits for the integrator to tick the ladder.
 | `p1-belief-selectors.md` | R-03 + R-05 | now — unblocked at boot (uses a stub predictor) |
 | `p2-identifiability.md` | R-11 + R-12 | after p1 is merged (needs the R-05 EIG definition) |
 
-After p2 the O queue continues with R-16 → R-17 → R-18 (stage 3, opens after gate S2 + submission),
-then the leader may reassign. The gate order and the full per-seat queue are in `docs/11-ROADMAP.md`:
-do not start a rung from a stage the leader has not opened.
+After p2 the O queue continues with R-10 (stage 2), then R-39 UI design pass → R-16 → R-17 →
+R-18 → R-19 (stage 3). R-26 is leader-opened stretch work. The gate order and current per-seat queue
+are in `docs/11-ROADMAP.md`: do not start a rung from a stage the leader has not opened.
 
 **Sync-first:** before starting a prompt, and again before committing/merging, `git fetch origin && git status -sb` (behind → `git pull --rebase`) and check
 `origin/main:progress/<seat>.md` for a `CLAIM` on your rung — a dep may be claimed and not yet merged;
@@ -53,4 +53,5 @@ that is a `BLOCKED` line, not a reason to build it yourself (docs/07 §Asynchron
 
 One **module prompt per run** — OpenCode re-plans on every build prompt, so do not send micro-prompts
 or a second rung in the same prompt. A status question ("what did you change?") is an information
-prompt — just ask, without a build prompt. Commit; do not push. Do not start the next rung yourself.
+prompt — just ask, without a build prompt. After review, follow `AGENTS.md` for push, merge and the
+next claimable rung.

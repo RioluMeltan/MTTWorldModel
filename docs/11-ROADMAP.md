@@ -9,7 +9,7 @@ time; the default when they say nothing is **forward motion**.
 integrator (Hermes: docs, ladder, ADRs, no code — a reviewer and scribe, **not a gate**).
 
 ```
-stage 0 boot ──S1 gate──▶ stage 1 core loop ──S1 gate──▶ stage 2 hero beats = MVP
+stage 0 boot ──R-00 check──▶ stage 1 core loop ──S1 gate──▶ stage 2 hero beats = MVP
    ──S2 gate + WRAP──▶ stage 3 depth ──S3 gate──▶ [stage 4 stretch?] [stage 5 QoL?]  (leader picks)
    ──▶ R-38 final pack & freeze (the last rung) ──▶ WRAP / submit / freeze
 ```
