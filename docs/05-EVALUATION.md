@@ -102,3 +102,9 @@ uv run bbx eval --domain resistors --all --out $TMP/results.md   # R-21 section 
 uv run bbx advise --scenario ambig                           # R-12
 uv run bbx demo --scenario {mini,ambig,change,all} --seed 0  # R-06 … R-15
 ```
+
+`bbx report-check` is the release integrity gate for a complete `--all` report: it
+checks the signed file, the Brief's quoted metrics (including all four C4 fields),
+the board, resistor, forecast-ablation and oracle sections, and matching seed,
+episode count and budget across domains. `bbx reproduce` is the separate byte-for-byte
+regeneration check.
