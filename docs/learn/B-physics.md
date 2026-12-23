@@ -19,10 +19,16 @@ Physics seat learning pack · source: `knowledge/CONCEPTS.md` § B, `bbx/sim.py`
 
 **Worked example.** The demo's first launch has angle `+30°` and speed `4`. Its horizontal velocity is `4 × sin(30°) = 2` units per second; its downward velocity is `4 × cos(30°) ≈ 3.464` units per second. The simulator follows that direction until the next event changes it. A straight-down, speed-2 launch on an empty 8-unit-high board would reach the exit line after `8 ÷ 2 = 4` simulated seconds.
 
-**Check yourself.**
+**Check yourself — position.**
 
 1. Does `y` increase toward the top or bottom? **Bottom.**
-2. Which way does a positive launch angle steer? **Right.**
+2. Where is the top edge? **At `y = 0`.**
+3. At constant velocity, what moves position forward? **Velocity multiplied by elapsed time.**
+
+**Check yourself — launch.**
+
+1. Which way does a positive launch angle steer? **Right.**
+2. What is horizontal velocity at angle zero? **Zero.**
 3. How many default launches are legal? **27.**
 
 ## 2. Bounces: walls, blocks, and pegs
@@ -33,11 +39,17 @@ Physics seat learning pack · source: `knowledge/CONCEPTS.md` § B, `bbx/sim.py`
 
 **Worked examples.** If a ball approaches a vertical wall with velocity `(2, 3)`, it leaves with `(-2, 3)`. For a head-on peg hit, a ball moving straight down with direction `(0, 1)` meets the peg's top, whose outward normal is `(0, -1)`; it reflects straight up as `(0, -1)`. An off-centre hit deflects sideways instead.
 
-**Check yourself.**
+**Check yourself — walls and blocks.**
 
 1. What changes in a vertical-wall bounce? **The horizontal velocity changes sign.**
-2. Does a friction-free bounce itself slow the ball? **No.**
-3. Why can a peg send a ball sideways? **An off-centre contact has a slanted surface normal.**
+2. What changes in a horizontal-wall bounce? **The vertical velocity changes sign.**
+3. Does a friction-free bounce itself slow the ball? **No.**
+
+**Check yourself — peg.**
+
+1. What shape is the peg? **A circle.**
+2. What direction is its surface normal? **From the centre to the contact point.**
+3. Why can a peg send a ball sideways? **An off-centre contact has a slanted normal.**
 
 ## 3. Friction, event stepping, and timeout
 
@@ -49,11 +61,23 @@ Physics seat learning pack · source: `knowledge/CONCEPTS.md` § B, `bbx/sim.py`
 
 **Worked example.** With friction strength `μ = 0.35` and travel distance `s = 2`, speed is multiplied by `exp(-0.35 × 2) = exp(-0.7) ≈ 0.497`. A speed of `4` would become about `1.99` after that distance. The calculation describes the friction rule; a particular board may bounce or leave the cell sooner.
 
-**Check yourself.**
+**Check yourself — friction.**
 
 1. What makes speed fall in a friction cell: elapsed time or distance? **Distance travelled.**
-2. Why find the next collision exactly? **So a fast ball cannot skip through a narrow object.**
-3. What is the encoded exit position on timeout? **`-1`, a sentinel, not a board coordinate.**
+2. Does `μ` describe the friction strength or the board width? **Friction strength.**
+3. If travel distance is zero, what is the speed multiplier? **`exp(0) = 1`.**
+
+**Check yourself — event stepping.**
+
+1. Does this simulator use a fixed time step? **No.**
+2. What event might interrupt a straight segment? **A collision or a friction-cell boundary.**
+3. Why find the first contact exactly? **So a fast ball cannot skip through a narrow object.**
+
+**Check yourself — timeout.**
+
+1. What is the encoded exit position on timeout? **`-1`, a sentinel, not a board coordinate.**
+2. What is the timeout speed? **Zero.**
+3. What simulated time triggers the timeout? **12 seconds.**
 
 ## 4. The list of possible worlds and repeatability
 
@@ -63,13 +87,17 @@ Physics seat learning pack · source: `knowledge/CONCEPTS.md` § B, `bbx/sim.py`
 
 **Worked example.** Imagine the peg has already taken slot 1. The wall cannot use slot 1, leaving 11 choices. After the wall takes another slot, friction has 10 choices. Choosing an illegal repeated slot would count a world twice or create an impossible board, so the enumerator never does it.
 
-**Check yourself.**
+**Check yourself — world grammar.**
 
-1. Why is the world count `12 × 11 × 10`, rather than `12³`? **Features must occupy distinct slots.**
-2. Does the physics simulator draw random sensor noise? **No; `SensorConfig.corrupt` does.**
+1. Why is the world count `12 × 11 × 10`, rather than `12³`? **Features occupy distinct slots.**
+2. How many pegs are in a default world? **One.**
 3. What does the prediction grid hold? **One noiseless three-channel result for each world and legal probe.**
 
-<div style="break-before: page"></div>
+**Check yourself — repeatability.**
+
+1. Does the physics simulator draw random sensor noise? **No; `SensorConfig.corrupt` does.**
+2. What stays identical when a world and probe are repeated? **The noiseless observation.**
+3. Why set a random seed for evaluation? **To repeat the noisy readings and world sample.**
 
 ## 5. Hidden changes and the resistor domain
 
@@ -79,11 +107,17 @@ Physics seat learning pack · source: `knowledge/CONCEPTS.md` § B, `bbx/sim.py`
 
 **Worked example.** A current of `2` milliamperes through a `0.5` kilo-ohm resistor gives `2 × 0.5 = 1` volt. Here “milli” means one thousandth and “kilo” means one thousand; the factors cancel. This is an Ohm's-law illustration using the domain's legal current and resistance values, not a claim that every network probe reads one volt.
 
-**Check yourself.**
+**Check yourself — hidden change.**
 
 1. What does the agent see immediately after a hidden change? **Only the next noisy probe outcome.**
 2. Can every change be detected with the allowed probes? **No; some changed worlds give identical readings.**
-3. Why is the resistor domain a useful check? **It tests the same inference loop with different physics and another kind of observational ambiguity.**
+3. Why does the detector retain all changes in its denominator? **The test must include hard and invisible cases.**
+
+**Check yourself — resistor domain.**
+
+1. What relates voltage, current, and resistance? **Ohm's law: voltage equals current times resistance.**
+2. Can distinct internal networks have the same terminal readings? **Yes.**
+3. Why is this domain a useful check? **It tests the same inference loop with different physics and another kind of ambiguity.**
 
 ## 6. Answer without notes
 
