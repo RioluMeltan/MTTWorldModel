@@ -47,11 +47,16 @@ Surrogate values below come from saved model metadata, not a fresh benchmark in 
 
 Selector `eig_per_cost` uses uniform probe cost 1.0 because the frozen contract has no
 probe-cost field (heterogeneous costs are parked as R-42); the anchor arithmetic is
-`net VOI = E[decision improvement] - acquisition cost`, with dollar anchors deferred to R-27.
+`net VOI = E[decision improvement] - acquisition cost`. The decision action is the
+launch with highest posterior-expected exit speed (timeout utility 0). A stop is
+certified only when every observationally distinct finite-prior class favors
+that action; any allowed probe observation can then only reweight those classes.
+Unresolved episodes count as B+1; a prior stop counts as 0. The reported
+`probes_to_decision` uses this rule, not the earlier MAP-confidence proxy.
 
 | cost metric | value |
 |---|---|
-| probes_to_decision | 6.21700 |
+| probes_to_decision | 9.00000 |
 
 ## amortised posterior
 
@@ -99,4 +104,4 @@ Offline, uniform prior over a seeded sample of the public board family. The sear
 |---|---|---|---|---|---|
 | 0 | 60 | 3 | 2.366667 | 2.216667 | 6.7669 |
 | 1 | 60 | 3 | 2.200000 | 2.183333 | 0.7634 |
-<!-- sha256: e92a20aa83d9bab4e200e0960584f36cf68d8260975bfe311d7134726e45ed11 -->
+<!-- sha256: df31b55420f004a9ee5f24063083bad58a32bf908870f9fe481afbed8cd599db -->

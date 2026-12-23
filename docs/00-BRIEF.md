@@ -53,7 +53,9 @@ however informative it sounds. The selector computes expected information gain p
 (a timeout has zero utility). `probes_to_decision` counts probes until every observationally
 distinct class with mathematical posterior support favors that same launch, even if its
 floating-point weight rounds to zero. This is a conservative certificate:
-no allowed probe can change the action. C3 is its sharpest form: *no available probe can resolve the surviving class; an added measurement may split it* — a statement about the value of a measurement we do not own yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
+no allowed probe can change the action. The generated seed-0, N=1000, B=8 board report gives
+`probes_to_decision = 9.00000` (unresolved score B+1), so this strict certificate shows no
+early decision stop or decision-probe savings in that run. C3 is its sharpest form: *no available probe can resolve the surviving class; an added measurement may split it* — a statement about the value of a measurement we do not own yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
 is digested in `knowledge/INFORMATION-COST.md` — a post-hackathon research agenda, not a rung.
 
 **The anchor we quote — underground service-line surveys** (leader decision, 22 Dec 2026): EPA 2024
