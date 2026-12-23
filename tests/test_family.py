@@ -106,6 +106,17 @@ def test_oracle_handles_an_already_identified_class():
     assert result.optimal_mean == result.greedy_mean == result.gap_percent == 0.0
 
 
+def test_oracle_terminal_classes_use_full_grid_representatives():
+    grid = np.zeros((3, 3, 3))
+    grid[:, 0, 0] = [0.0, 1.0, 1.0]
+    grid[:, 1, 0] = [0.0, 0.9e-6, 1.8e-6]
+    grid[:, 2, 0] = [0.0, 1.8e-6, 0.9e-6]
+    # Worlds 1 and 2 agree within atol across the complete grid, even though
+    # separate per-probe representative labels would split them.
+    result = oracle_gap_from_grid(grid, depth=2)
+    assert result.optimal_mean == result.greedy_mean == 1.0
+
+
 @pytest.mark.parametrize("seed", [0, 1])
 def test_oracle_seeded_board_run_is_reproducible(seed):
     first = run_oracle(seed=seed, n_worlds=12, depth=2)

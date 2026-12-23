@@ -117,8 +117,8 @@ def oracle_gap_from_grid(grid: np.ndarray, depth: int = 3, *, atol: float = 1e-6
     if not 1 <= depth <= 3 or atol < 0 or not np.isfinite(atol) or not np.isfinite(raw).all():
         raise ValueError("expected depth 1..3, nonnegative atol and finite predictions")
 
-    # Make each probe's outcome labels. The full label tuple is the terminal
-    # equivalence class; an experiment need not distinguish members of one class.
+    # Make each probe's outcome labels. As in identify.equivalence_classes,
+    # comparisons use representatives and atol rather than rounded values.
     labels = np.empty((n_probes, n_worlds), dtype=np.int16)
     for pi in range(n_probes):
         representatives: list[int] = []
@@ -130,8 +130,19 @@ def oracle_gap_from_grid(grid: np.ndarray, depth: int = 3, *, atol: float = 1e-6
             else:
                 labels[pi, wi] = len(representatives)
                 representatives.append(wi)
-    classes = tuple(tuple(int(labels[pi, wi]) for pi in range(n_probes))
-                    for wi in range(n_worlds))
+    # Match the full-grid equivalence definition exactly. Combining separate
+    # per-probe labels can over-split a class when atol comparisons are not
+    # transitive across each probe's chosen representatives.
+    classes = [-1] * n_worlds
+    class_representatives: list[int] = []
+    for wi in range(n_worlds):
+        for cls, rep in enumerate(class_representatives):
+            if bool(np.all(np.abs(raw[wi] - raw[rep]) <= atol)):
+                classes[wi] = cls
+                break
+        else:
+            classes[wi] = len(class_representatives)
+            class_representatives.append(wi)
     full = tuple(range(n_worlds))
 
     @lru_cache(maxsize=None)
