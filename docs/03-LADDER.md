@@ -5,7 +5,6 @@
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
 R-52 · owner O · covered by B since 2026-12-23T09:38:29Z by leader call · scope bbx/selectors.py, bbx/loop.py, bbx/metrics.py, bbx/evals.py, tests/test_voi.py, docs/RESULTS.md, docs/00-BRIEF.md, docs/05-EVALUATION.md, docs/adr/0009-action-invariant-decision-stop.md · back-to-owner: constructed stop tests and generated RESULTS metric.
-R-67 (A22–A25 only) · owners O/G/I · covered by B since 2026-12-23T07:52:20Z by leader call · scope bbx/surrogate.py, tests/test_surrogate.py, bbx/evals.py, docs/AUDIT.md, docs/05-EVALUATION.md, docs/11-ROADMAP.md, prompts/01-start-codex-a.md, prompts/02-start-codex-b.md, prompts/opencode/README.md, .agents/skills/eval-gate/SKILL.md · back-to-owner: tests, report-check, audit status review.
 R-26 · owner O · covered by B since 2026-12-23T09:10:04Z by leader call · scope bbx/ui/**, tests/test_ui.py, tests/browser_r26.*, docs/ui/r26-reveal-*.png · back-to-owner: 3D reveal, 30 fps, 90-second demo.
 R-27 · owner G · covered by B since 2026-12-23T09:28:03Z by leader call · scope bbx/ui/**, tests/test_ui.py, tests/browser_r26.py, tests/browser_r27.cjs, docs/ui/r27-anchor-*.png, docs/06-DEMO-90S.md · back-to-owner: real-anchor slide, RESULTS link, K11 source, 90-second demo.
 
