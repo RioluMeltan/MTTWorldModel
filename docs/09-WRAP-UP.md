@@ -29,7 +29,7 @@ The Codex seats get `prompts/04-end.md`; the OpenCode seat gets the same text in
 ## Step 2 — integrator (Hermes/DeepSeek; the user pushes)
 1. `git fetch origin && git checkout main && git pull --rebase`; merge open PRs in dependency
    order; `uv run pytest -q && uv run bbx verify` green on `main`.
-2. `uv run bbx eval --n-worlds 100 --budget 8 --seed 0 --all --out docs/RESULTS.md` → then
+2. `uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md` → then
    `uv run bbx report-check`. Fix prose to match the table; never edit a table to match prose.
 3. **Team (the leader, not an agent) — the demo video.** Screen-record one clean
    `uv run bbx demo --scenario all --seed 0 --serve` run against `docs/06-DEMO-90S.md`, ≤ 90 s →

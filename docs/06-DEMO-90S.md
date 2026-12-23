@@ -15,8 +15,8 @@ Total ≤ 1:30. The backup is recorded by the **team** (the leader), once, at th
 | 0:42–0:52 | at **Test prediction** the judge keeps the first untried probe (entry 0 · 0° · speed 3) → **Predict**: x 2.000 [1.918, 2.082] · speed 1.180 [1.097, 1.262] · time 4.619 [4.569, 4.668] → **Run probe**: the actual lands inside | "It predicts a probe it has never run — before the box answers." | R-10 |
 | 0:52–1:02 | worlds **193** and **1194** agree on all 27 probes; the badge says no probe in the probe space separates them; three tied extra-launch options (entry 1 · −45° · speed 2 / 3 / 4, 1 bit each) split the pair | "Two worlds explain everything; nothing it is allowed to do can distinguish them — one extra launch can." | R-11, R-12 |
 | 1:02–1:15 | the judge flips the hidden switch (after probe 4); probe 5 flags **UNEXPECTED — model may be invalid**; three more probes (counts 11 → 9 → 7 → 6) recover the posterior by step 8 | "Then the judge changes the inside. It notices within two probes, says its model is invalid, and recovers." | R-13 |
-| 1:15–1:25 | **OPEN THE BOX**: truth board ‖ inferred board; numbers read from the trace: 8 loop probes (4 + 4), structural accuracy 3/3, exit RMSE 0.000 on 3 unseen probes, recovery 3 probes | "Here is the truth, and here is what it believed. The numbers on the right are its error, not ours." | R-14 |
-| 1:25–1:30 | results table from [RESULTS.md](RESULTS.md): random / fixed / map_only / disagreement / ours — 8.03 · 8.82 · 8.46 · 5.38 · 3.75 probes | "One protocol, five rows. Active probing, a posterior instead of a single guess, and the honesty to say what cannot be known." | R-07, R-20 |
+| 1:15–1:25 | press **Reveal**: truth board ‖ inferred board; numbers read from the trace: 8 loop probes (4 + 4), structural accuracy 3/3, exit RMSE 0.000 on 3 unseen probes, recovery 3 probes | "Here is the truth, and here is what it believed. The numbers on the right are its error, not ours." | R-14 |
+| 1:25–1:30 | expand **Compare baselines · RESULTS.md**; results table from [RESULTS.md](RESULTS.md): random / fixed / map_only / disagreement / ours — 8.03 · 8.82 · 8.46 · 5.38 · 3.75 probes | "One protocol, five rows. Active probing, a posterior instead of a single guess, and the honesty to say what cannot be known." | R-07, R-20 |
 
 *Live numbers are the `--seed 0` **Demo layout** run, checked against the trace in `docs/AUDIT.md`
 §Demo number check and restated at N = 1000. A judge-built board takes a different probe path —
@@ -25,12 +25,12 @@ read the on-screen values if the judge builds their own world.*
 ## Timing budget
 | beat | budget | rung owner | why it could slip |
 |---|---|---|---|
-| build + seal | 12 s | G | the panel takes too many clicks — the Demo layout button pre-fills a world, the judge only presses SEAL |
+| build + seal | 18 s | G | the panel takes too many clicks — the Demo layout button pre-fills a world, the judge only presses SEAL |
 | probe 1 + rationale | 10 s | G / O | the caption reads as jargon — use R-24 wording |
-| posterior narrowing | 15 s | G | animation too slow → step on; there is no speed control yet (R-31) |
+| posterior narrowing | 14 s | G | animation too slow → step on; there is no speed control yet (R-31) |
 | counterfactual | 10 s | G | interval too wide → it is what it is; say the number |
 | identifiability + advice | 10 s | O | class may be a singleton on the judged world → scenario `ambig` exists for this |
-| change + recover | 10 s | B / G | recovery takes 3 probes on the Demo layout (8 − 5) — say "three probes", not two |
+| change + recover | 13 s | B / G | recovery takes 3 probes on the Demo layout (8 − 5) — say "three probes", not two |
 | reveal | 10 s | G | numbers must be read from the trace, not typed |
 | close | 5 s | I | keep the last sentence memorised |
 

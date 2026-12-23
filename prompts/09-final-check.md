@@ -16,7 +16,7 @@ an agent's job.
 ## The check, in order
 1. `git fetch origin && git checkout main && git pull --rebase`; merge open PRs in dependency order;
    `uv run pytest -q`; `uv run bbx verify`.
-2. `uv run bbx eval --n-worlds 100 --budget 8 --seed 0 --all --out docs/RESULTS.md`; then
+2. `uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md`; then
    `uv run bbx report-check` exits 0.
 3. Reconcile `docs/03-LADDER.md` with every seat's `FINAL` block; set the STATE line; tick R-38.
 4. Confirm the video: `demo-out/90s.mp4` exists, ≤ 90 s, plays offline; linked from the README top.

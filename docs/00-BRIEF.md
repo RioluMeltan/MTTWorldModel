@@ -119,7 +119,7 @@ intervals (1 000 resamples).
 | Claim | Metric | Value | Where |
 |---|---|---|---|
 | C1 | probes_to_identify, eig vs random | **3.74500** [3.68495, 3.80300] vs **8.03100** [7.91600, 8.13405]; solved@8 1.00000 vs 0.28300; top1_acc 1.00000 vs 0.54300 | RESULTS.md |
-| C2 | counterfactual_rmse, posterior (eig) vs map_only | cf_rmse_x **0.00000** vs **0.26295** [0.25170, 0.27489]; cf_rmse_speed 0.00000 vs 0.30440 [0.29297, 0.31542]; cf_coverage 1.00000 vs 0.64590 | RESULTS.md |
+| C2 | cf_rmse_x and cf_rmse_speed, posterior (eig) vs map_only | cf_rmse_x **0.00000** vs **0.26295** [0.25170, 0.27489]; cf_rmse_speed 0.00000 vs 0.30440 [0.29297, 0.31542]; cf_coverage 1.00000 vs 0.64590 | RESULTS.md |
 | C3 | identifiability_rate | **0.50200** [0.47100, 0.53300] — about half the worlds have an ambiguous twin; the advice splitting a class is verified in `tests/test_identify.py` (no RESULTS row yet) | RESULTS.md |
 | C4 | detection latency; recovery probes | detected_rate **0.49500** · change_latency **1.27677** · recovery_probes **2.31412** · false_alarm_rate **0.00100** | RESULTS.md |
 
