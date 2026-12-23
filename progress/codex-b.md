@@ -94,3 +94,5 @@ DONE R-25 4609c96 121 passed in 66.65s; physics, loop, trace and CLI integration
 SYNC 2026-12-22T14:01:19Z main=a265f7c tree=clean; Stage 4 currently opens only completed R-23/R-24/R-25 and R-45. B queue empty — awaiting gate.
 NOTE Audit A20 confirmed from source: bbx/sim.py uses collision/friction-boundary events and T_MAX=12.0; no sim.DT exists. knowledge/CONCEPTS.md:65 and prompts/05-learn-packs.md:13 still teach dt=0.01 s and an unmeasured 0.41-bit example. Documentation owner I should correct those before learning packs; B will not edit I-owned files.
 NOTE Audit A26 context: tests/test_sim.py grid assertion covers 100 worlds and all public probes; full-family scalar/grid and laptop timing were recorded earlier in progress/codex-b.md and PR 6. R-25 focused tests cover 8 parallel cases; no additional acceptance command is pending in B scope.
+NOTE Leader authorized opening Tier 6 R-46 in chat; optimal-policy oracle is the sole opened Tier 6 rung.
+CLAIM R-46 2026-12-23T01:15:40Z
