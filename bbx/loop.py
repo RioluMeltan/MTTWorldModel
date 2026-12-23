@@ -7,7 +7,7 @@ from collections.abc import Sequence
 import numpy as np
 
 from .belief import ExactBelief, complete_counterfactual, is_model_invalid, predict_counterfactual
-from .selectors import ExpectedInfoGainSelector
+from .selectors import DecisionStopRule, ExpectedInfoGainSelector
 from .contracts import (
     ChangeEvent, EpisodeTrace, ParallelSimulator, Probe, ProbeSpace, Selector, SensorConfig,
     Simulator, StepRecord, WorldSpec,
@@ -65,6 +65,7 @@ def run_episode(
     episode_index: int | None = None,
     prior: ExactBelief | None = None,
     map_only: bool = False,
+    decision_rule: DecisionStopRule | None = None,
 ) -> EpisodeTrace:
     """Record each decision, noisy observation and posterior in public family order."""
     if change is not None and not 0 <= change.at_step < budget:
@@ -96,7 +97,13 @@ def run_episode(
     posteriors = []
     batches = []
     width = 2 if parallel else 1
+    if decision_rule is not None and (parallel or change is not None):
+        raise ValueError("decision stop is available only for stationary sequential episodes")
+    stopped_for_decision = False
     for after in range(0, budget, width):
+        if decision_rule is not None and decision_rule.can_stop(belief.posterior()):
+            stopped_for_decision = True
+            break
         # Freeze all choices at the same observation boundary.
         choices = []
         allowed = probes
@@ -177,6 +184,9 @@ def run_episode(
             "n_worlds": len(family),
             "posteriors": posteriors,
             "episode_index": episode_index,
+            **({"stopped_for_decision": stopped_for_decision,
+                "decision_action": decision_rule.action(belief.posterior())}
+               if decision_rule is not None else {}),
             "counterfactuals": counterfactuals,
         },
     )

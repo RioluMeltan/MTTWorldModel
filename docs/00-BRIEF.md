@@ -50,9 +50,10 @@ changed).
 *Net value of information = E[decision improvement] − cost of acquiring it.* A probe is worth paying
 for only if it can change a decision; a probe that cannot change any decision is not worth its cost,
 however informative it sounds. The selector computes expected information gain per unit cost
-(`eig_per_cost`, R-19); `probes_to_decision` is the first probe at which the top world's posterior
-reaches 0.9 — a confidence threshold, **not** an action-invariance stop rule (that is R-52, not built;
-audit A09). C3 is its sharpest form: *no available probe can resolve the two
+(`eig_per_cost`, R-19); R-52 defines the decision as the launch with highest expected exit speed
+(a timeout has zero utility). `probes_to_decision` counts probes until every observationally
+distinct class with posterior mass favors that same launch. This is a conservative certificate:
+no allowed probe can change the action. C3 is its sharpest form: *no available probe can resolve the two
 surviving worlds; one added sensor can* — a statement about the value of a measurement we do not own
 yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
 is digested in `knowledge/INFORMATION-COST.md` — a post-hackathon research agenda, not a rung.

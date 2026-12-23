@@ -6,9 +6,10 @@ import numpy as np
 import pytest
 
 from bbx.belief import ExactBelief
-from bbx.contracts import EpisodeTrace, Probe, SensorConfig, WorldSpec
+from bbx.contracts import Board, EpisodeTrace, Observation, Probe, ProbeSpace, Selection, SensorConfig, WorldSpec
+from bbx.loop import run_episode
 from bbx.metrics import probes_to_decision
-from bbx.selectors import ExpectedInfoGainPerCostSelector, ExpectedInfoGainSelector
+from bbx.selectors import DecisionStopRule, ExpectedInfoGainPerCostSelector, ExpectedInfoGainSelector
 
 A = Probe(entry=0, angle=0.0, speed=2.0)
 B = Probe(entry=1, angle=0.0, speed=2.0)
@@ -53,3 +54,74 @@ def test_probes_to_decision_uses_map_confidence():
     })
     assert probes_to_decision(trace) == 2
     assert probes_to_decision(trace, threshold=0.99) == 3
+
+
+def test_decision_stop_certifies_shared_action_and_rejects_changeable_action():
+    shared = np.array([
+        [[1.0, 4.0, 1.0], [2.0, 1.0, 1.0]],
+        [[3.0, 3.0, 1.0], [4.0, 2.0, 1.0]],
+    ])
+    rule = DecisionStopRule(shared)
+    assert rule.action(np.array([0.5, 0.5])) == 0
+    assert rule.can_stop(np.array([0.5, 0.5]))
+    assert probes_to_decision(EpisodeTrace("eval", 0, meta={"posteriors": []}), rule=rule) == 0
+
+    changeable = shared.copy()
+    changeable[1, 0, 1] = 0.5
+    changeable[1, 1, 1] = 4.0
+    rule = DecisionStopRule(changeable)
+    assert not rule.can_stop(np.array([0.5, 0.5]))
+    assert rule.can_stop(np.array([1.0, 0.0]))
+    trace = EpisodeTrace("eval", 0, meta={"posteriors": [
+        {"0": 0.5, "1": 0.5}, {"0": 1.0},
+    ]})
+    assert probes_to_decision(trace, rule=rule) == 2
+
+
+def test_episode_stops_before_probe_only_when_decision_is_invariant():
+    worlds = [WorldSpec(label="W0"), WorldSpec(label="W1")]
+    space = ProbeSpace(n_entries=2, angles=(0.0,), speeds=(2.0,))
+    probes = space.probes()
+    shared = np.array([
+        [[1.0, 4.0, 1.0], [2.0, 1.0, 1.0]],
+        [[3.0, 3.0, 1.0], [4.0, 2.0, 1.0]],
+    ])
+
+    class Judge:
+        board = Board()
+
+        def __init__(self, grid):
+            self.grid = grid
+            self.calls = 0
+
+        def simulate_grid(self, family, actions):
+            return self.grid[np.ix_([worlds.index(w) for w in family],
+                                    [probes.index(p) for p in actions])]
+
+        def run(self, world, probe):
+            self.calls += 1
+            x, speed, time = self.grid[worlds.index(world), probes.index(probe)]
+            return Observation(float(x), float(speed), float(time))
+
+    class First:
+        name = "first"
+
+        def select(self, belief, actions, sensor, predictor):
+            return Selection(actions[0])
+
+    judge = Judge(shared)
+    trace = run_episode(worlds[0], judge, First(), family=worlds,
+                        probe_space=space, budget=2, decision_rule=DecisionStopRule(shared))
+    assert trace.meta["stopped_for_decision"] is True
+    assert trace.steps == ()
+    # Counterfactuals are judge-only scoring after the stop.
+    assert judge.calls == len(trace.meta["counterfactuals"])
+
+    changeable = shared.copy()
+    changeable[1, 0, 1] = 0.5
+    changeable[1, 1, 1] = 4.0
+    judge = Judge(changeable)
+    trace = run_episode(worlds[0], judge, First(), family=worlds,
+                        probe_space=space, budget=1, decision_rule=DecisionStopRule(changeable))
+    assert len(trace.steps) == 1
+    assert trace.meta["stopped_for_decision"] is False

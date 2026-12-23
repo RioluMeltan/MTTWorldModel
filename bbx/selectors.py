@@ -37,6 +37,39 @@ def _predictions(
     return raw
 
 
+class DecisionStopRule:
+    """Stop when every observationally distinct world class favors one action.
+
+    An action is a public launch probe. Its utility is the ball's exit speed,
+    with timeouts worth zero. Worlds with identical outcomes for every allowed
+    probe cannot be separated by any observation, even with sensor noise.
+    Within each such class, the posterior ratios are fixed. If every class
+    with positive mass favors the same action, no further probe can change it.
+    """
+
+    def __init__(self, predictions: np.ndarray) -> None:
+        grid = np.asarray(predictions, dtype=np.float64)
+        if grid.ndim != 3 or grid.shape[2] != 3 or not np.isfinite(grid).all():
+            raise ValueError("expected finite (worlds, probes, 3) predictions")
+        self.utility = grid[:, :, 1].copy()
+        self.utility[grid[:, :, 0] < 0] = 0.0
+        _, self.classes = np.unique(grid.reshape(len(grid), -1), axis=0, return_inverse=True)
+
+    def action(self, posterior: np.ndarray) -> int:
+        weights = np.asarray(posterior, dtype=np.float64)
+        if weights.shape != (len(self.utility),) or np.any(weights < 0) or not np.isfinite(weights).all() or weights.sum() <= 0:
+            raise ValueError("posterior must have one nonnegative mass per world")
+        return int(np.argmax(weights @ self.utility))
+
+    def can_stop(self, posterior: np.ndarray) -> bool:
+        weights = np.asarray(posterior, dtype=np.float64)
+        chosen = self.action(weights)
+        class_mass = np.bincount(self.classes, weights=weights)
+        class_utility = np.zeros((len(class_mass), self.utility.shape[1]), dtype=np.float64)
+        np.add.at(class_utility, self.classes, weights[:, None] * self.utility)
+        return bool(np.all(np.argmax(class_utility[class_mass > 0], axis=1) == chosen))
+
+
 class RandomSelector:
     """Baseline: uniform over the probe space (seeded). R-05."""
 

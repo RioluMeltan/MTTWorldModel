@@ -49,9 +49,20 @@ def episode_metrics(trace: EpisodeTrace) -> list[float]:
     ]
 
 
-def probes_to_decision(trace: EpisodeTrace, threshold: float = 0.9) -> int:
-    """First probe where the recommended MAP action is fixed with probability >= threshold."""
+def probes_to_decision(trace: EpisodeTrace, threshold: float = 0.9, *, rule=None) -> int:
+    """First action-invariant step, or legacy MAP-confidence step without a rule."""
     rows = trace.meta["posteriors"]
+    if rule is not None:
+        weights = np.full(len(rule.utility), 1.0 / len(rule.utility))
+        if rule.can_stop(weights):
+            return 0
+        for step, row in enumerate(rows, 1):
+            weights.fill(0.0)
+            for index, mass in row.items():
+                weights[int(index)] = mass
+            if rule.can_stop(weights):
+                return step
+        return len(rows) + 1
     for step, row in enumerate(rows, 1):
         if row and max(row.values()) >= threshold:
             return step

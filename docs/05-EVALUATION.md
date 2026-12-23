@@ -36,7 +36,7 @@ Everything here is a definition. Definitions are frozen: changing one is a contr
 | `change_detection_latency` ↓ | probes after the change until the agent flags "model invalid" (scenario `change`) |
 | `change_recovery_probes` ↓ | probes after the flag until posterior mass on the new class ≥ 0.9 |
 | `false_alarm_rate` ↓ | fraction of control episodes (no change) where the agent flags invalid |
-| `probes_to_decision` | R-19: first step at which the top world's posterior is ≥ 0.9 — a **confidence threshold, not an action-invariance stop** (an action-based stop rule is R-52, not built; audit A09) |
+| `probes_to_decision` | R-52: first step when every positive-mass observational equivalence class favors the same launch by expected exit-speed utility (timeout = 0). This certifies that no allowed probe can change the action; prior stop = 0, unresolved = B + 1. It replaces R-19's MAP-confidence proxy. |
 
 `cf_rmse_*` and `cf_coverage` are the operational meaning of "predicts an unseen intervention". They
 are what makes claim C2 more than a posterior-matching exercise.

@@ -18,7 +18,7 @@ from .identify import equivalence_classes
 from .loop import SharedEIG, _candidate_belief, run_episode
 from .metrics import change_latency, episode_metrics, expected_calibration_error, probes_to_decision
 from .resistors import ResistorSimulator, networks
-from .selectors import MaxDisagreementSelector, RandomSelector
+from .selectors import DecisionStopRule, MaxDisagreementSelector, RandomSelector
 from .sim import BoardSimulator
 from .smc import ParticleBelief
 from .surrogate import default_surrogate
@@ -117,7 +117,9 @@ def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
         family = enumerate_family()
         sim = BoardSimulator()
     probes = ProbeSpace().probes()
-    prior = _candidate_belief(sim.simulate_grid(family, probes), probes)
+    grid = sim.simulate_grid(family, probes)
+    prior = _candidate_belief(grid, probes)
+    decision_rule = DecisionStopRule(grid)
     groups = equivalence_classes(prior.worlds, probes, prior.predictor)
     classes = {family[i]: group for group in groups for i in group}
     eig = SharedEIG(prior)
@@ -151,7 +153,7 @@ def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
         held = held_out(traces.values(), probes, np.random.default_rng((seed, i, 2)))
         for name, trace in traces.items():
             scores[name].append(_score(trace, prior, held, sim, hidden, classes[hidden]))
-        decision_steps.append(probes_to_decision(traces["eig_per_cost"]))
+        decision_steps.append(probes_to_decision(traces["eig_per_cost"], rule=decision_rule))
         for name in ablations:
             scores[name + "_map_forecast"].append(
                 _score(traces[name], prior, held, sim, hidden, classes[hidden], point_forecast=True)
@@ -283,7 +285,12 @@ def _board_report(lines, rate, change_at, change_latencies, change_recovered,
         "",
         "Selector `eig_per_cost` uses uniform probe cost 1.0 because the frozen contract has no",
         "probe-cost field (heterogeneous costs are parked as R-42); the anchor arithmetic is",
-        "`net VOI = E[decision improvement] - acquisition cost`, with dollar anchors deferred to R-27.",
+        "`net VOI = E[decision improvement] - acquisition cost`. The decision action is the",
+        "launch with highest posterior-expected exit speed (timeout utility 0). A stop is",
+        "certified only when every observationally distinct positive-mass class favors",
+        "that action; any allowed probe observation can then only reweight those classes.",
+        "Unresolved episodes count as B+1; a prior stop counts as 0. The reported",
+        "`probes_to_decision` uses this rule, not the earlier MAP-confidence proxy.",
         "",
         "| cost metric | value |",
         "|---|---|",
