@@ -1,6 +1,6 @@
 # docs/learn/ — per-seat learning packs (created at each WRAP)
 
-Empty until the MVP WRAP (Sun 27 Dec 2026). At each WRAP, every seat produces one PDF here, built
+The B physics pack was prepared ahead of the MVP WRAP; the other packs remain WRAP work. At each WRAP, every seat produces one PDF here, built
 from their rows in `knowledge/CONCEPTS.md`, written so a senior high school student can follow:
 definition in words first · one worked numeric example · three self-test questions with answers ·
 ≤ 8 pages · no acronym unexplained at first use.
@@ -16,4 +16,4 @@ definition in words first · one worked numeric example · three self-test quest
 Prompt that produces the markdown + conversion command: `prompts/05-learn-packs.md`. Protocol and
 acceptance: `docs/09-WRAP-UP.md` step 4. Keep the `.md` next to the `.pdf` so a fix is one edit.
 
-Status: not started — the packs are produced at R-38 (`docs/09-WRAP-UP.md` step 4) from `knowledge/CONCEPTS.md`; the numbers are no longer stubs.
+Status: `B-physics.md` and `B-physics.pdf` are an early draft. The PDF opens at 3 A4 pages, the worked launch and friction values were recomputed from the code, and all pages were visually reviewed. A teammate who did not write it still needs to read a page and restate the idea. The other packs and final acceptance remain at R-38 (`docs/09-WRAP-UP.md` step 4).
