@@ -59,7 +59,7 @@ async function main() {
     await evaluate("document.getElementById('preset').click()");
     await evaluate("document.getElementById('seal').click()");
     await wait("!document.querySelector('main').hidden && document.getElementById('truth').hidden",60000);
-    const sealed=await evaluate("fetch('/trace').then(r=>r.json()).then(t=>({revision:t.meta.revision,steps:t.steps.length,hasTruth:JSON.stringify(t).includes('friction')}))");
+    const sealed=await evaluate("fetch('/trace').then(r=>r.json()).then(t=>({revision:t.meta.revision,steps:t.steps.length,hasTruth:['peg','wall','friction','slot'].some(word=>JSON.stringify(t).includes(word))}))");
     if (sealed.hasTruth) throw Error('Sealed trace exposed board features');
     for (let i=0;i<sealed.steps;i++) await evaluate("document.getElementById('next').click()");
     await wait("!document.getElementById('challenge').hidden && !!document.getElementById('open').onclick");
