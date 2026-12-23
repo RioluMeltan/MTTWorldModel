@@ -34,6 +34,11 @@ read the on-screen values if the judge builds their own world.*
 | reveal | 10 s | G | numbers must be read from the trace, not typed |
 | close | 5 s | I | keep the last sentence memorised |
 
+**Stage 4 optional slide (R-27, after the timed close):** from the reveal, press **Real-world analogue**.
+It shows EPA service-line investigation costs [K11] and one live value from generated RESULTS.md,
+labelled synthetic. **Back to reveal** returns to the boards. This extra slide is outside the
+90-second core script; the timed path needs no additional click.
+
 ## Must-say sentences (rehearse verbatim)
 1. "It picks the probe that splits the remaining worlds most."
 2. "Two worlds explain everything, and nothing it is allowed to do can separate them."

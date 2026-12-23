@@ -195,6 +195,35 @@ def test_serve_trace(monkeypatch):
     assert main(["demo", "--serve", "--trace", str(FIXTURE)]) == 0
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="Node checks the anchor slide renderer")
+def test_real_anchor_slide_uses_generated_result_and_labels_source():
+    from bbx.ui.stage import comparison
+
+    page = (Path(__file__).resolve().parents[1] / "bbx/ui/index.html").read_text(encoding="utf8")
+    costs = re.search(r"^const serviceLineCosts.*$", page, re.M).group()
+    renderer = re.search(r"function showAnchor\(.*?^}", page, re.M | re.S).group()
+    eig = next(row for row in comparison() if row[0] == "eig")
+    script = costs + "\n" + renderer + "\n" + r"""
+const elements = new Map();
+const byId = id => {
+  if (!elements.has(id)) elements.set(id,{hidden:true,textContent:''});
+  return elements.get(id);
+};
+const window={scrollTo(){}};
+""" + "\nshowAnchor({results:" + json.dumps([eig]) + "});\n" + r"""
+console.log(JSON.stringify({probes:byId('anchor-probes').textContent,
+  costs:['cost-visual','cost-vacuum','cost-mechanical'].map(id=>byId(id).textContent),
+  slideVisible:!byId('anchor').hidden,truthHidden:byId('truth').hidden}));
+"""
+    shown = json.loads(subprocess.check_output(["node", "-e", script], text=True))
+    assert shown == {"probes": eig[1], "costs": ["$40.50", "$371.81", "$1,490.00"],
+                     "slideVisible": True, "truthHidden": True}
+    assert "Analogue / synthetic" in page
+    assert "Source [K11]" in page
+    assert "not field accuracy" in page
+    assert "pre-adjustment survey average" in page
+
+
 @pytest.fixture
 def judge():
     with socket.socket() as sock:

@@ -1,4 +1,4 @@
-"""R-26 manual browser gate: three complete judge/reveal cycles in isolated Chrome.
+"""Manual browser gate runner for the R-26 and R-27 reveal checks.
 
 Run `python tests/browser_r26.py --width 1280 --motion normal`. Set CHROME_PATH if
 Chrome is elsewhere. Requires Node 22+ for its built-in WebSocket client.
@@ -24,6 +24,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--motion", choices=("normal", "reduce"), default="normal")
+    parser.add_argument("--script", choices=("browser_r26.cjs", "browser_r27.cjs"),
+                        default="browser_r26.cjs")
     parser.add_argument("--screenshot", type=Path)
     args = parser.parse_args()
     chrome_path = os.environ.get("CHROME_PATH", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
@@ -58,7 +60,7 @@ def main():
                     request = Request(f"http://127.0.0.1:{debug_port}/json/new?{url}", method="PUT")
                     with urlopen(request, timeout=5) as response:
                         target = json.load(response)
-                    script = Path(__file__).with_suffix(".cjs")
+                    script = Path(__file__).with_name(args.script)
                     command = ["node", str(script), target["webSocketDebuggerUrl"],
                                str(args.screenshot or ""), str(args.width), args.motion]
                     probe = subprocess.run(command, text=True, capture_output=True, timeout=120)

@@ -134,6 +134,16 @@ progress { display:block; width:100%; height:10px; accent-color:var(--color-prim
   border:1px solid var(--color-board-frame); border-radius:var(--radius-md); overflow:hidden }
 #box3d canvas { width:100%; height:100%; margin:0; background:transparent; border-radius:0 }
 #box3d-status { display:block; margin-bottom:var(--space-4) }
+#anchor { margin-top:var(--space-6); min-height:min(70vh,680px) }
+#anchor .eyebrow { color:var(--color-primary); font-family:var(--font-mono); font-size:var(--text-sm); text-transform:uppercase; letter-spacing:.12em }
+#anchor h2 { font-size:var(--text-display); margin:var(--space-4) 0 }
+#anchor p { max-width:70ch }
+#anchor-costs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-3); margin:var(--space-6) 0 }
+#anchor-costs>div { padding:var(--space-4); background:var(--color-surface-raised); border:1px solid var(--color-border-strong); border-radius:var(--radius-md) }
+#anchor-costs span { display:block; color:var(--color-text-muted) }
+#anchor-costs output { display:block; margin-top:var(--space-2); font-size:var(--text-2xl); font-weight:600 }
+#anchor-result { padding:var(--space-4); border-left:3px solid var(--color-primary); background:var(--color-board-bg) }
+#anchor a { color:var(--color-primary); overflow-wrap:anywhere }
 #comparison,#scores { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-6) }
 #scores { grid-template-columns:repeat(3,minmax(0,1fr)); margin:var(--space-5) 0; padding:var(--space-4) 0; border-block:1px solid var(--color-border) }
 #scores .line { display:grid; gap:var(--space-2); margin:0; color:var(--color-text-muted) }
@@ -186,6 +196,7 @@ tr:last-child { color:var(--color-primary) }
   nav { gap:var(--space-2) }
   body { padding:var(--space-5) var(--space-3) }
   #comparison,#scores { grid-template-columns:1fr; gap:var(--space-3) }
+  #anchor-costs { grid-template-columns:1fr }
   #scores .line { display:flex }
 }
 @media(min-width:781px){
@@ -233,7 +244,22 @@ tr:last-child { color:var(--color-primary) }
 <small id="uncertainty"></small>
 <div id="scores"></div>
 <button id="again">Build another</button>
+<button id="show-anchor" class="secondary">Real-world analogue</button>
 <details id="results"><summary>Compare baselines · RESULTS.md</summary><table></table></details>
+</section>
+<section id="anchor" hidden aria-labelledby="anchor-title">
+<small class="eyebrow">Analogue / synthetic</small>
+<h2 id="anchor-title">Which service line should we investigate next?</h2>
+<p>Underground service-line surveys face a choice: gather another observation at a known cost, then decide whether a more intrusive investigation is justified.</p>
+<div id="anchor-costs">
+<div><span>Customer visual inspection</span><output id="cost-visual"></output></div>
+<div><span>Vacuum excavation</span><output id="cost-vacuum"></output></div>
+<div><span>Mechanical excavation</span><output id="cost-mechanical"></output></div>
+</div>
+<small>EPA 2024, Exhibit 4-77. Mechanical cost is the pre-adjustment survey average. <a href="https://www.epa.gov/system/files/documents/2024-10/508_lcri_final_ea_10-21-2024.pdf#page=428" target="_blank" rel="noopener noreferrer">Source [K11]</a>.</small>
+<p id="anchor-result">In the synthetic board evaluation, active probing identified the world after <output id="anchor-probes"></output> probes on average. This is a board result, not field accuracy for service lines.</p>
+<p><strong>Decision:</strong> choose the next investigation and when to escalate. The field costs are an analogue for why probe choice matters.</p>
+<button id="anchor-back" class="secondary">Back to reveal</button>
 </section>
 <main hidden>
 <section>
@@ -282,6 +308,20 @@ function line(parent, label, value) {
 const main = document.querySelector('main');
 main.after(byId('challenge'));
 const symbols = {peg:'● Peg', wall:'■ Wall', friction:'▧ Friction'};
+const serviceLineCosts = Object.freeze({visual:40.50, vacuum:371.81, mechanical:1490}); // EPA 2024 [K11], Exhibit 4-77
+function showAnchor(meta) {
+  const dollars = value => value.toLocaleString('en-US',{style:'currency',currency:'USD'});
+  byId('cost-visual').textContent = dollars(serviceLineCosts.visual);
+  byId('cost-vacuum').textContent = dollars(serviceLineCosts.vacuum);
+  byId('cost-mechanical').textContent = dollars(serviceLineCosts.mechanical);
+  byId('anchor-probes').textContent = meta.results.find(row => row[0] === 'eig')?.[1] ?? 'Unavailable';
+  byId('truth').hidden = true;
+  byId('anchor').hidden = false;
+  byId('title').textContent = 'The real-world analogue';
+  byId('caption').textContent = 'EPA investigation costs are an analogue; the board result is synthetic.';
+  byId('source').textContent = 'EPA 2024 [K11] / synthetic result';
+  window.scrollTo(0,0);
+}
 async function request(path, options) {
   const response = await fetch(path, {cache:'no-store', ...options});
   if (!response.ok) throw Error('Request failed. Check the board or reload the episode.');
@@ -307,7 +347,7 @@ async function build() {
   const geometry = await request('/world');
   const layout = {};
   let selected = 'peg';
-  main.hidden = byId('truth').hidden = true;
+  main.hidden = byId('truth').hidden = byId('anchor').hidden = true;
   byId('actual').replaceChildren();
   byId('inferred').replaceChildren();
   byId('scores').replaceChildren();
@@ -416,10 +456,20 @@ async function reveal(revision) {
     for(const value of cells) row.insertCell().textContent=value;
   }
   byId('truth').hidden = false;
+  byId('anchor').hidden = true;
   window.box3d?.open(truth,geometry);
   byId('notice').textContent = '';
   byId('challenge').hidden = true;
   byId('again').onclick = () => build().catch(fail);
+  byId('show-anchor').onclick = () => showAnchor(meta);
+  byId('anchor-back').onclick = () => {
+    byId('anchor').hidden = true;
+    byId('truth').hidden = false;
+    byId('title').textContent = 'Box opened';
+    byId('caption').textContent = 'Structural accuracy counts objects placed in the correct position.';
+    byId('source').textContent = meta.challenge ? 'Beat the AI / result' : 'Judge / reveal';
+    window.scrollTo(0,0);
+  };
   byId('title').textContent = 'Box opened';
   byId('caption').textContent = 'Structural accuracy counts objects placed in the correct position.';
   byId('source').textContent = meta.challenge ? 'Beat the AI / result' : 'Judge / reveal';
