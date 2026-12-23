@@ -9,6 +9,18 @@ it works out which worlds could be inside, keeps several when they cannot be tol
 predicts probes it has never run, and notices when the inside changes. Then the box opens and
 the truth is put next to the inference.
 
+**Try the live box:**
+
+```bash
+uv sync
+uv run bbx report-check
+uv run bbx demo --serve --scenario all --seed 0
+```
+
+Open the local address printed by the demo command. The [submission write-up](docs/SUBMISSION.md)
+states the measured claims and their limits; the [generated results](docs/RESULTS.md) are the
+source for its numbers. The team-recorded demo video and its link are still pending R-38.
+
 | | |
 |---|---|
 | Track | World Model |
