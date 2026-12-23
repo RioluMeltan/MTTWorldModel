@@ -9,7 +9,7 @@ import numpy as np
 from .belief import ExactBelief, complete_counterfactual, is_model_invalid, predict_counterfactual
 from .selectors import DecisionStopRule, ExpectedInfoGainSelector
 from .contracts import (
-    ChangeEvent, EpisodeTrace, ParallelSimulator, Probe, ProbeSpace, Selector, SensorConfig,
+    ChangeEvent, EpisodeTrace, Observation, ParallelSimulator, Probe, ProbeSpace, Selector, SensorConfig,
     Simulator, StepRecord, WorldSpec,
 )
 
@@ -24,6 +24,35 @@ def _candidate_belief(grid: np.ndarray, probes: Sequence[Probe]) -> ExactBelief:
         return grid[np.ix_([rows[w] for w in worlds], [cols[a] for a in actions])]
 
     return ExactBelief(ids, predict)
+
+
+def replay_observations(
+    readings: Sequence[tuple[Probe, Observation]],
+    prior: ExactBelief,
+    sensor: SensorConfig | None = None,
+    *,
+    monitor_invalid: bool = True,
+    map_only: bool = False,
+) -> list[dict[str, float]]:
+    """Recreate posterior rows using public predictions and observed readings only.
+
+    This proof path has no simulator or hidden-world argument. It repeats the
+    same invalid-model reset and optional MAP collapse as the episode loop.
+    """
+    sensor = sensor or SensorConfig()
+    belief = prior
+    rows = []
+    for probe, observation in readings:
+        if monitor_invalid and is_model_invalid(belief, probe, observation, sensor):
+            belief = prior
+        belief = belief.update(probe, observation, sensor)
+        if map_only:
+            point = np.full(len(belief.worlds), -np.inf)
+            point[belief.map_index()] = 0.0
+            belief = ExactBelief(belief.worlds, belief.predictor, point)
+        weights = belief.posterior()
+        rows.append({str(i): float(weights[i]) for i in np.flatnonzero(weights)})
+    return rows
 
 
 class SharedEIG:

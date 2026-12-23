@@ -7,7 +7,8 @@ from bbx.contracts import (
 )
 from bbx.family import enumerate_family, sample_family
 from bbx.identify import equivalence_classes
-from bbx.loop import run_episode
+from bbx.loop import _candidate_belief, replay_observations, run_episode
+from bbx.selectors import ExpectedInfoGainSelector
 from bbx.sim import BoardSimulator
 
 
@@ -39,6 +40,18 @@ def test_selector_only_sees_opaque_candidates():
     assert trace.steps[-1].rationale == {"call": 2}
     assert "features" not in trace.to_json()
     assert EpisodeTrace.from_json(trace.to_json()) == trace
+
+
+def test_observations_only_replay_reproduces_episode_posteriors():
+    family = enumerate_family()[:12]
+    sim = BoardSimulator()
+    probes = ProbeSpace().probes()
+    prior = _candidate_belief(sim.simulate_grid(family, probes), probes)
+    trace = run_episode(family[4], sim, ExpectedInfoGainSelector(), family=family,
+                        prior=prior, budget=3, scenario='mini')
+    readings = [(step.probe, step.observation) for step in trace.steps]
+    assert all(not world.features for world in prior.worlds)
+    assert replay_observations(readings, prior) == trace.meta['posteriors']
 
 
 def test_mini_demo(capsys):
@@ -86,6 +99,10 @@ def test_change_and_control_use_the_same_monitor():
     assert changed.detected_at == changed.recovered_at == 5
     assert changed.meta["posteriors"][-1]["1"] >= .9
     assert changed == EpisodeTrace.from_json(changed.to_json())
+    public_prior = _candidate_belief(sim.simulate_grid(candidates, probes), probes)
+    for trace in (control, changed):
+        readings = [(step.probe, step.observation) for step in trace.steps]
+        assert replay_observations(readings, public_prior) == trace.meta['posteriors']
 
 
 def test_parallel_choices_precede_judge_and_use_one_prior():

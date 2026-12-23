@@ -233,6 +233,7 @@ def test_lan_flag_serves_phone_and_projector(monkeypatch):
         assert 'world_index:worldIndex' in phone.split("$('reveal').onclick=")[1]
         assert "fetch('/phone/state'" in projector
         assert '/phone/catalog' not in projector
+        assert 'Observation inbox:</strong> probe → outcome only.' in projector
 
     monkeypatch.setattr('uvicorn.run', check)
     assert main(['demo', '--scenario', 'all', '--serve', '--lan', '--budget', '1']) == 0
