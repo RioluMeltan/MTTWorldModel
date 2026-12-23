@@ -10,14 +10,14 @@ The [ladder](03-LADDER.md) still records S2 and S3 as pending. This audit certif
 check the R-18 inputs and the scope of single-probe advice. The leader and demo operator hold the
 rehearsal evidence. See [Questions](#questions) for decisions.
 
-The 27 entries below include 7 high, 14 medium and 6 low severity items. The 25 disputed
-entries remain with their owners. A13 covers a limited exception and A27 records the link edits.
+The 27 entries below include 7 high, 14 medium and 6 low severity items. The Status column
+records each resolution. A13 covers a limited leader exception; A25 retains a provenance dispute.
 
 ## Findings
 
 Locations use the reviewed commit. Owners identify whom to consult. `disputed` means the audit
-challenges a statement or its evidence and awaits resolution. It implies no reply from an owner.
-`accepted-risk` applies only to the recorded leader exception. `fixed` covers the listed link edits.
+challenges a statement or its evidence; its recorded argument explains the resolution.
+`accepted-risk` applies only to the recorded leader exception. `fixed` cites the resolving commit.
 Antigravity reported twelve groups of findings from a snapshot taken before R-25 landed.
 I checked all twelve groups against this revision and verified the parallel implementation separately.
 
@@ -44,12 +44,21 @@ I checked all twelve groups against this revision and verified the parallel impl
 | A19 | `README.md:15,17,50–59`, `docs/learn/README.md:19`, `bbx/verify.py:12–22`, `tests/test_boot.py:15–16` | The overview abbreviates the ADR path and still reports Stage 2, 74 tests and a changes stub. The learning index still describes stub numbers. Current verification checks nine modules, with zero stubs. Later modules need separate evidence. | medium | fixed f8c4a56 | I | **Found by** Antigravity<br>**Verified by** Codex<br>**Confirmed by** CHEN Qianjin |
 | A20 | `knowledge/CONCEPTS.md:60,65`, `prompts/05-learn-packs.md:12–13`, `docs/08-OPEN-QUESTIONS.md:11`, `docs/10-DOMAIN-OPTIONS.md:28–29`, `bbx/sim.py:174–204,217–223` | The teaching material references a missing `sim.DT` and a fixed 0.01 s step. The simulator advances to events and fills its grid with nested loops. Do not teach the 0.41-bit illustration as a measured value. | medium | fixed f8c4a56 | I, B | **Found by** Antigravity<br>**Verified by** Codex<br>**Confirmed by** CHEN Qianjin |
 | A21 | `docs/03-LADDER.md:73,100,102`, `knowledge/CONCEPTS.md:34`, `knowledge/GLOSSARY.md:15` | Unescaped vertical bars in formulas split table cells. With markdown-it-py table parsing the visible status becomes M, acceptance text and L respectively. The three raw ladder status cells are complete. Escape the formula separators in an owner edit. | medium | fixed f8c4a56 | I | **Found by** Codex<br>**Verified by** Antigravity<br>**Confirmed by** CHEN Qianjin |
-| A22 | `bbx/evals.py:124,251–295`, `bbx/surrogate.py:139–149,213–236`, `bbx/smc.py:64–68` | The learned rows reuse saved metrics, including a machine-dependent speed ratio. The surrogate samples with replacement. The SMC row uses full family size and default zero jitter. Distinguish these settings from fresh benchmarks or scaling tests. | low | disputed | O, G | **Found by** Antigravity<br>**Verified by** Codex<br>**Confirmed by** CHEN Qianjin |
-| A23 | `bbx/surrogate.py:75–77` | The `hidden` property returns (45, 128), the input dimensions of the first two weight matrices. Their output widths and the stored metadata give (128, 64). Forward evaluation does not rely on this property. | low | disputed | O | **Found by** Antigravity<br>**Verified by** Codex<br>**Confirmed by** CHEN Qianjin |
-| A24 | `prompts/02-start-codex-b.md:18,24`, `prompts/01-start-codex-a.md:26`, `.agents/skills/eval-gate/SKILL.md:12`, `prompts/opencode/README.md:40–48` | The physics prompt uses 5 s where R-04 uses 10 s. Starter prompts restrict generated output more narrowly than the general rule. The suggested surrogate flag is unavailable and the run order omits the UI pass. Reconcile the prompt set. | low | disputed | I, G, B | **Found by** Antigravity<br>**Verified by** Codex<br>**Confirmed by** CHEN Qianjin |
-| A25 | `docs/11-ROADMAP.md:12`, `progress/opencode.md:36`, `progress/codex-a.md:1` | The diagram labels both transitions S1. The R-39 log hash `47df1f5` is absent from this main history. The generalist ledger still says inference. Preserve historical entries and add any clarification through their owners. | low | disputed | I, O | **Found by** Antigravity, Codex<br>**Verified by** Codex, Antigravity<br>**Confirmed by** CHEN Qianjin |
+| A22 | `bbx/evals.py:124,251–295`, `bbx/surrogate.py:139–149,213–236`, `bbx/smc.py:64–68` | The learned rows reuse saved metrics, including a machine-dependent speed ratio. The surrogate samples with replacement. The SMC row uses full family size and default zero jitter. Distinguish these settings from fresh benchmarks or scaling tests. | low | fixed 729a338 | O, G | **Found by** Antigravity<br>**Verified by** Codex<br>**Confirmed by** CHEN Qianjin |
+| A23 | `bbx/surrogate.py:75–77` | The `hidden` property returns (45, 128), the input dimensions of the first two weight matrices. Their output widths and the stored metadata give (128, 64). Forward evaluation does not rely on this property. | low | fixed 729a338 | O | **Found by** Antigravity<br>**Verified by** Codex<br>**Confirmed by** CHEN Qianjin |
+| A24 | `prompts/02-start-codex-b.md:18,24`, `prompts/01-start-codex-a.md:26`, `.agents/skills/eval-gate/SKILL.md:12`, `prompts/opencode/README.md:40–48` | The physics prompt uses 5 s where R-04 uses 10 s. Starter prompts restrict generated output more narrowly than the general rule. The suggested surrogate flag is unavailable and the run order omits the UI pass. Reconcile the prompt set. | low | fixed 729a338 | I, G, B | **Found by** Antigravity<br>**Verified by** Codex<br>**Confirmed by** CHEN Qianjin |
+| A25 | `docs/11-ROADMAP.md:12`, `progress/opencode.md:36`, `progress/codex-a.md:1` | The diagram labels both transitions S1. The R-39 log hash `47df1f5` is absent from this main history. The generalist ledger still says inference. Preserve historical entries and add any clarification through their owners. | low | disputed (see A25 resolution context) | I, O | **Found by** Antigravity, Codex<br>**Verified by** Codex, Antigravity<br>**Confirmed by** CHEN Qianjin |
 | A26 | `tests/test_ui.py:85,95,138`, `tests/test_sim.py:128–158` | Three browser-helper tests depend on Node. The grid test checks scalar equality on a subset. Retain the skip count and separate full-family timing when collecting acceptance evidence. All three Node checks ran here. | low | fixed ab6fb17 | G, B | **Found by** Antigravity<br>**Verified by** Codex<br>**Confirmed by** CHEN Qianjin |
-| A27 | `docs/00-BRIEF.md:127,133`, `docs/06-DEMO-90S.md:20` | Linked Q4, the MVP decision and the generated table to their actual files. Link markup only. | low | fixed | A | **Found by** Antigravity, Codex<br>**Verified by** Codex, Antigravity<br>**Confirmed by** CHEN Qianjin |
+| A27 | `docs/00-BRIEF.md:127,133`, `docs/06-DEMO-90S.md:20` | Linked Q4, the MVP decision and the generated table to their actual files. Link markup only. | low | fixed cccdfba | A | **Found by** Antigravity, Codex<br>**Verified by** Codex, Antigravity<br>**Confirmed by** CHEN Qianjin |
+
+**A25 resolution context.** The stage diagram now labels the boot-to-core transition as the R-00
+check and the core-to-hero transition as S1. The old `progress/opencode.md` hash `47df1f5` is a
+historical local reference absent from this main history; current main contains R-39 implementation
+commits `75b5c38` and `ab51c77`. The first line of `progress/codex-a.md` is likewise a historical
+seat label. Both ledgers are append-only, so their original lines remain intact; the current seat map
+is [AGENTS.md](../AGENTS.md) and the current rung owner is in [the ladder](03-LADDER.md). The
+remaining concern is disputed on provenance grounds: those entries describe historical local state,
+while the linked commits and current owner table establish the present state.
 
 > **Owner legend** — Seat codes follow [AGENTS.md](../AGENTS.md).
 >
