@@ -156,3 +156,21 @@ def test_rounded_zero_can_revive_after_an_allowed_observation():
     assert not rule.can_stop(first.posterior(), possible=np.isfinite(first._log_weights))
     revived = first.update(A, Observation(10.0, 1.0, 1.0), sensor)
     assert revived.posterior()[1] == pytest.approx(0.5)
+
+
+def test_a29_real_board_counterexample_never_certifies_rounded_zero():
+    from bbx.family import enumerate_family
+    from bbx.loop import _candidate_belief
+    from bbx.sim import BoardSimulator
+
+    family = enumerate_family()
+    worlds = [family[0], family[120]]
+    sim, probes = BoardSimulator(), ProbeSpace().probes()
+    grid = sim.simulate_grid(worlds, probes)
+    belief, rule = _candidate_belief(grid, probes), DecisionStopRule(grid)
+    first = belief.update(probes[19], sim.run(worlds[0], probes[19]), SensorConfig())
+    assert first.posterior()[1] == 0.0
+    assert rule.action(first.posterior()) == 2
+    assert not rule.can_stop(first.posterior(), possible=np.isfinite(first._log_weights))
+    second = first.update(probes[15], sim.run(worlds[1], probes[15]), SensorConfig())
+    assert rule.action(second.posterior()) == 11
