@@ -125,3 +125,6 @@ DONE R-26 8819e54 129 passed in 56.19s; reproducible browser gate: 3 desktop rev
 COVER R-27 2026-12-23T09:28:03Z owner=G covering=B scope=bbx/ui/**,tests/test_ui.py,docs/06-DEMO-90S.md gate=real-anchor slide with one RESULTS number, K11, analogue/synthetic labels, 90-second demo unchanged.
 CLAIM R-27 2026-12-23T09:28:03Z
 DONE R-27 a43a4ac 130 passed in 130.93s; desktop and 375px browser slide gates exit 0, displayed EIG probes_to_identify 3.74500 from generated N=1000 RESULTS, EPA K11 visual/vacuum/mechanical costs, analogue/synthetic and no-field-accuracy labels, no overflow or console errors; R-26 regression 38.233/59.984/60.002 fps in three cycles, all <90s; report-check and verify OK. Handback covers/R-27.md; human-spoken stage rehearsal unverified.
+NOTE Leader's broad takeover authorization opens Tier 6 R-52 as the next unblocked extra-time rung; Stage 5 remains closed.
+COVER R-52 2026-12-23T09:38:29Z owner=O covering=B scope=bbx/selectors.py,bbx/loop.py,bbx/metrics.py,bbx/evals.py,tests/test_voi.py,docs/RESULTS.md gate=R-52 constructed early-stop/no-premature-stop tests and generated RESULTS metric.
+CLAIM R-52 2026-12-23T09:38:29Z
