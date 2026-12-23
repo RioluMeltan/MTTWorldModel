@@ -10,7 +10,7 @@ probability (e.g. what an average is) and basic physics (speed = distance / time
 Rules for every concept:
 - Define every symbol in words before using it. No acronym unexplained at first use. No "obviously".
 - One worked numeric example using the repo's real numbers (1 320 worlds, log₂ 1320 ≈ 10.4 bits,
-  27 probes, σ = 0.1 / 0.1 / 0.06 from `SensorConfig`, an EIG of 3.57 bits for the first probe on the Demo layout …) — pull numbers from docs/RESULTS.md and the trace
+  27 probes, σ = 0.05 / 0.05 / 0.03 from `SensorConfig`, an EIG of 3.57 bits for the first probe on the Demo layout …) — pull numbers from docs/RESULTS.md and the trace
   where one exists; never invent a number.
 - Three self-test questions with short answers at the end of each concept.
 - ≤ 8 pages per pack; one table of contents at the top; one "must be able to answer without notes"

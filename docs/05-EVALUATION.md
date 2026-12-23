@@ -45,7 +45,7 @@ are what makes claim C2 more than a posterior-matching exercise.
 separately and the interval is the posterior predictive one, which includes sensor noise while the
 held-out target is noiseless (`bbx/belief.py` — the predictive mean and the 90 % interval). `ece`
 compares one world's MAP confidence — `max_i w_i`, a single-world quantity — with the binary event
-"MAP lies in the true equivalence class"; a correct tie can therefore look over-confident. The
+"MAP lies in the true equivalence class"; a correct two-way tie with confidence 0.5 and hit 1 therefore looks underconfident by 0.5. The
 column names are `cf_rmse_x` and `cf_rmse_speed` (not `counterfactual_rmse`), and change metrics are
 `detected_rate / change_latency / recovery_probes / false_alarm_rate`.
 
