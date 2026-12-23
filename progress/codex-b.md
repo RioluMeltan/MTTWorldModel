@@ -141,3 +141,6 @@ BLOCKED R-62 waiting on R-42 (parking; closed stage, no cost table).
 NOTE Leader's broad peer-work authorization opens independent Tier 6 R-64 after R-60 while R-52 evaluation continues.
 COVER R-64 2026-12-23T11:42:47Z owner=G covering=B scope=bbx/cli.py,tests/test_reproduce.py,README.md gate=bbx reproduce reruns all report metrics and byte-diffs generated RESULTS.
 CLAIM R-64 2026-12-23T11:42:47Z
+NOTE Leader's broad peer-work authorization opens R-65 while R-52/R-64 long report gates remain active; the R-65 code and doc slice is independent.
+COVER R-65 2026-12-23T11:47:47Z owner=G/I covering=B scope=bbx/loop.py,bbx/ui/projector.html,tests/test_loop.py,tests/test_ui.py,docs/04-ARCHITECTURE.md gate=observations-only posterior replay, projector inbox, no-leak documentation.
+CLAIM R-65 2026-12-23T11:47:47Z

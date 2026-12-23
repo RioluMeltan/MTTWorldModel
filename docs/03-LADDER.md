@@ -1,9 +1,10 @@
 # 03 · The ladder — the work queue
 
 **STATE (the first thing a seat reads; any seat may update it only per the rule below):**
-`STAGE 4 open by leader for R-23–R-27 and R-45 (auditor); B covering remaining peer rungs by leader call (23 Dec); Tier 6 R-52 and R-64 open by leader takeover call; R-56 and R-60 complete; R-46, R-50 and R-67 complete (23 Dec) · gate passed: S1, S3 (21 Dec, integrator-verified) · S2: leader-overridden; a live 3× rehearsal not evidenced (the demo video moved to R-38 — the team records it) · last evidence: progress/deepseek.md`
+`STAGE 4 open by leader for R-23–R-27 and R-45 (auditor); B covering remaining peer rungs by leader call (23 Dec); Tier 6 R-52, R-64 and R-65 open by leader takeover call; R-56 and R-60 complete; R-46, R-50 and R-67 complete (23 Dec) · gate passed: S1, S3 (21 Dec, integrator-verified) · S2: leader-overridden; a live 3× rehearsal not evidenced (the demo video moved to R-38 — the team records it) · last evidence: progress/deepseek.md`
 
 **COVERS (temporary covers — the covering seat adds a line, the returning owner removes it; docs/07 §Cover, handback in covers/<RUNG>.md):**
+R-65 · owner G · covered by B since 2026-12-23T11:47:47Z by leader call · scope bbx/loop.py, bbx/ui/projector.html, tests/test_loop.py, tests/test_ui.py, docs/04-ARCHITECTURE.md · back-to-owner: observations-only replay and no-leak pack.
 R-64 · owner G · covered by B since 2026-12-23T11:42:47Z by leader call · scope bbx/cli.py, tests/test_reproduce.py, README.md · back-to-owner: full report regeneration and byte diff.
 R-60 · owner G · covered by B since 2026-12-23T11:36:19Z by leader call · scope bbx/ui/index.html, tests/test_ui.py, tests/browser_r60.cjs · back-to-owner: one cost constant, analogue label, unchanged demo.
 R-56 · owner G · covered by B since 2026-12-23T11:28:38Z by leader call · scope bbx/ui/**, bbx/cli.py, tests/test_ui.py, README.md · back-to-owner: LAN phone builder and no-world-before-reveal test.
@@ -150,7 +151,7 @@ the leader opens a rung; sizes and seats are proposals. The optional ideas stay 
 | R-60 | **cost ladder beside the EIG bars** — the EPA numbers (visual $40.50 · vacuum $371.81 · mechanical $1,490) next to the information bars | G | R-08, R-19 | every numeral comes from one constant table; the word "analogue" is on screen; the 90 s run is unchanged | S | [x] (cover G) |
 | R-62 | **VOI in dollars** — the EPA costs on R-19's arithmetic; expected cost to the right dig decision | O+G | R-42, R-19 | with the R-42 cost table, a RESULTS row gives expected cost to the right decision for eig vs random; quoted in Brief §The economic frame with [K11] | M | [ ] |
 | R-64 | **`bbx reproduce`** — one command re-derives every RESULTS number and diffs the file | G | R-20 | `uv run bbx reproduce` re-runs `bbx eval --all` into a temp file and diffs it with docs/RESULTS.md; exit 0 when identical, non-zero when one byte is edited; documented in README | S | [~] (cover G) |
-| R-65 | **blindness proof pack** — observations-only replay + an "observation inbox" line on the projector + one doc section citing the no-leak tests | G | R-09, R-14 | an observations-only replay reproduces the posterior; the inbox shows only probe→outcome; a doc section a judge can read names the no-leak tests | S | [ ] |
+| R-65 | **blindness proof pack** — observations-only replay + an "observation inbox" line on the projector + one doc section citing the no-leak tests | G | R-09, R-14 | an observations-only replay reproduces the posterior; the inbox shows only probe→outcome; a doc section a judge can read names the no-leak tests | S | [~] (cover G) |
 | R-67 | **work the auditor's disputed findings** — every finding in `docs/AUDIT.md` gets a resolution; the split by the audit's Owner column is `docs/AUDIT-TRIAGE.md` (B's slice = A20, A24, A26) | all (I coordinates) | R-45 | each of the 27 findings has a line: fixed (commit) / disputed (argument) / accepted-risk (leader only); start with the 7 high (A01–A07) | M–L | [x] (cover O/G/I) |
 
 ## The final rung
