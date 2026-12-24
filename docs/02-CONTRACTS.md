@@ -34,8 +34,9 @@ integrator lands it on `main` first, then you rebase.
 | `Observation` | what the sensor returns: exit_x, exit_speed, flight_time, timeout | `exit_x exit_speed flight_time timeout` |
 
 And the support objects: `ProbeSpace` (the 27 allowed probes, defines what the judge can ask),
-`SensorConfig` (noise σ per channel + which channels are observed; `corrupt()` is the only noise
-model), `Selection` (chosen probe + rationale dict), `StepRecord`, `EpisodeTrace` (the only thing
+`ProbeCostTable` (optional R-42 heterogeneous probe-cost map aligned with `ProbeSpace().probes()`;
+empty = uniform cost 1.0), `SensorConfig` (noise σ per channel + which channels are observed;
+`corrupt()` is the only noise model), `Selection` (chosen probe + rationale dict), `StepRecord`, `EpisodeTrace` (the only thing
 the UI/evaluator reads), `ChangeEvent`, and `GridSpec` (documents the predictor array shape).
 
 | Protocol | Method(s) | Implemented by |

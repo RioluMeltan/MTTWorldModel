@@ -163,6 +163,48 @@ class ProbeSpace:
         return board.width * (entry + 0.5) / self.n_entries
 
 
+@dataclass(frozen=True)
+class ProbeCostTable:
+    """Optional heterogeneous probe-cost map aligned with ProbeSpace().probes() (R-42).
+
+    An empty `costs` tuple means uniform unit cost 1.0. Nonempty costs must be
+    positive finite numbers and are interpreted in `currency`.
+    """
+
+    costs: tuple[float, ...] = ()
+    currency: str = "unit"
+    source: str = ""
+
+    def __post_init__(self) -> None:
+        parsed = []
+        for value in self.costs:
+            try:
+                cost = float(value)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("probe costs must be numbers") from exc
+            if not math.isfinite(cost) or cost <= 0.0:
+                raise ValueError("probe costs must be positive finite numbers")
+            parsed.append(cost)
+        object.__setattr__(self, "costs", tuple(parsed))
+
+    def cost(self, probe: Probe, space: ProbeSpace | None = None) -> float:
+        if not self.costs:
+            return 1.0
+        space = space or ProbeSpace()
+        if len(self.costs) != len(space):
+            raise ValueError(f"cost table length {len(self.costs)} != probe space {len(space)}")
+        return float(self.costs[space.index(probe)])
+
+    def costs_for(self, probes: Sequence[Probe], space: ProbeSpace | None = None) -> np.ndarray:
+        probe_list = list(probes)
+        if not self.costs:
+            return np.ones(len(probe_list), dtype=np.float64)
+        space = space or ProbeSpace()
+        if len(self.costs) != len(space):
+            raise ValueError(f"cost table length {len(self.costs)} != probe space {len(space)}")
+        return np.array([self.cost(probe, space) for probe in probe_list], dtype=np.float64)
+
+
 # ----------------------------------------------------------------------- observation
 @dataclass(frozen=True)
 class Observation:

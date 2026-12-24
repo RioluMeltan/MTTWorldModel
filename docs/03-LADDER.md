@@ -142,7 +142,7 @@ the leader opens a rung; sizes and seats are proposals. The optional ideas stay 
 | R-52 | **decision-driven stop rule** — define an action + utility; stop when no allowed probe can change the action (closes audit A09) | O | R-05, R-19 | a test shows the early stop on a constructed case and no stop while an action can still change; `probes_to_decision` reported in RESULTS | M | [x] (cover O) |
 | R-56 | **phone-as-the-box** — the judge's phone holds the world; the projector app receives only probe outcomes | G | R-09, R-14 | a LAN page a judge opens on a phone can build + seal a board; a test asserts the projector app never receives the world before reveal; a same-screen fallback is documented | M | [x] (cover G) |
 | R-60 | **cost ladder beside the EIG bars** — the EPA numbers (visual $40.50 · vacuum $371.81 · mechanical $1,490) next to the information bars | G | R-08, R-19 | every numeral comes from one constant table; the word "analogue" is on screen; the 90 s run is unchanged | S | [x] (cover G) |
-| R-62 | **VOI in dollars** — the EPA costs on R-19's arithmetic; expected cost to the right dig decision | O+G | R-42, R-19 | with the R-42 cost table, a RESULTS row gives expected cost to the right decision for eig vs random; quoted in Brief §The economic frame with [K11] | M | [~] |
+| R-62 | **VOI in dollars** — the EPA costs on R-19's arithmetic; expected cost to the right dig decision | O+G | R-42, R-19 | with the R-42 cost table, a RESULTS row gives expected cost to the right decision for eig vs random; quoted in Brief §The economic frame with [K11] | M | [x] |
 | R-64 | **`bbx reproduce`** — one command re-derives every RESULTS number and diffs the file | G | R-20 | `uv run bbx reproduce` re-runs `bbx eval --all` into a temp file and diffs it with docs/RESULTS.md; exit 0 when identical, non-zero when one byte is edited; documented in README | S | [x] (cover G) |
 | R-65 | **blindness proof pack** — observations-only replay + an "observation inbox" line on the projector + one doc section citing the no-leak tests | G | R-09, R-14 | an observations-only replay reproduces the posterior; the inbox shows only probe→outcome; a doc section a judge can read names the no-leak tests | S | [x] (cover G) |
 | R-67 | **work the auditor's disputed findings** — every finding in `docs/AUDIT.md` gets a resolution; the split by the audit's Owner column is `docs/AUDIT-TRIAGE.md` (B's slice = A20, A24, A26) | all (I coordinates) | R-45 | each of the 27 findings has a line: fixed (commit) / disputed (argument) / accepted-risk (leader only); start with the 7 high (A01–A07) | M–L | [x] (cover O/G/I) |
@@ -167,8 +167,9 @@ line, and the integrator places it into a tier or leaves it here. Ideas not in a
 - **R-41 — destructive probe**: a probe that changes the hidden world as it measures (a cousin of the
   change beat). Needs a contract change (probe → world perturbation) → ADR first. Future work.
 - **R-42 — heterogeneous probe costs**: a probe-cost field/table (`Probe.cost` or a cost map) so the
-  cost-aware selector is visible in the demo ("$40 vs $1,490 — which do you pay for?"). Contract
-  change → ADR; a January decision, not before the MVP.
+  cost-aware selector is visible in the demo ("$40 vs $1,490 — which do you pay for?"). **Implemented
+  24 Dec by leader authorization:** ADR-0010 + `ProbeCostTable` in `bbx/contracts.py` +
+  `bbx/costs.py` EPA table; R-62 consumes it.
 - **R-43 — passive experiments** (OSIRIS-REx): use observations that occur naturally between probes —
   sometimes the environment is already running experiments for us. Future work.
 - **R-44 — the information-cost research agenda** (12 problems, six kinds of unknowability, five

@@ -55,7 +55,11 @@ distinct class with mathematical posterior support favors that same launch, even
 floating-point weight rounds to zero. This is a conservative certificate:
 no allowed probe can change the action. The generated seed-0, N=1000, B=8 board report gives
 `probes_to_decision = 9.00000` (unresolved score B+1), so this strict certificate shows no
-early decision stop or decision-probe savings in that run. C3 is its sharpest form: *no available probe can resolve the surviving class; an added measurement may split it* — a statement about the value of a measurement we do not own yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
+early decision stop or decision-probe savings in that run. With the R-42 EPA-analogue cost
+table (`entry 0/1/2 = $40.50 / $371.81 / $1,490` per pipe [K11]), the generated N=30, B=8,
+seed=0 cost evaluation gives expected cost to the right decision of **$2,390.98** for
+`eig_per_cost` versus **$4,317.39** for random (`docs/RESULTS.md` §cost / value of information;
+right-decision rate 1.00 vs 0.40). C3 is its sharpest form: *no available probe can resolve the surviving class; an added measurement may split it* — a statement about the value of a measurement we do not own yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
 is digested in `knowledge/INFORMATION-COST.md` — a post-hackathon research agenda, not a rung.
 
 **The anchor we quote — underground service-line surveys** (leader decision, 22 Dec 2026): EPA 2024

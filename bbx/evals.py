@@ -13,12 +13,13 @@ from .amortized import default_amortized
 from .belief import ExactBelief, complete_counterfactual, predict_counterfactual
 from .changes import make_change
 from .contracts import ProbeSpace, Selection
+from .costs import EPA_COST_TABLE
 from .family import FamilyConfig, enumerate_family, oracle_results_section, sample_family
 from .identify import equivalence_classes
 from .loop import SharedEIG, _candidate_belief, run_episode
 from .metrics import change_latency, episode_metrics, expected_calibration_error, probes_to_decision
 from .resistors import ResistorSimulator, networks
-from .selectors import DecisionStopRule, MaxDisagreementSelector, RandomSelector
+from .selectors import DecisionStopRule, ExpectedInfoGainPerCostSelector, MaxDisagreementSelector, RandomSelector
 from .sim import BoardSimulator
 from .smc import ParticleBelief
 from .surrogate import default_surrogate
@@ -59,6 +60,97 @@ class _PerCostSharedEIG:
             "cost": 1.0,
             "info_per_cost": info,
         })
+
+
+class _SharedCostEIG:
+    """Cost-aware EIG with the same first-decision cache as SharedEIG."""
+
+    name = "eig_per_cost"
+
+    def __init__(self, prior, cost_table):
+        self.prior = prior
+        self.first = None
+        self.selector = ExpectedInfoGainPerCostSelector(cost=cost_table.cost)
+
+    def select(self, belief, probes, sensor, predictor):
+        if belief is self.prior:
+            if self.first is None:
+                self.first = self.selector.select(belief, probes, sensor, predictor)
+            return self.first
+        weights = belief.posterior()
+        active = np.flatnonzero(weights)
+        view = ExactBelief([belief.worlds[i] for i in active], predictor, np.log(weights[active]))
+        return self.selector.select(view, probes, sensor, predictor)
+
+
+def _cost_evaluation(n_worlds, budget, seed, family, sim, probes, prior, classes):
+    """Expected EPA-analogue probe cost to reach 0.9 mass on the true class."""
+    cost_n = min(30, n_worlds)
+    hidden_worlds = sample_family(cost_n, rng=np.random.default_rng((seed, 99)))
+    results = {}
+    shared_eig = _SharedCostEIG(prior, EPA_COST_TABLE)
+    for name in ("eig_per_cost", "random"):
+        costs = []
+        solved = []
+        for i, hidden in enumerate(hidden_worlds):
+            selector = (
+                shared_eig if name == "eig_per_cost"
+                else RandomSelector(int(np.random.SeedSequence((seed, i, 1)).generate_state(1)[0]))
+            )
+            trace = run_episode(
+                hidden, sim, selector, family=family, prior=prior,
+                budget=budget, seed=seed, episode_index=i, scenario="eval",
+            )
+            true_class = classes[hidden]
+            total = 0.0
+            reached = False
+            for step, row in zip(trace.steps, trace.meta["posteriors"], strict=True):
+                total += EPA_COST_TABLE.cost(step.probe)
+                mass = sum(row.get(str(j), 0.0) for j in true_class)
+                if mass >= 0.9:
+                    reached = True
+                    break
+            costs.append(total)
+            solved.append(reached)
+        results[name] = {
+            "expected_cost_to_decision_usd": float(np.mean(costs)) if costs else 0.0,
+            "right_decision_rate": float(np.mean(solved)) if solved else 0.0,
+        }
+    results["n_worlds"] = cost_n
+    return results
+
+
+def _cost_lines(n_worlds, budget, seed, mean_decision, cost_eval):
+    lines = [
+        "## cost / value of information",
+        "",
+        "Selector `eig_per_cost` uses the R-42 EPA-analogue probe cost map (entry 0 visual "
+        "$40.50, entry 1 vacuum $371.81, entry 2 mechanical $1,490 per pipe [K11]); the "
+        "anchor arithmetic is `net VOI = E[decision improvement] - acquisition cost`. The "
+        "decision action is the launch with highest posterior-expected exit speed (timeout "
+        "utility 0). A stop is certified only when every observationally distinct "
+        "finite-prior class favors that action; any allowed probe observation can then "
+        "only reweight those classes. Unresolved episodes count as B+1; a prior stop "
+        "counts as 0. The reported `probes_to_decision` uses this rule, not the earlier "
+        "MAP-confidence proxy.",
+        "",
+        "| cost metric | value |",
+        "|---|---|",
+        f"| probes_to_decision | {mean_decision:.5f} |",
+        "",
+        f"Cost evaluation (R-62): N={cost_eval['n_worlds']} worlds, B={budget}, seed={seed}; "
+        "right decision is posterior mass >= 0.90 on the true equivalence class, and an "
+        "unresolved episode is charged the cost it actually spent through the budget.",
+        "",
+        "| cost selector | expected_cost_to_decision_usd | right_decision_rate |",
+        "|---|---|---|",
+        f"| cost/eig_per_cost | {cost_eval['eig_per_cost']['expected_cost_to_decision_usd']:.5f} | "
+        f"{cost_eval['eig_per_cost']['right_decision_rate']:.5f} |",
+        f"| cost/random | {cost_eval['random']['expected_cost_to_decision_usd']:.5f} | "
+        f"{cost_eval['random']['right_decision_rate']:.5f} |",
+        "",
+    ]
+    return lines
 
 
 def held_out(traces, probes, rng):
@@ -208,8 +300,10 @@ def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
             lines.extend(["All methods reached the true terminal class on the first probe "
                           "in every episode. This run cannot establish a probe-count advantage.", ""])
         return "\n".join(lines)
+    cost_eval = _cost_evaluation(n_worlds, budget, seed, family, sim, probes, prior, classes)
     return _board_report(lines, rate, change_at, change_latencies, change_recovered,
-                         change_detected, false_alarms, all_models, decision_steps)
+                         change_detected, false_alarms, all_models, decision_steps,
+                         n_worlds, budget, seed, cost_eval)
 
 
 def _board_header(n_worlds, budget, seed, family):
@@ -225,7 +319,8 @@ def _board_header(n_worlds, budget, seed, family):
 
 
 def _board_report(lines, rate, change_at, change_latencies, change_recovered,
-                  change_detected, false_alarms, all_models, decision_steps=()):
+                  change_detected, false_alarms, all_models, decision_steps=(),
+                  n_worlds=0, budget=0, seed=0, cost_eval=None):
     mean_latency = (
         f"{float(np.mean(change_latencies)):.5f}" if change_latencies else "—"
     )
@@ -280,23 +375,13 @@ def _board_report(lines, rate, change_at, change_latencies, change_recovered,
     amortized = default_amortized()
     am = amortized.metadata
     mean_decision = float(np.mean(decision_steps)) if decision_steps else float("nan")
-    lines.extend([
-        "## cost / value of information",
-        "",
-        "Selector `eig_per_cost` uses uniform probe cost 1.0 because the frozen contract has no",
-        "probe-cost field (heterogeneous costs are parked as R-42); the anchor arithmetic is",
-        "`net VOI = E[decision improvement] - acquisition cost`. The decision action is the",
-        "launch with highest posterior-expected exit speed (timeout utility 0). A stop is",
-        "certified only when every observationally distinct finite-prior class favors",
-        "that action; any allowed probe observation can then only reweight those classes.",
-        "Unresolved episodes count as B+1; a prior stop counts as 0. The reported",
-        "`probes_to_decision` uses this rule, not the earlier MAP-confidence proxy.",
-        "",
-        "| cost metric | value |",
-        "|---|---|",
-        f"| probes_to_decision | {mean_decision:.5f} |",
-        "",
-    ])
+    if cost_eval is None:
+        cost_eval = {
+            "n_worlds": min(30, n_worlds),
+            "eig_per_cost": {"expected_cost_to_decision_usd": 0.0, "right_decision_rate": 0.0},
+            "random": {"expected_cost_to_decision_usd": 0.0, "right_decision_rate": 0.0},
+        }
+    lines.extend(_cost_lines(n_worlds, budget, seed, mean_decision, cost_eval))
     lines.extend([
         "## amortised posterior",
         "",
@@ -434,3 +519,38 @@ def check_report(brief: Path, results: Path) -> None:
         _compare("C4", _numbers(cell), [change[name] for name in labels])
     except (KeyError, IndexError, ArithmeticError) as exc:
         raise ValueError(f"missing or malformed evidence: {exc}") from exc
+
+
+def _standalone_cost_eval(n_worlds, budget, seed):
+    family = enumerate_family()
+    sim = BoardSimulator()
+    probes = ProbeSpace().probes()
+    grid = sim.simulate_grid(family, probes)
+    prior = _candidate_belief(grid, probes)
+    groups = equivalence_classes(prior.worlds, probes, prior.predictor)
+    classes = {family[i]: group for group in groups for i in group}
+    return _cost_evaluation(n_worlds, budget, seed, family, sim, probes, prior, classes)
+
+
+def refresh_cost_report(
+    path: str | Path = "docs/RESULTS.md",
+    n_worlds: int = 1000, budget: int = 8, seed: int = 0,
+) -> str:
+    """Regenerate just the R-62 cost rows in an already signed report, then re-sign."""
+    path = Path(path)
+    text = path.read_text(encoding="utf8")
+    body, marker, footer = text.rpartition("\n<!-- sha256: ")
+    if not marker or footer.strip() != sha256(body.encode()).hexdigest() + " -->":
+        raise ValueError("results changed or unsigned, regenerate with bbx eval --all")
+    rows = _rows(body)
+    mean_decision = float(rows["probes_to_decision"][0])
+    cost_eval = _standalone_cost_eval(n_worlds, budget, seed)
+    replacement = "\n".join(_cost_lines(n_worlds, budget, seed, mean_decision, cost_eval))
+    start = body.index("## cost / value of information\n")
+    next_marker = body.find("\n## ", start + len("## cost / value of information\n"))
+    if next_marker == -1:
+        next_marker = len(body)
+    new_body = body[:start] + replacement + body[next_marker:]
+    new_text = new_body + f"\n<!-- sha256: {sha256(new_body.encode()).hexdigest()} -->\n"
+    path.write_text(new_text, encoding="utf8")
+    return new_text

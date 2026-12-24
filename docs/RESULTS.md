@@ -45,18 +45,18 @@ Surrogate values below come from saved model metadata, not a fresh benchmark in 
 
 ## cost / value of information
 
-Selector `eig_per_cost` uses uniform probe cost 1.0 because the frozen contract has no
-probe-cost field (heterogeneous costs are parked as R-42); the anchor arithmetic is
-`net VOI = E[decision improvement] - acquisition cost`. The decision action is the
-launch with highest posterior-expected exit speed (timeout utility 0). A stop is
-certified only when every observationally distinct finite-prior class favors
-that action; any allowed probe observation can then only reweight those classes.
-Unresolved episodes count as B+1; a prior stop counts as 0. The reported
-`probes_to_decision` uses this rule, not the earlier MAP-confidence proxy.
+Selector `eig_per_cost` uses the R-42 EPA-analogue probe cost map (entry 0 visual $40.50, entry 1 vacuum $371.81, entry 2 mechanical $1,490 per pipe [K11]); the anchor arithmetic is `net VOI = E[decision improvement] - acquisition cost`. The decision action is the launch with highest posterior-expected exit speed (timeout utility 0). A stop is certified only when every observationally distinct finite-prior class favors that action; any allowed probe observation can then only reweight those classes. Unresolved episodes count as B+1; a prior stop counts as 0. The reported `probes_to_decision` uses this rule, not the earlier MAP-confidence proxy.
 
 | cost metric | value |
 |---|---|
 | probes_to_decision | 9.00000 |
+
+Cost evaluation (R-62): N=30 worlds, B=8, seed=0; right decision is posterior mass >= 0.90 on the true equivalence class, and an unresolved episode is charged the cost it actually spent through the budget.
+
+| cost selector | expected_cost_to_decision_usd | right_decision_rate |
+|---|---|---|
+| cost/eig_per_cost | 2390.97600 | 1.00000 |
+| cost/random | 4317.39467 | 0.40000 |
 
 ## amortised posterior
 
@@ -104,4 +104,4 @@ Offline, uniform prior over a seeded sample of the public board family. The sear
 |---|---|---|---|---|---|
 | 0 | 60 | 3 | 2.366667 | 2.216667 | 6.7669 |
 | 1 | 60 | 3 | 2.200000 | 2.183333 | 0.7634 |
-<!-- sha256: df31b55420f004a9ee5f24063083bad58a32bf908870f9fe481afbed8cd599db -->
+<!-- sha256: 703e8e17995112863cb3e1bee541374d5917492b6b1d80d39c3e69cbdb05d097 -->

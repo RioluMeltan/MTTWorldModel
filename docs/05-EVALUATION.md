@@ -38,6 +38,7 @@ Everything here is a definition. Definitions are frozen: changing one is a contr
 | `recovery_probes` ↓ | probes after the flag until posterior mass on the new class ≥ 0.9 |
 | `false_alarm_rate` ↓ | fraction of control episodes (no change) where the agent flags invalid |
 | `probes_to_decision` | R-52: first step when every mathematically possible observational equivalence class favors the same launch by expected exit-speed utility (timeout = 0). A rounded floating-point posterior zero does not exclude a class. This certifies that no allowed probe can change the action; prior stop = 0, unresolved = B + 1. It replaces R-19's MAP-confidence proxy. |
+| `expected_cost_to_decision_usd` | R-62: mean cumulative R-42 EPA-analogue probe cost to reach posterior mass >= 0.90 on the true equivalence class over N<=30 worlds, B probes, seed 0; unresolved episodes are charged the cost actually spent. Entry 0/1/2 map to $40.50/$371.81/$1,490 per pipe [K11]. |
 
 `cf_rmse_*` and `cf_coverage` are the operational meaning of "predicts an unseen intervention". They
 are what makes claim C2 more than a posterior-matching exercise.
