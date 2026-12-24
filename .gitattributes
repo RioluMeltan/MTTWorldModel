@@ -1,0 +1,2 @@
+# Keep the signed release report identical in Windows and Unix checkouts.
+docs/RESULTS.md text eol=lf

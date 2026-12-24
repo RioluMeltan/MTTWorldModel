@@ -4,6 +4,20 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from bbx.cli import main
+from bbx.evals import run_eval
+
+
+def test_real_regeneration_uses_canonical_bytes_and_rejects_crlf(tmp_path, capsys):
+    published = tmp_path / "RESULTS.md"
+    report = run_eval(1, 1, 0, published, all_models=True)
+    assert published.read_bytes() == report.encode("utf8")
+    assert b"\r" not in published.read_bytes()
+    assert main(["reproduce", "--results", str(published)]) == 0
+    assert "reproduce OK" in capsys.readouterr().out
+
+    published.write_bytes(report.encode("utf8").replace(b"\n", b"\r\n"))
+    assert main(["reproduce", "--results", str(published)]) == 1
+    assert "differs from regenerated" in capsys.readouterr().err
 
 
 def test_reproduce_reruns_all_and_detects_one_byte_edit(tmp_path, monkeypatch, capsys):

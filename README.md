@@ -69,6 +69,8 @@ uv run bbx reproduce    # rerun the published seed/N/budget with --all; byte-dif
 `bbx reproduce` reads the protocol from `docs/RESULTS.md`, runs `bbx eval --all` into a
 temporary file, and exits nonzero if any byte differs. The published run is lengthy on a
 laptop. For a smaller local check, generate a scratch report and pass `--results <path>`.
+Reports are written as UTF-8 with LF line endings on every platform; Git preserves LF
+for `docs/RESULTS.md`. The byte comparison also rejects a file converted to CRLF.
 
 ### Judge phone and projector
 

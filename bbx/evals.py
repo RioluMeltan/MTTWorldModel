@@ -352,7 +352,9 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
     report = report.rstrip() + "\n\n" + oracle_results_section()
     report += f"\n<!-- sha256: {sha256(report.encode()).hexdigest()} -->\n"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(report, encoding="utf8")
+    # The signed report is a byte-level release artifact. Bypass platform text
+    # newline conversion so Windows and Unix generate the same UTF-8/LF bytes.
+    path.write_bytes(report.encode("utf8"))
     return report
 
 
