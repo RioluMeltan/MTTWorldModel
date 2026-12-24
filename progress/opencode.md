@@ -55,3 +55,5 @@ ACK COVER R-52 (B, 78072f1) - verified tests/test_voi.py 6 passed, bbx report-ch
 ACK COVER R-26 (B, 2bdbc61) - verified browser_r26 1280 normal (88.98/115.89/164.69 fps, errors []) and 375 reduce (1 frame, no overflow, errors []), full pytest 144 passed, verify 0 stubs; removed R-26 COVERS line. Human-spoken rehearsal unverified.
 CLAIM R-62 2026-12-24T02:02:34Z
 NOTE R-42/R-62 opened under leader authorization: heterogeneous EPA cost map (ADR-0010) + expected-cost-to-decision evaluation for eig_per_cost vs random; generated REPORT row and Brief quote.
+NOTE R-62: R-42 ProbeCostTable in contracts + bbx/costs.py EPA entry map ($40.50/$371.81/$1,490 [K11]); generated cost section rows cost/eig_per_cost=2390.97600 USD (rate 1.00) vs cost/random=4317.39467 USD (rate 0.40); Brief economic frame updated; report-check OK.
+DONE R-62 2026-12-24T02:07:33Z 1513b68 pytest -q 147 passed
