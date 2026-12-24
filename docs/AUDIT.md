@@ -1,15 +1,15 @@
 # BLACK BOX · R-45 independent audit
 
-**23 Dec 2026 HKT** · Seat A · [Review commit `fb67788`](https://github.com/RioluMeltan/MTTWorldModel/commit/fb677885f67620264f4ccb852926929d0bf8474c) · [Questions](#questions) · [Sign-off](#sign-off)
+**24 Dec 2026 HKT · Seat A · Confirmed by CHEN Qianjin**
 
-**The auditor recommended deferring release sign-off at the reviewed commit.** The original
-review found a prior-definition decision score and a reversible stop certificate. B later
-corrected the certificate and regenerated the signed report in `11718ac`; `bbx report-check`
-passed and `probes_to_decision` is 9.00000 (the unresolved score), so the new result shows no
-exact early-stop savings. Independent review of these later fixes and the team video remain open.
-The [ladder](03-LADDER.md) records S1 and S3 as passed and S2 as a leader override.
+[Audited program `9d2f344`](https://github.com/RioluMeltan/MTTWorldModel/commit/9d2f34416f197d63d10408d81f560da0d2579638) · [Signed baseline `910bf91`](https://github.com/RioluMeltan/MTTWorldModel/blob/910bf913f7b91c33caffbe0e215bad73eb617dcf/docs/AUDIT.md) · [Questions](#questions) · [Sign-off](#sign-off)
 
-| Scope | Result |
+**Recommendation — defer release approval.** The four evidence rows and the scripted
+demo numbers agree with the seed-0 checks. The strict decision rule yields no early
+savings. Before freeze, reconcile the release commands and Windows regeneration,
+separate owner updates from audit approval, and obtain the outstanding human evidence.
+
+| Scope | Independent assessment |
 |---|---|
 | Original 27 at the auditor's reviewed commit | **9 verified fixes** · 11 partial · 5 failed · 2 unverified |
 | New A28–A36 | **9 findings** · 2 high · 5 medium · 2 low |
@@ -18,423 +18,421 @@ The [ladder](03-LADDER.md) records S1 and S3 as passed and S2 as a leader overri
 
 ## Findings
 
-[High](#high-8) · [Medium](#medium-16) · [Low](#low-3) · [Verified fixes](#verified-fixes-9)
+[High](#high-5) · [Medium](#medium-9) · [Low](#low-4) · [Verified fixes](#verified-fixes-26) · [Unverified findings](#unverified-findings)
 
-Select a source to open the reviewed lines or a commit to see the change.
+Each source opens the **audited snapshot**, including the incoming report cited in A37.
+The bold verdict is Codex’s assessment after checking the evidence.
+**AG** gives Antigravity’s independent first-pass result or identifies a new finding it raised.
+A **PASS** closes the stated issue. **PARTIAL** identifies a remaining gap. **FAIL** records
+a failed check or a contradiction. **UNVERIFIED** means that evidence is unavailable.
+Only A13 carries a leader decision. CHEN Qianjin reviewed all 44 findings and confirmed
+the status recorded for each one. Open findings still require follow-up.
 
-All audit timestamps use Hong Kong time (HKT).
+All audit times are **Hong Kong time (UTC+8)**, December 2026. Discovery times are upper
+bounds to the minute from the review records. Changed by gives the Git author and
+commit time of the substantive change or evidence. A dash means no applicable repair
+was identified. A linked commit on an open row records progress only.
 
-- **Found by** names the finder. Discovery times are upper bounds based on the available records.
-  On 22 Dec, the first review arrived at 19:43 and A21 first appeared in a commit at 20:05.
-  On 23 Dec, the second review arrived at 18:42 and the A36 replay result was recorded at 18:51.
-  A35 was mentioned in the first review and received its own ID today. Exact first-observation
-  times were unavailable.
-- **Changed by** gives the Git author and commit time of the substantive edit under review, to the
-  minute. A26 is an evidence entry. A dash means no applicable change or verification was recorded.
-- **Review** lists the technical result, reviewers and any handback acknowledgement (ACK).
-  Codex tested the checkout and Antigravity inspected the earlier read-only snapshot.
-  A partial result leaves a specific gap. A failed check contradicts the stated resolution.
-  [Unverified](#unverified-findings) means evidence is missing. A dash means no repair was verified.
-- **Final reviewer** names the person who confirmed each finding and its status on 23 Dec.
-  Open findings still require follow-up by their owners.
+### High (5)
 
-### High (8)
-
-| ID | Finding · file:line | Severity | Owner | Found by · HKT | Status · change | Changed by · HKT | Review | Final reviewer |
+| ID | Finding and source | Severity | Owner | Found by · HKT | Status and change | Changed by · HKT | Review | Final reviewer |
 |---|---|---|---|---|---|---|---|---|
-| A02 | **R-11 never stops on ambiguity**<br>[bbx/cli.py:81–97,141–162](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/cli.py#L81)<br>[docs/03-LADDER.md:90–91](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/03-LADDER.md#L90) | high | G, O, I | Antigravity<br>22 Dec 19:43 | `fixed dfdc57c`<br>The loop now checks whether every mathematically possible candidate in a stationary episode has the same public prediction on all allowed probes and stops before spending a probe. `bbx demo --scenario ambig --budget 6` selects a real equivalent pair [193, 1194] as a constructed prior, records `stopped_for_ambiguity=true`, spends zero probes, and prints an added launch with 1.000 noiseless bit. A distinguishable-pair regression continues probing; the full suite and bbx verify exited 0. The demo is explicitly scoped in docs/05; this does not claim a full-family Gaussian posterior collapses to that pair. | codex-b<br>23 Dec 20:41 | **FAIL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A03 | **R-12 overstates what a launch resolves**<br>[docs/00-BRIEF.md:35,40,57,122](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/00-BRIEF.md#L35)<br>[bbx/identify.py:93–126](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/identify.py#L93) | high | O, I | Antigravity<br>22 Dec 19:43 | `fixed 3222a0b`<br>The real-family CLI now says the top extra launch narrows its six-world ambiguous class without uniquely identifying the world. It promises a full noiseless split only when information gain reaches log2(class size). The Brief and R-12 wording distinguish the constructed-pair test from real-family behavior. The real-family CLI and focused tests passed; report-check passed. | codex-b<br>23 Dec 20:36 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A04 | **C4 recovery is conditional**<br>[docs/00-BRIEF.md:36,123](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/00-BRIEF.md#L36)<br>[docs/RESULTS.md:31–35](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/RESULTS.md#L31) | high | I, G | Antigravity<br>22 Dec 19:43 | `fixed a405425`<br>Brief C4 now states that recovery_probes averages 347 episodes that recovered within budget, among 495 detected in 1,000 changed episodes. The detection denominator and control false-alarm count are explicit. report-check passed. | codex-b<br>23 Dec 20:44 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A05 | **Conflicting release runs**<br>[docs/05-EVALUATION.md:11–13,87](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/05-EVALUATION.md#L11)<br>[docs/09-WRAP-UP.md:32–33](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/09-WRAP-UP.md#L32)<br>[prompts/09-final-check.md:19](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/prompts/09-final-check.md#L19) | high | I, G | Antigravity<br>22 Dec 19:43 | `fixed 4d3ed4a`<br>The published eval command is now N=1000, budget 8, seed 0, --all, and explicit docs/RESULTS.md in evaluation, wrap, and final-check instructions. A command-consistency check passed; the long regeneration is still running. | codex-b<br>23 Dec 20:32 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A06 | **The live script omits a click**<br>[docs/06-DEMO-90S.md:11–19,28–35](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/06-DEMO-90S.md#L11)<br>[bbx/ui/index.html:248,452,767](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/ui/index.html#L248) | high | I, G | Antigravity<br>22 Dec 19:43 | `fixed 4d3ed4a`<br>The live script now names the Reveal and Compare baselines clicks. Its beat budgets sum to 90 seconds and match the timeline. The full live path browser gate passed in A30; a human-spoken rehearsal remains open. | codex-b<br>23 Dec 20:32 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A07 | **Backup playback lacks evidence**<br>[docs/06-DEMO-90S.md:6–7,52–57,65–66](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/06-DEMO-90S.md#L6)<br>[docs/09-WRAP-UP.md:34–38,52–53](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/09-WRAP-UP.md#L34) | high | G, I, demo operator | Antigravity<br>22 Dec 19:43 | `disputed`<br>[`a265f7c`](https://github.com/RioluMeltan/MTTWorldModel/commit/a265f7c6e6cf66cf1f185f83d00a6d364c981037)<br>The unsupported recording command was withdrawn. The team owns capture at R-38. No playable backup or README link was available to verify. | Trent Chen<br>22 Dec 21:17 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A28 | **R-18 tests an unusually narrow split**<br>[bbx/family.py:44–49](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/family.py#L44)<br>[bbx/amortized.py:127–130,217–219](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/amortized.py#L127) | high | O, G | Codex<br>Antigravity<br>23 Dec 18:42 | `fixed ab0f506`<br>Evaluation docs now label the structured every-tenth-world holdout: 1,188 training worlds have no friction in slot 11, versus 110/132 holdout and 87/100 sampled test worlds in that slot. The saved amortised row is explicitly a shifted-holdout result, not a random-world generalisation estimate. Counts were recomputed from the canonical family; report-check passed. | codex-b<br>23 Dec 20:42 | — | CHEN Qianjin |
-| A29 | **R-52 can certify a reversible decision**<br>[bbx/belief.py:53–57,74–79](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/belief.py#L53)<br>[bbx/selectors.py:64–70](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/selectors.py#L64)<br>[bbx/loop.py:103–106](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/loop.py#L103) | high | O, G, I | Codex<br>Antigravity<br>23 Dec 18:42 | `fixed 78072f1`<br>The certificate now uses finite-prior structural support, so rounded posterior zeros remain possible. `tests/test_voi.py::test_a29_real_board_counterexample_never_certifies_rounded_zero` reproduces the two-board action switch and confirms no premature stop. The regenerated R-52 report now scores the strict certificate at 9.00000; independent auditor review is pending. | — | — | CHEN Qianjin |
+| A02 | **Ambiguity stop at the budget boundary**<br>[bbx/cli.py:81–108](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/cli.py#L81-L108)<br>[bbx/loop.py:136–143](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/loop.py#L136-L143)<br>[tests/test_loop.py:75–98](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_loop.py#L75-L98) | high | G, O, I | Antigravity<br>22 Dec 19:43 | `disputed` · [`dfdc57c`](https://github.com/RioluMeltan/MTTWorldModel/commit/dfdc57c4b63dd6b957655c30cfedc3e21abd43b7)<br>The six-probe allowance now stops before launch on the constructed pair. A zero budget is accepted and prints the same banner with the stop flag false. Check the prior first or reject zero. | codex-b<br>23 Dec 20:41 | **PARTIAL**<br>Codex<br>AG PARTIAL | CHEN Qianjin |
+| A05 | **Two different release protocols**<br>[docs/03-LADDER.md:105](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L105)<br>[bbx/cli.py:35–41](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/cli.py#L35-L41)<br>[docs/09-WRAP-UP.md:32–33](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/09-WRAP-UP.md#L32-L33) | high | I, G | Antigravity<br>22 Dec 19:43 | `disputed` · [`4d3ed4a`](https://github.com/RioluMeltan/MTTWorldModel/commit/4d3ed4a441385bfac139b4894224ccf423dfaedf)<br>Wrap and final check now specify 1,000. R-20 still runs 50 by default and can replace the release file. Use the full R-50 command at every release entry point. | codex-b<br>23 Dec 20:32 | **PARTIAL**<br>Codex<br>AG PARTIAL | CHEN Qianjin |
+| A07 | **Offline backup still pending**<br>[README.md:20–22](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/README.md#L20-L22)<br>[docs/06-DEMO-90S.md:52–57](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/06-DEMO-90S.md#L52-L57)<br>[docs/09-WRAP-UP.md:48–52](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/09-WRAP-UP.md#L48-L52) | high | G, I, demo operator | Antigravity<br>22 Dec 19:43 | `disputed` · [`a265f7c`](https://github.com/RioluMeltan/MTTWorldModel/commit/a265f7c6e6cf66cf1f185f83d00a6d364c981037)<br>Capture belongs to the team at R-38. The withdrawn flag is explained. No tracked video or playback link could be tested. Supply the link and offline playback evidence at freeze. | Trent Chen<br>22 Dec 21:17 | **PARTIAL**<br>Codex<br>AG PARTIAL | CHEN Qianjin |
+| A37 | **Owner updates retain the earlier human approval**<br>[docs/AUDIT.md:14–16](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/AUDIT.md#L14-L16)<br>[docs/AUDIT.md:45–52](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/AUDIT.md#L45-L52)<br>[docs/AUDIT.md:434–437](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/AUDIT.md#L434-L437) | high | I, A, leader | Codex<br>Antigravity<br>24 Dec 18:16 | `disputed`<br>The incoming file flags pending review but changes 23 dispositions under the old review cells and signature. Preserve the signed snapshot and separate owner evidence from A’s acceptance. Resolve the conflicting instructions. | — | **FAIL**<br>Codex<br>AG finding | CHEN Qianjin |
+| A38 | **Windows regeneration differs at the first line ending**<br>[bbx/evals.py:352–356](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/evals.py#L352-L356)<br>[bbx/cli.py:194–222](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/cli.py#L194-L222)<br>[tests/test_reproduce.py:9–32](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_reproduce.py#L9-L32) | high | G, I | Antigravity<br>Codex<br>24 Dec 18:16 | `disputed`<br>The full Windows run differs from Git at offset 22. Converting CRLF to LF alone restores the exact file. Specify release line endings and test a real regeneration on both platforms. | — | **FAIL**<br>Codex<br>AG finding | CHEN Qianjin |
 
-### Medium (16)
+### Medium (9)
 
-| ID | Finding · file:line | Severity | Owner | Found by · HKT | Status · change | Changed by · HKT | Review | Final reviewer |
+| ID | Finding and source | Severity | Owner | Found by · HKT | Status and change | Changed by · HKT | Review | Final reviewer |
 |---|---|---|---|---|---|---|---|---|
-| A09 | **Old decision score under a new definition**<br>[docs/RESULTS.md:48–54](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/RESULTS.md#L48)<br>[docs/05-EVALUATION.md:39](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/05-EVALUATION.md#L39)<br>[bbx/evals.py:146–156,286–297](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/evals.py#L146) | medium | O, G, I | Antigravity<br>22 Dec 19:43 | `fixed 11718ac`<br>ADR-0009 and the rounded-zero regression use mathematical support for the action-invariant certificate. The full seed-0 N=1000/B=8 --all generator exited 0 and replaced the MAP-confidence 6.21700 with the strict decision score 9.00000. report-check and the focused tests passed. The result shows no exact early decision stop within budget; no decision-probe savings are claimed. | codex-b<br>23 Dec 21:13 | **FAIL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A10 | **ECE example reverses the direction**<br>[docs/05-EVALUATION.md:34,46–48](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/05-EVALUATION.md#L34)<br>[bbx/metrics.py:23–32](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/metrics.py#L23) | medium | I, G | Antigravity<br>22 Dec 19:43 | `fixed 47312df`<br>The ECE note now correctly calls a correct two-way tie (confidence 0.5, hit 1) underconfidence by 0.5. The metric implementation was unchanged. | codex-b<br>23 Dec 20:28 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A12 | **Metric names still differ**<br>[docs/03-LADDER.md:89](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/03-LADDER.md#L89)<br>[docs/05-EVALUATION.md:36–37,48–50](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/05-EVALUATION.md#L36)<br>[docs/00-BRIEF.md:121](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/00-BRIEF.md#L121) | medium | I, G | Antigravity<br>22 Dec 19:43 | `fixed 4d3ed4a`<br>The R-10 acceptance, evaluation definitions, kill criterion, and Brief C2 label now use generated column names cf_rmse_x/cf_rmse_speed, change_latency, and recovery_probes. report-check passed. | codex-b<br>23 Dec 20:32 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A13 | **S2 rehearsal evidence**<br>[docs/03-LADDER.md:4,94](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/03-LADDER.md#L4)<br>[progress/codex-a.md:41–45](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/progress/codex-a.md#L41-L45) | medium | G, leader | Antigravity<br>22 Dec 19:43 | `accepted-risk`<br>The leader allowed R-15 to land and Stage 3 to open. Three consecutive spoken runs on the demo laptop remain unverified. | — | **UNVERIFIED**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A14 | **R-39 checklist remains open**<br>[docs/03-LADDER.md:110](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/03-LADDER.md#L110)<br>[docs/ui/INDEX.md:25–30](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/ui/INDEX.md#L25) | medium | O, demo operator | Antigravity<br>22 Dec 19:43 | `disputed`<br>[`f8c4a56`](https://github.com/RioluMeltan/MTTWorldModel/commit/f8c4a56008063db7e617fe534f2f4e0be7fa082d)<br>The index identifies the checklist and records laptop timing. Its non-reader test remains unchecked. Supply the observation and reconcile the PR wording. | Trent Chen<br>23 Dec 11:54 | **FAIL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A15 | **The unresolved peg looks solid**<br>[bbx/ui/index.html:25,52,65,156–158,426–433](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/ui/index.html#L25) | medium | G, O | Antigravity<br>22 Dec 19:43 | `fixed ab80369`<br>A contrasting dark stripe overlay now appears on a filled mint peg when unresolved, with the dashed outline and label retained. Desktop and narrow reveal browser gates checked the computed stripe and outline, passed the animation gate, and reported no overflow or console errors. | codex-b<br>23 Dec 20:30 | **FAIL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A16 | **Partial report handling**<br>[bbx/cli.py:131–134](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/cli.py#L131)<br>[bbx/evals.py:339–350](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/evals.py#L339)<br>[README.md:53](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/README.md#L53) | medium | I, G | Antigravity<br>Codex<br>22 Dec 19:43 | `fixed fcc97bb`<br>The canonical path still rejects partial evaluation. The release checker now rejects a report missing board or resistor forecast ablations and mismatched domain episode counts. Focused tests, the full suite (144 passed), and report-check passed. | codex-b<br>23 Dec 20:50 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A17 | **Inference seat still mislabeled**<br>[bbx/contracts.py:389](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/contracts.py#L389)<br>[.agents/skills/rung/SKILL.md:25](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/.agents/skills/rung/SKILL.md#L25) | medium | I | Antigravity<br>22 Dec 19:43 | `fixed d366379`<br>The Belief protocol docstring and R-05 skill example now identify seat O as the inference owner. No type or runtime contract changed; bbx verify passed with zero stubs. | codex-b<br>23 Dec 20:33 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A18 | **Wiring and cut authority**<br>[docs/02-CONTRACTS.md:12–21](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/02-CONTRACTS.md#L12)<br>[docs/07-WORKFLOW.md:200–201](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/07-WORKFLOW.md#L200)<br>[docs/09-WRAP-UP.md:39–40](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/09-WRAP-UP.md#L39) | medium | I, leader | Antigravity<br>22 Dec 19:43 | `fixed f161113`<br>The shared-rung note and workflow now assign loop/UI wiring to G and integration docs/merges to I. The wrap checklist leaves `[!]` cuts to the leader. Rung owner mapping is unchanged; bbx verify passed. | codex-b<br>23 Dec 20:34 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A19 | **README queue has drifted**<br>[README.md:56–59](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/README.md#L56)<br>[docs/03-LADDER.md:123–124,145,151](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/03-LADDER.md#L123) | medium | I | Antigravity<br>22 Dec 19:43 | `fixed 47312df`<br>README now points to the live ladder STATE and rows instead of repeating completed/next rung claims; the stale R-26/R-27 queue is gone. | codex-b<br>23 Dec 20:28 | **PARTIAL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A20 | **Teaching values and simulator description**<br>[prompts/05-learn-packs.md:12–13](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/prompts/05-learn-packs.md#L12)<br>[bbx/contracts.py:194–196](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/contracts.py#L194)<br>[bbx/sim.py:217–223](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/sim.py#L217) | medium | I, B | Antigravity<br>22 Dec 19:43 | `fixed 47312df`<br>The teaching prompt now uses SensorConfig sigmas 0.05/0.05/0.03. Both domain notes say simulate_grid uses nested deterministic loops, matching bbx/sim.py. | codex-b<br>23 Dec 20:28 | **FAIL**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A30 | **R-26 browser gate skips the live path**<br>[tests/browser_r26.py:35](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/tests/browser_r26.py#L35)<br>[tests/browser_r26.cjs:59–76](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/tests/browser_r26.cjs#L59)<br>[bbx/cli.py:47–48](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/cli.py#L47) | medium | O, G | Codex<br>Antigravity<br>23 Dec 18:42 | `fixed 2bdbc61`<br>The four-launch browser gate now covers preset, seal, prediction commit, probe, hidden switch, recovery, reveal, and expanded comparison. Requested 1280 and 375-width runs exited 0 without console errors or overflow; full suite 139 passed. Human stage rehearsal remains unverified. | codex-b<br>23 Dec 20:25 | — | CHEN Qianjin |
-| A31 | **R-27 implies a unique world**<br>[bbx/ui/index.html:259–261,317](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/ui/index.html#L259)<br>[docs/05-EVALUATION.md:28](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/05-EVALUATION.md#L28)<br>[knowledge/SOURCES.md:18](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/knowledge/SOURCES.md#L18) | medium | G, I | Antigravity<br>23 Dec 18:42 | `fixed 2bdbc61`<br>The slide now names the true observational equivalence class and cites EPA Exhibit 4-77 at printed p. 427 / PDF p. 428; the mechanical figure is labelled pre-adjustment. Desktop and narrow browser gates passed; full suite 139 passed. | codex-b<br>23 Dec 20:25 | — | CHEN Qianjin |
-| A33 | **A resistor refresh duplicates the oracle**<br>[bbx/evals.py:340–351,362–369](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/evals.py#L340)<br>[bbx/family.py:206–222](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/family.py#L206) | medium | G, B | Codex<br>Antigravity<br>23 Dec 18:42 | `fixed fcc97bb`<br>A resistor refresh now strips an existing board-only oracle before appending the refreshed circuit section and one oracle. The board-only → resistor regression asserts one oracle and one resistor section; the full suite (144 passed) passed. | codex-b<br>23 Dec 20:50 | — | CHEN Qianjin |
-| A34 | **A passing report check has limited scope**<br>[bbx/evals.py:383–417](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/evals.py#L383)<br>[tests/test_metrics.py:143–161](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/tests/test_metrics.py#L143) | medium | G, I | Codex<br>Antigravity<br>23 Dec 18:42 | `fixed fcc97bb`<br>report-check now requires all four distinct C4 fields, the complete board/resistor/forecast/oracle section set, required rows, and matching seed/N/B across domains. Signed-report mutations for a single C4 field, mismatched resistor N, and a missing resistor ablation are rejected in tests; the full suite (144 passed) passed. | codex-b<br>23 Dec 20:50 | — | CHEN Qianjin |
-| A36 | **C4 includes invisible changes**<br>[bbx/changes.py:31–37](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/changes.py#L31)<br>[bbx/evals.py:164–177](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/evals.py#L164)<br>[tests/test_changes.py:28–33](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/tests/test_changes.py#L28) | medium | G, B, I | Codex<br>23 Dec 18:51 | `fixed a405425`<br>A fresh seed-0 simulation reproduced 65 of 1,000 injected changes with identical noiseless readings on every allowed probe. Brief C4 and evaluation protocol disclose this invisible stratum beside the overall detected rate and retain all 1,000 events in its denominator. No estimand changed; report-check passed. | codex-b<br>23 Dec 20:44 | — | CHEN Qianjin |
+| A13 | **S2 rehearsal exception**<br>[docs/03-LADDER.md:4](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L4)<br>[progress/codex-a.md:45](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/codex-a.md#L45)<br>[docs/06-DEMO-90S.md:59–64](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/06-DEMO-90S.md#L59-L64) | medium | G, leader | Antigravity<br>22 Dec 19:43 | `accepted-risk`<br>The leader allowed progression past S2. The exception remains limited to that decision. Supply three consecutive spoken runs on the demo laptop. | — | **UNVERIFIED**<br>Codex<br>AG UNVERIFIED | CHEN Qianjin |
+| A14 | **R-39 checklist remains open**<br>[docs/03-LADDER.md:107](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L107)<br>[docs/ui/INDEX.md:25–30](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/ui/INDEX.md#L25-L30) | medium | O, demo operator | Antigravity<br>22 Dec 19:43 | `disputed` · [`f8c4a56`](https://github.com/RioluMeltan/MTTWorldModel/commit/f8c4a56008063db7e617fe534f2f4e0be7fa082d)<br>The index records laptop timing. The unassisted builder test is unchecked, and the ladder still requires PR evidence. Record the observation and reconcile the locations. | Trent Chen<br>23 Dec 11:54 | **FAIL**<br>Codex<br>AG FAIL | CHEN Qianjin |
+| A16 | **Quick commands target a protected file**<br>[bbx/cli.py:142–145](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/cli.py#L142-L145)<br>[AGENTS.md:96](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/AGENTS.md#L96)<br>[.agents/skills/eval-gate/SKILL.md:11](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/.agents/skills/eval-gate/SKILL.md#L11) | medium | I, G | Antigravity<br>Codex<br>22 Dec 19:43 | `disputed` · [`fcc97bb`](https://github.com/RioluMeltan/MTTWorldModel/commit/fcc97bb163a73755fb6f3632028579046e0786bf)<br>The write guard and missing-ablation checks work. The R-07 and R-21 instructions still exit 2. Use explicit disposable paths for partial runs. See the reference list. | codex-b<br>23 Dec 20:50 | **PARTIAL**<br>Codex<br>AG PARTIAL | CHEN Qianjin |
+| A30 | **Coverage of the four-launch path**<br>[tests/browser_a30.cjs:40–63](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_a30.cjs#L40-L63)<br>[covers/R-26.md:28](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/covers/R-26.md#L28)<br>[tests/browser_r26.py:65–70](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_r26.py#L65-L70) | medium | O, G | Codex<br>Antigravity<br>23 Dec 18:42 | `disputed` · [`2bdbc61`](https://github.com/RioluMeltan/MTTWorldModel/commit/2bdbc61d94ce7cc299022600caf6d49870c578a1)<br>The new path exercises prediction and the switch. The script accepts a wider viewport and never asserts the recovery step. Enforce 375 px and check detection at 5 and recovery at 8. | codex-b<br>23 Dec 20:25 | **PARTIAL**<br>Codex<br>AG PARTIAL | CHEN Qianjin |
+| A34 | **Release checks miss counts and missing data rows**<br>[bbx/evals.py:391–411](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/evals.py#L391-L411)<br>[bbx/evals.py:428–434](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/evals.py#L428-L434)<br>[docs/00-BRIEF.md:125](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L125) | medium | G, I | Codex<br>Antigravity<br>23 Dec 18:42 | `disputed` · [`fcc97bb`](https://github.com/RioluMeltan/MTTWorldModel/commit/fcc97bb163a73755fb6f3632028579046e0786bf)<br>Four distinct C4 labels, forecast rows and matching protocols are enforced. Altered C4 counts and omitted model or oracle data still pass. Validate the counts and required records. | codex-b<br>23 Dec 20:50 | **PARTIAL**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A39 | **The scorer loses restricted prior support**<br>[bbx/loop.py:144–148](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/loop.py#L144-L148)<br>[bbx/metrics.py:52–65](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/metrics.py#L52-L65)<br>[bbx/selectors.py:67–73](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/selectors.py#L67-L73) | medium | G, O | Antigravity<br>24 Dec 18:16 | `disputed`<br>On boards 0 and 120 with only the first possible, the loop stops at 0. The scorer returns 1. Pass the initial support to the scorer or state and enforce its uniform-prior restriction. | — | **FAIL**<br>Codex<br>AG finding | CHEN Qianjin |
+| A40 | **The projector requests another launch after reveal**<br>[bbx/ui/__init__.py:158–168](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/__init__.py#L158-L168)<br>[bbx/ui/__init__.py:211–220](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/__init__.py#L211-L220)<br>[bbx/ui/projector.html:25–36](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/projector.html#L25-L36) | medium | G | Antigravity<br>24 Dec 18:16 | `disputed`<br>After one outcome and an early reveal, state contains both truth and a next probe. The projector still says Box sealed. Clear the pending probe and render a terminal state. | — | **FAIL**<br>Codex<br>AG finding | CHEN Qianjin |
+| A41 | **Replay requires the source update policy**<br>[bbx/loop.py:29–48](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/loop.py#L29-L48)<br>[bbx/loop.py:177–186](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/loop.py#L177-L186)<br>[docs/04-ARCHITECTURE.md:51–56](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/04-ARCHITECTURE.md#L51-L56) | medium | G, I | Antigravity<br>24 Dec 18:16 | `disputed`<br>The preset replays exactly. A stationary MAP-only episode diverges with the default invalidation monitor. Document the replay modes and test the matching settings. | — | **PARTIAL**<br>Codex<br>AG finding | CHEN Qianjin |
+| A44 | **Browser checks can stall at startup**<br>[tests/browser_r26.py:61–70](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_r26.py#L61-L70)<br>[tests/browser_a30.cjs:35–38](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_a30.cjs#L35-L38)<br>[tests/browser_r56.cjs:43–47](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_r56.cjs#L43-L47) | medium | G, O | Codex<br>24 Dec 18:23 | `disputed`<br>Two widths timed out on both A30 and R-56. Delaying attachment let the unchanged scripts finish. Wait for the target DOM, guard missing elements and close the socket on error. | — | **FAIL**<br>Codex | CHEN Qianjin |
 
-### Low (3)
+### Low (4)
 
-| ID | Finding · file:line | Severity | Owner | Found by · HKT | Status · change | Changed by · HKT | Review | Final reviewer |
+| ID | Finding and source | Severity | Owner | Found by · HKT | Status and change | Changed by · HKT | Review | Final reviewer |
 |---|---|---|---|---|---|---|---|---|
-| A25 | **Historical R-39 reference**<br>[docs/11-ROADMAP.md:12](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/11-ROADMAP.md#L12)<br>[progress/opencode.md:36](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/progress/opencode.md#L36)<br>[progress/codex-a.md:1](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/progress/codex-a.md#L1) | low | I, O | Antigravity<br>Codex<br>22 Dec 19:43 | `disputed`<br>[`729a338`](https://github.com/RioluMeltan/MTTWorldModel/commit/729a33836fe1842f0204a2501fa6a7f8e77654d0)<br>The stage diagram is corrected. The R-39 changes appear in [`75b5c38`](https://github.com/RioluMeltan/MTTWorldModel/commit/75b5c389c288a829c217ee9d4f69c06b23a7e112) and the acceptance log in [`ab51c77`](https://github.com/RioluMeltan/MTTWorldModel/commit/ab51c77692f58b656b69bfd7029ee18182e16623). This checkout cannot resolve the logged commit `47df1f5`. Preserve the historical entries. | codex-b<br>23 Dec 16:44 | **UNVERIFIED**<br>Codex<br>Antigravity<br>Trent Chen (ACK) | CHEN Qianjin |
-| A32 | **R-27 inherits the header logo**<br>[bbx/ui/index.html:105–106,261](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/ui/index.html#L105) | low | G | Antigravity<br>23 Dec 18:42 | `fixed 2bdbc61`<br>The decorative mark is scoped to header strong. Browser checks at both requested widths confirm the header mark and no Decision mark; full suite 139 passed. | codex-b<br>23 Dec 20:25 | — | CHEN Qianjin |
-| A35 | **The domain decision still reads as open**<br>[docs/08-OPEN-QUESTIONS.md:9](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/08-OPEN-QUESTIONS.md#L9)<br>[docs/03-LADDER.md:43,123](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/03-LADDER.md#L43) | low | I, leader | Antigravity<br>22 Dec 19:43 | `fixed f161113`<br>Q2 now records the implemented 2D simulated domain from accepted ADR-0001 and distinguishes the R-26 3D reveal as presentation, not a new physics domain. The expired pending-decision text is removed. | codex-b<br>23 Dec 20:34 | — | CHEN Qianjin |
+| A25 | **Unresolved R-39 history**<br>[progress/opencode.md:36](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/opencode.md#L36)<br>[docs/11-ROADMAP.md:12–13](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/11-ROADMAP.md#L12-L13) | low | I, O | Antigravity<br>Codex<br>22 Dec 19:43 | `disputed` · [`729a338`](https://github.com/RioluMeltan/MTTWorldModel/commit/729a33836fe1842f0204a2501fa6a7f8e77654d0)<br>The roadmap is corrected. The logged 47df1f5 still cannot be resolved locally. Preserve the entry and request a durable object or reference. | codex-b<br>23 Dec 16:44 | **UNVERIFIED**<br>Codex<br>AG UNVERIFIED<br>I (ACK) | CHEN Qianjin |
+| A35 | **Domain described as both open and settled**<br>[docs/08-OPEN-QUESTIONS.md:9](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/08-OPEN-QUESTIONS.md#L9)<br>[docs/00-BRIEF.md:140–141](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L140-L141)<br>[docs/03-LADDER.md:40–42](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L40-L42) | low | I, leader | Antigravity<br>22 Dec 19:43 | `disputed` · [`f161113`](https://github.com/RioluMeltan/MTTWorldModel/commit/f1611134a0318a6a53fcd7e77db6898b982973e8)<br>Q2 identifies the implemented 2D board. The Brief, ladder and options page still call the decision open. Ask I to distinguish historical options from current scope. | codex-b<br>23 Dec 20:34 | **PARTIAL**<br>Codex<br>AG PARTIAL | CHEN Qianjin |
+| A42 | **Ladder summary still calls finished work open**<br>[docs/03-LADDER.md:4](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L4)<br>[docs/03-LADDER.md:142–147](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L142-L147)<br>[progress/opencode.md:54](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/opencode.md#L54)<br>[progress/codex-a.md:80–81](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/codex-a.md#L80-L81) | low | I, leader | Antigravity<br>24 Dec 18:16 | `disputed`<br>R-52, R-64 and R-65 have completed rows and acknowledged handbacks. The summary still calls them open. Reconcile the queue wording without changing the acceptance record. | — | **FAIL**<br>Codex<br>AG finding | CHEN Qianjin |
+| A43 | **The cost ladder omits the price basis**<br>[bbx/ui/index.html:266](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/index.html#L266)<br>[bbx/ui/index.html:284](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/index.html#L284)<br>[knowledge/SOURCES.md:18](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/knowledge/SOURCES.md#L18) | low | G, I | Antigravity<br>24 Dec 18:16 | `disputed`<br>The two views use the same prices. Only the optional slide identifies the mechanical figure as a pre-adjustment survey average. Carry that qualifier into the live view. | — | **PARTIAL**<br>Codex<br>AG finding | CHEN Qianjin |
 
-### Verified fixes (9)
+### Verified fixes (26)
 
-| ID | Finding · file:line | Severity | Owner | Found by · HKT | Status · change | Changed by · HKT | Review | Final reviewer |
+| ID | Finding and source | Severity | Owner | Found by · HKT | Status and change | Changed by · HKT | Review | Final reviewer |
 |---|---|---|---|---|---|---|---|---|
-| A01 | **R-18 scaling and overlap**<br>[bbx/amortized.py:54–57,126–136,217–224](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/amortized.py#L54) | high | O, G | Antigravity<br>22 Dec 19:43 | [`fixed f8c4a56`](https://github.com/RioluMeltan/MTTWorldModel/commit/f8c4a56008063db7e617fe534f2f4e0be7fa082d)<br>Input scale now matches training. All 100 evaluation indices are disjoint from training. See A28 for the new split bias. | Trent Chen<br>23 Dec 11:54 | **PASS**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A08 | **C2 comparison scope**<br>[docs/00-BRIEF.md:34](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/00-BRIEF.md#L34)<br>[docs/RESULTS.md:13,15,19,68–70](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/RESULTS.md#L13) | medium | I, G | Antigravity<br>22 Dec 19:43 | [`fixed f8c4a56`](https://github.com/RioluMeltan/MTTWorldModel/commit/f8c4a56008063db7e617fe534f2f4e0be7fa082d)<br>The Brief distinguishes the collapsing baseline from a forecast on the same EIG history. The latter ties at printed precision. | Trent Chen<br>23 Dec 11:54 | **PASS**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A11 | **Coverage target and units**<br>[docs/05-EVALUATION.md:44–46](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/05-EVALUATION.md#L44)<br>[docs/RESULTS.md:25](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/RESULTS.md#L25) | medium | I, G, O | Antigravity<br>22 Dec 19:43 | [`fixed f8c4a56`](https://github.com/RioluMeltan/MTTWorldModel/commit/f8c4a56008063db7e617fe534f2f4e0be7fa082d)<br>The text now identifies marginal channel coverage of noiseless targets using predictive intervals that include sensor noise. | Trent Chen<br>23 Dec 11:54 | **PASS**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A21 | **Formula delimiters in Markdown**<br>[docs/03-LADDER.md:76,104,106,143](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/03-LADDER.md#L76)<br>[knowledge/CONCEPTS.md:34](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/knowledge/CONCEPTS.md#L34)<br>[knowledge/GLOSSARY.md:15](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/knowledge/GLOSSARY.md#L15) | medium | I | Codex<br>22 Dec 20:05 | [`fixed f8c4a56`](https://github.com/RioluMeltan/MTTWorldModel/commit/f8c4a56008063db7e617fe534f2f4e0be7fa082d)<br>The formulas render in one cell. All 40 ladder rows retain their seven columns and visible status. | Trent Chen<br>23 Dec 11:54 | **PASS**<br>Codex<br>Antigravity | CHEN Qianjin |
-| A22 | **Provenance of learned rows and SMC**<br>[docs/05-EVALUATION.md:52–57](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/05-EVALUATION.md#L52)<br>[docs/RESULTS.md:23,39–40,58–59](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/RESULTS.md#L23) | low | O, G | Antigravity<br>22 Dec 19:43 | [`fixed 729a338`](https://github.com/RioluMeltan/MTTWorldModel/commit/729a33836fe1842f0204a2501fa6a7f8e77654d0)<br>The guide and report describe saved values, replacement sampling, machine-specific speed and the full-family zero-jitter particle run. | codex-b<br>23 Dec 16:44 | **PASS**<br>Codex<br>Antigravity<br>Trent Chen (ACK) | CHEN Qianjin |
-| A23 | **Surrogate hidden widths**<br>[bbx/surrogate.py:75–77](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/bbx/surrogate.py#L75)<br>[tests/test_surrogate.py:37](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/tests/test_surrogate.py#L37) | low | O | Antigravity<br>22 Dec 19:43 | [`fixed 729a338`](https://github.com/RioluMeltan/MTTWorldModel/commit/729a33836fe1842f0204a2501fa6a7f8e77654d0)<br>The property returns output widths (128, 64). They match the stored model and the regression test. | codex-b<br>23 Dec 16:44 | **PASS**<br>Codex<br>Antigravity<br>Trent Chen (ACK) | CHEN Qianjin |
-| A24 | **Starter prompts and UI run order**<br>[prompts/02-start-codex-b.md:18,24](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/prompts/02-start-codex-b.md#L18)<br>[prompts/01-start-codex-a.md:26](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/prompts/01-start-codex-a.md#L26)<br>[prompts/opencode/README.md:46–48](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/prompts/opencode/README.md#L46) | low | I, G, B | Antigravity<br>22 Dec 19:43 | [`fixed 729a338`](https://github.com/RioluMeltan/MTTWorldModel/commit/729a33836fe1842f0204a2501fa6a7f8e77654d0)<br>The 10 s limit, generated-file exception, R-39 order and surrogate flag are reconciled. A16 covers the separate output command. | codex-b<br>23 Dec 16:44 | **PASS**<br>Codex<br>Antigravity<br>Trent Chen (ACK) | CHEN Qianjin |
-| A26 | **Full-grid and Node evidence**<br>[tests/test_sim.py:128–138](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/tests/test_sim.py#L128)<br>[tests/test_ui.py:86,96,139,198](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/tests/test_ui.py#L86)<br>[progress/codex-b.md:114](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/progress/codex-b.md#L114) | low | G, B | Antigravity<br>22 Dec 19:43 | [`fixed ab6fb17`](https://github.com/RioluMeltan/MTTWorldModel/commit/ab6fb17208bd62cfe0ac54f53b77446c4b2c989c)<br>Evidence supplied. The subset test covers the specified 100 worlds. All 35,640 scalar results matched independently. Four Node checks ran. | Evidence<br>codex-b<br>23 Dec 11:28 | **PASS**<br>Codex<br>Trent Chen (ACK) | CHEN Qianjin |
-| A27 | **Three local citations**<br>[docs/00-BRIEF.md:130,136](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/00-BRIEF.md#L130)<br>[docs/06-DEMO-90S.md:19](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/docs/06-DEMO-90S.md#L19) | low | A | Antigravity<br>Codex<br>22 Dec 19:43 | [`fixed cccdfba`](https://github.com/RioluMeltan/MTTWorldModel/commit/cccdfba9fa9b9b51b35b995fecca0477882d9e48)<br>The Q4, MVP decision and results links all resolve to the intended tracked files. | KevinQianjin<br>22 Dec 20:05 | **PASS**<br>Codex<br>Antigravity | CHEN Qianjin |
+| A01 | **R-18 input scaling and train overlap**<br>[bbx/amortized.py:54–57](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/amortized.py#L54-L57)<br>[bbx/amortized.py:126–135](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/amortized.py#L126-L135)<br>[bbx/amortized.py:217–220](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/amortized.py#L217-L220) | high | O, G | Antigravity<br>22 Dec 19:43 | `fixed` · [`f8c4a56`](https://github.com/RioluMeltan/MTTWorldModel/commit/f8c4a56008063db7e617fe534f2f4e0be7fa082d)<br>Rebuilding the training mean gave zero maximum error. All 100 test indices were outside the training draws. See A28 for the distribution. | Trent Chen<br>23 Dec 11:54 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A03 | **What one extra launch can resolve**<br>[bbx/cli.py:161–174](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/cli.py#L161-L174)<br>[docs/00-BRIEF.md:35–40](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L35-L40)<br>[tests/test_identify.py:17–23](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_identify.py#L17-L23) | high | O, I | Antigravity<br>22 Dec 19:43 | `fixed` · [`3222a0b`](https://github.com/RioluMeltan/MTTWorldModel/commit/3222a0b47163bee1506f1c7e4afee97b74fafcfe)<br>The six-world example now promises a narrower class. Its top launch gives groups of 4, 1 and 1. Only 26 of 140 ambiguous classes split completely. | codex-b<br>23 Dec 20:36 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A04 | **C4 recovery denominator**<br>[docs/00-BRIEF.md:123–125](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L123-L125)<br>[docs/RESULTS.md:33–35](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L33-L35) | high | I, G | Antigravity<br>22 Dec 19:43 | `fixed` · [`a405425`](https://github.com/RioluMeltan/MTTWorldModel/commit/a405425f44ad5f66be335cdc5e77e58f4e5a4a79)<br>The Brief gives all three counts next to the mean. Only the 347 recoveries among 495 detections contribute to 2.31412. | codex-b<br>23 Dec 20:44 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A06 | **Missing click and timing mismatch**<br>[docs/06-DEMO-90S.md:11–19](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/06-DEMO-90S.md#L11-L19)<br>[docs/06-DEMO-90S.md:28–35](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/06-DEMO-90S.md#L28-L35)<br>[bbx/ui/index.html:255](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/index.html#L255) | high | I, G | Antigravity<br>22 Dec 19:43 | `fixed` · [`4d3ed4a`](https://github.com/RioluMeltan/MTTWorldModel/commit/4d3ed4a441385bfac139b4894224ccf423dfaedf)<br>Reveal and Compare baselines are both scripted. The two timing breakdowns now total 90 s each. Live rehearsal remains A13. | codex-b<br>23 Dec 20:32 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A28 | **Structured amortised holdout**<br>[docs/05-EVALUATION.md:65–70](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/05-EVALUATION.md#L65-L70)<br>[bbx/amortized.py:127–130](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/amortized.py#L127-L130) | high | O, G | Codex<br>Antigravity<br>23 Dec 18:42 | `fixed` · [`ab0f506`](https://github.com/RioluMeltan/MTTWorldModel/commit/ab0f506d13c7dae187176a6144b37f3830406f73)<br>The protocol labels the shift. Friction slot 11 occurs in 0 of 1,188 training worlds, 110 of 132 holdout worlds and 87 of 100 tested. The claim is limited to this split. | codex-b<br>23 Dec 20:42 | **PASS**<br>Codex<br>AG PARTIAL | CHEN Qianjin |
+| A29 | **A rounded zero could certify a reversible action**<br>[bbx/loop.py:144–148](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/loop.py#L144-L148)<br>[bbx/selectors.py:67–73](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/selectors.py#L67-L73)<br>[tests/test_voi.py:157–176](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_voi.py#L157-L176) | high | O, G, I | Codex<br>Antigravity<br>23 Dec 18:42 | `fixed` · [`78072f1`](https://github.com/RioluMeltan/MTTWorldModel/commit/78072f138deb2e5a78e687b485403218b605e216)<br>The real-board action still changes from 2 to 11. The first posterior now correctly fails the stop check because both log weights are finite. | codex-b<br>23 Dec 19:56 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A08 | **C2 comparison scope**<br>[docs/00-BRIEF.md:34](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L34)<br>[docs/RESULTS.md:13–19](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L13-L19)<br>[docs/RESULTS.md:75](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L75) | medium | I, G | Antigravity<br>22 Dec 19:43 | `fixed` · [`f8c4a56`](https://github.com/RioluMeltan/MTTWorldModel/commit/f8c4a56008063db7e617fe534f2f4e0be7fa082d)<br>The claim names the collapsing baseline. On the same EIG observations the MAP point forecast ties at the printed precision. | Trent Chen<br>23 Dec 11:54 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A09 | **Decision metric used a superseded rule**<br>[docs/RESULTS.md:51–59](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L51-L59)<br>[bbx/evals.py:153–156](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/evals.py#L153-L156)<br>[docs/00-BRIEF.md:54–58](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L54-L58) | medium | O, G, I | Antigravity<br>22 Dec 19:43 | `fixed` · [`11718ac`](https://github.com/RioluMeltan/MTTWorldModel/commit/11718ac9346625b884daf9bbefaa96ce977541a9)<br>The default score is 9.00000. The structural check certifies no early stop in this run. No savings are claimed. A39 concerns a different prior. | codex-b<br>23 Dec 21:13 | **PASS**<br>Codex<br>AG PARTIAL | CHEN Qianjin |
+| A10 | **Direction of the calibration example**<br>[docs/05-EVALUATION.md:52–54](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/05-EVALUATION.md#L52-L54)<br>[bbx/metrics.py:23–29](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/metrics.py#L23-L29) | medium | I, G | Antigravity<br>22 Dec 19:43 | `fixed` · [`47312df`](https://github.com/RioluMeltan/MTTWorldModel/commit/47312dfda470b09e274f306ac2a05bc17a6e47aa)<br>The example now treats 0.5 confidence against a class hit of 1 as underconfidence by 0.5. The two quantities remain explicitly defined. | codex-b<br>23 Dec 20:28 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A11 | **Coverage target and units**<br>[docs/05-EVALUATION.md:50–52](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/05-EVALUATION.md#L50-L52)<br>[bbx/metrics.py:40–48](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/metrics.py#L40-L48)<br>[docs/RESULTS.md:25](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L25) | medium | I, G, O | Antigravity<br>22 Dec 19:43 | `fixed` · [`f8c4a56`](https://github.com/RioluMeltan/MTTWorldModel/commit/f8c4a56008063db7e617fe534f2f4e0be7fa082d)<br>Noiseless targets are scored per channel with intervals including sensor variance. The reported coverage is marginal. | Trent Chen<br>23 Dec 11:54 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A12 | **Generated metric names**<br>[docs/03-LADDER.md:86](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L86)<br>[docs/05-EVALUATION.md:54–56](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/05-EVALUATION.md#L54-L56)<br>[docs/00-BRIEF.md:121–123](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L121-L123) | medium | I, G | Antigravity<br>22 Dec 19:43 | `fixed` · [`4d3ed4a`](https://github.com/RioluMeltan/MTTWorldModel/commit/4d3ed4a441385bfac139b4894224ccf423dfaedf)<br>R-10 and C2 use both generated RMSE names. The change labels match all four report columns. | codex-b<br>23 Dec 20:32 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A15 | **Unresolved peg was visually solid**<br>[bbx/ui/index.html:156–158](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/index.html#L156-L158)<br>[tests/browser_r26.cjs:70–77](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_r26.cjs#L70-L77) | medium | G, O | Antigravity<br>22 Dec 19:43 | `fixed` · [`ab80369`](https://github.com/RioluMeltan/MTTWorldModel/commit/ab803698d4b4c46783b2cac08fd0b9d86ba99877)<br>Computed styles now give a dark stripe over mint and a dashed outline. All six reveal cycles passed the style assertion. | codex-b<br>23 Dec 20:30 | **PASS**<br>Codex<br>AG PARTIAL | CHEN Qianjin |
+| A17 | **Inference ownership**<br>[bbx/contracts.py:388–390](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/contracts.py#L388-L390)<br>[.agents/skills/rung/SKILL.md:25](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/.agents/skills/rung/SKILL.md#L25) | medium | I | Antigravity<br>22 Dec 19:43 | `fixed` · [`d366379`](https://github.com/RioluMeltan/MTTWorldModel/commit/d366379c25ec96fd8c456a69a20479ff28cca08d)<br>Both the protocol and the sample R-05 stub credit O. The old append-only log heading is historical. | codex-b<br>23 Dec 20:33 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A18 | **Wiring and cut authority**<br>[docs/02-CONTRACTS.md:21](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/02-CONTRACTS.md#L21)<br>[docs/07-WORKFLOW.md:200–202](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/07-WORKFLOW.md#L200-L202)<br>[docs/09-WRAP-UP.md:39–40](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/09-WRAP-UP.md#L39-L40) | medium | I, leader | Antigravity<br>22 Dec 19:43 | `fixed` · [`f161113`](https://github.com/RioluMeltan/MTTWorldModel/commit/f1611134a0318a6a53fcd7e77db6898b982973e8)<br>The reviewed instructions assign loop and UI wiring to G, integration documents and merges to I, and cuts to the leader. | codex-b<br>23 Dec 20:34 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A19 | **README repeats a stale queue**<br>[README.md:88](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/README.md#L88)<br>[docs/03-LADDER.md:120–122](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L120-L122) | medium | I | Antigravity<br>22 Dec 19:43 | `fixed` · [`47312df`](https://github.com/RioluMeltan/MTTWorldModel/commit/47312dfda470b09e274f306ac2a05bc17a6e47aa)<br>The README directs readers to the ladder and has dropped the obsolete next-up list. See A42 for a separate inconsistency inside the ladder. | codex-b<br>23 Dec 20:28 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A20 | **Teaching values and simulator description**<br>[prompts/05-learn-packs.md:12–13](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/prompts/05-learn-packs.md#L12-L13)<br>[bbx/contracts.py:194–196](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/contracts.py#L194-L196)<br>[docs/10-DOMAIN-OPTIONS.md:28–29](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/10-DOMAIN-OPTIONS.md#L28-L29) | medium | I, B | Antigravity<br>22 Dec 19:43 | `fixed` · [`47312df`](https://github.com/RioluMeltan/MTTWorldModel/commit/47312dfda470b09e274f306ac2a05bc17a6e47aa)<br>The prompt uses 0.05, 0.05 and 0.03 and rounds the first gain to 3.57 bits. The grid description matches the nested loops in the simulator. | codex-b<br>23 Dec 20:28 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A21 | **Formula delimiters in tables**<br>[docs/03-LADDER.md:101–103](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L101-L103)<br>[knowledge/CONCEPTS.md:34](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/knowledge/CONCEPTS.md#L34)<br>[knowledge/GLOSSARY.md:15](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/knowledge/GLOSSARY.md#L15) | medium | I | Codex<br>22 Dec 20:05 | `fixed` · [`f8c4a56`](https://github.com/RioluMeltan/MTTWorldModel/commit/f8c4a56008063db7e617fe534f2f4e0be7fa082d)<br>The formulas stay in their cells. All 40 ladder rows render seven columns and retain their source statuses. | Trent Chen<br>23 Dec 11:54 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A31 | **Scope of the real-world slide**<br>[bbx/ui/index.html:266–268](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/index.html#L266-L268)<br>[knowledge/SOURCES.md:18](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/knowledge/SOURCES.md#L18)<br>[tests/browser_r27.cjs:57–67](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_r27.cjs#L57-L67) | medium | G, I | Antigravity<br>23 Dec 18:42 | `fixed` · [`2bdbc61`](https://github.com/RioluMeltan/MTTWorldModel/commit/2bdbc61d94ce7cc299022600caf6d49870c578a1)<br>The slide names the class, labels the synthetic result and gives the K11 locator and pre-adjustment basis. Both widths showed 3.74500. | codex-b<br>23 Dec 20:25 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A33 | **Duplicate oracle after circuit refresh**<br>[bbx/evals.py:340–353](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/evals.py#L340-L353)<br>[tests/test_metrics.py:167–174](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_metrics.py#L167-L174) | medium | G, B | Codex<br>Antigravity<br>23 Dec 18:42 | `fixed` · [`fcc97bb`](https://github.com/RioluMeltan/MTTWorldModel/commit/fcc97bb163a73755fb6f3632028579046e0786bf)<br>Refreshing a one-world board file with the resistor section produced one circuit section and one oracle. | codex-b<br>23 Dec 20:50 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A36 | **Invisible changes in the detection denominator**<br>[docs/00-BRIEF.md:125](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L125)<br>[docs/05-EVALUATION.md:15](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/05-EVALUATION.md#L15)<br>[bbx/evals.py:164–177](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/evals.py#L164-L177) | medium | G, B, I | Codex<br>23 Dec 18:51 | `fixed` · [`a405425`](https://github.com/RioluMeltan/MTTWorldModel/commit/a405425f44ad5f66be335cdc5e77e58f4e5a4a79)<br>Both documents disclose the 65 indistinguishable edits. The replay retains all 1,000 changes in the denominator. The separate check for prose counts is A34. | codex-b<br>23 Dec 20:44 | **PASS**<br>Codex<br>AG PARTIAL | CHEN Qianjin |
+| A22 | **Provenance of the learned rows and SMC**<br>[docs/05-EVALUATION.md:58–63](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/05-EVALUATION.md#L58-L63)<br>[docs/RESULTS.md:23](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L23)<br>[docs/RESULTS.md:39–40](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L39-L40) | low | O, G | Antigravity<br>22 Dec 19:43 | `fixed` · [`729a338`](https://github.com/RioluMeltan/MTTWorldModel/commit/729a33836fe1842f0204a2501fa6a7f8e77654d0)<br>The report identifies saved metrics and machine-specific timing. The guide explains sampling with replacement and full-family SMC with zero jitter. | codex-b<br>23 Dec 16:44 | **PASS**<br>Codex<br>AG PASS<br>I (ACK) | CHEN Qianjin |
+| A23 | **Hidden layer widths**<br>[bbx/surrogate.py:75–78](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/surrogate.py#L75-L78)<br>[tests/test_surrogate.py:37](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_surrogate.py#L37) | low | O | Antigravity<br>22 Dec 19:43 | `fixed` · [`729a338`](https://github.com/RioluMeltan/MTTWorldModel/commit/729a33836fe1842f0204a2501fa6a7f8e77654d0)<br>The property returns 128 and 64. Both sizes match the stored matrices and metadata. | codex-b<br>23 Dec 16:44 | **PASS**<br>Codex<br>AG PASS<br>I (ACK) | CHEN Qianjin |
+| A24 | **Starter prompts and UI order**<br>[prompts/02-start-codex-b.md:18–24](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/prompts/02-start-codex-b.md#L18-L24)<br>[prompts/01-start-codex-a.md:26](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/prompts/01-start-codex-a.md#L26)<br>[prompts/opencode/README.md:46–48](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/prompts/opencode/README.md#L46-L48) | low | I, G, B | Antigravity<br>22 Dec 19:43 | `fixed` · [`729a338`](https://github.com/RioluMeltan/MTTWorldModel/commit/729a33836fe1842f0204a2501fa6a7f8e77654d0)<br>The prompts agree on the 10 s grid limit, generated output exception and R-39 order. The obsolete surrogate option is absent. | codex-b<br>23 Dec 16:44 | **PASS**<br>Codex<br>AG PASS<br>I (ACK) | CHEN Qianjin |
+| A26 | **Full grid and Node checks**<br>[tests/test_sim.py:128–138](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_sim.py#L128-L138)<br>[progress/codex-b.md:114](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/codex-b.md#L114)<br>[tests/test_ui.py:86–163](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_ui.py#L86-L163)<br>[tests/test_ui.py:242–299](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_ui.py#L242-L299) | low | G, B | Antigravity<br>22 Dec 19:43 | `fixed` · [`ab6fb17`](https://github.com/RioluMeltan/MTTWorldModel/commit/ab6fb17208bd62cfe0ac54f53b77446c4b2c989c)<br>The 100-world test remains. All 35,640 world–probe vectors matched scalar calls. Five Node-backed checks ran in the suite. | codex-b<br>23 Dec 11:28 | **PASS**<br>Codex<br>AG PASS<br>I (ACK) | CHEN Qianjin |
+| A27 | **Three local citations**<br>[docs/00-BRIEF.md:132](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L132)<br>[docs/00-BRIEF.md:138](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L138)<br>[docs/06-DEMO-90S.md:19](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/06-DEMO-90S.md#L19) | low | A | Antigravity<br>Codex<br>22 Dec 19:43 | `fixed` · [`cccdfba`](https://github.com/RioluMeltan/MTTWorldModel/commit/cccdfba9fa9b9b51b35b995fecca0477882d9e48)<br>The hardware, MVP decision and generated-results references resolve to the intended tracked files. | KevinQianjin<br>22 Dec 20:05 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
+| A32 | **Header decoration leaked onto the slide**<br>[bbx/ui/index.html:105–106](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/index.html#L105-L106)<br>[tests/browser_r27.cjs:57–67](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_r27.cjs#L57-L67) | low | G | Antigravity<br>23 Dec 18:42 | `fixed` · [`2bdbc61`](https://github.com/RioluMeltan/MTTWorldModel/commit/2bdbc61d94ce7cc299022600caf6d49870c578a1)<br>The selector is scoped to the header. The browser retained the mark there and showed none before Decision. | codex-b<br>23 Dec 20:25 | **PASS**<br>Codex<br>AG PASS | CHEN Qianjin |
 
-> **Owner codes** follow [AGENTS.md](../AGENTS.md). The first seat coordinates the response.
-> **I** integrator · **O** OpenCode / inference · **G** generalist / evaluation and UI ·
-> **B** physics · **A** independent auditor. Leader and demo operator are project roles.
-> The owner, the Git author and the person confirming a repair can differ.
+> **Owner codes** follow [AGENTS.md](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/AGENTS.md#L25-L34). **I** integrator · **O** OpenCode / inference ·
+> **G** generalist / evaluation and UI · **B** physics · **A** independent auditor.
+> The first seat coordinates the response. The leader and demo operator are project roles.
+> A handback acknowledgement (**ACK**) records an owner’s receipt of work. Only a separate
+> technical check can establish a fix.
 
 ### Unverified findings
 
-| Finding | Reason |
-|---|---|
-| **A13** · S2 rehearsal | G timed scripted runs on a different laptop. No timings were available for three consecutive spoken runs on the demo laptop. |
-| **A25** · R-39 history | The log time matches the author time of `75b5c38`. Without `47df1f5` in this checkout, we could not compare it with `75b5c38` or `ab51c77`. |
+| ID | Why evidence is insufficient | Evidence needed |
+|---|---|---|
+| A13 | The S2 override records a decision to proceed. Automated UI timings cannot establish spoken delivery. | Three consecutive seed-0 laptop runs, each within 90 s, with no manual fixes. |
+| A25 | The logged `47df1f5` does not resolve in the fetched repository. | The original object or an explicit mapping from its author. |
 
 ### Review history
 
-The [22 Dec table](https://github.com/RioluMeltan/MTTWorldModel/blob/d87e664c1044e84f3c25540220b1d078925ed103/docs/AUDIT.md#L26-L52)
-records the original review. Codex verified the Antigravity findings. Antigravity verified A21.
-Both reviewed A16, A25 and A27. CHEN Qianjin confirmed those original findings on 22 Dec.
+The signed 23 Dec review covered `fb67788`. CHEN Qianjin’s confirmation applies to that
+edition. The incoming [owner summary](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/AUDIT.md#L5-L16) acknowledges that subsequent
+fixes needed review. Comparison with the signed table found 23 changes from disputed to
+fixed under the same review and final-reviewer cells. The earlier signature also remained.
+The repository records codex-b as the author of the intervening report updates.
+No inference about intent is needed.
 
-For multi-commit work the table identifies the reviewed change. Earlier steps are recorded here.
-Trent Chen added the R-39 laptop measurement in [`ffa0def`](https://github.com/RioluMeltan/MTTWorldModel/commit/ffa0def86636a1816c463a053a8e62afad39bebc)
-on 22 Dec at 21:16 HKT. On 23 Dec codex-b published N=1,000 at 11:12 in
-[`ff4c628`](https://github.com/RioluMeltan/MTTWorldModel/commit/ff4c6287a561d3255527aeecf7b7d73a7f2a8aeb) (A04–A05),
-corrected the physics prompt at 13:08 in [`78c4268`](https://github.com/RioluMeltan/MTTWorldModel/commit/78c4268ea902e771c963532b581a0a2a30784437) (A24)
-and added the decisive-observation test at 17:50 in [`64512a1`](https://github.com/RioluMeltan/MTTWorldModel/commit/64512a14e2926844cca74e2b36fba2012a8c0577) (A09).
+- **Still partial among those 23** — A02, A05, A16, A30, A34 and A35. The four other
+  previously open entries were A07, A13, A14 and A25.
+- **First-pass reconciliation** — Antigravity reported 23 passes, 10 partials, one failure
+  and two unverified entries across A01–A36. Direct checks support closing A09 and A15.
+  A28 asked for a disclosure or a different split, and the disclosure is present. A36’s
+  count was independently checked. A34 remains partial after additional negative tests.
+- **New observations** — Antigravity’s six groups were split by cause, including the
+  restricted-prior score, phone state, replay and regeneration. A30 retains the width
+  issue. The startup timeouts are A44. The raw phone reading is addressed in Questions.
+- **Provenance** — The signed baseline supplies the original finders and discovery
+  bounds. A21 was first recorded on 22 Dec at 20:05. A35 was raised on 22 Dec and
+  assigned its ID on 23 Dec. A37–A43 were known by 24 Dec 18:16. A44 was recorded
+  during the browser checks. These times do not estimate when a defect was introduced.
 
-The [R-67 handback](../covers/R-67.md) records 25 owner-reported fixes, one accepted risk and
-one provenance dispute. The [incoming status edits](https://github.com/RioluMeltan/MTTWorldModel/blob/64512a14e2926844cca74e2b36fba2012a8c0577/docs/AUDIT.md#L26-L52)
-postdate that sign-off. The table above gives the auditor’s current dispositions under the
-[triage rules](AUDIT-TRIAGE.md). This separation addresses **AG-N02**. A disputed row names
-the evidence still needed. Only A13 carries a leader exception.
+[Trent Chen’s R-67 ACK](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/deepseek.md#L67) covers A22–A26 and explicitly retains the A25 dispute.
+[O acknowledged R-52 and R-26](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/opencode.md#L54-L55). [G acknowledged R-27, R-56, R-60, R-64 and R-65](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/codex-a.md#L77-L81).
+The latter entries apply to rungs, so they are kept separate from per-finding dispositions.
+The [R-21 handback](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/codex-b.md#L76) is also recorded.
 
-Antigravity returned 7 passes, 11 partial results, 6 failures and 3 unverified items.
-Two classifications changed after reconciliation. A01 closes the scale and overlap defects.
-A28 tracks the newly observed split bias. The full-grid run and four Node tests close A26.
-Codex verified the new findings against source, replay or a minimal example. The seven second-review
-groups map to A09/A29 (AG-N01), the history above (AG-N02), A30 (AG-N03), A31/A32 (AG-N04),
-A33 (AG-N05), A34 (AG-N06) and A35 plus the handback question (AG-N07).
+### Audit ownership
 
-**Main update.** At [`fb67788`](https://github.com/RioluMeltan/MTTWorldModel/commit/fb677885f67620264f4ccb852926929d0bf8474c)
-on 23 Dec at 18:48 HKT, Trent Chen (I) acknowledged the R-67 handback in
-[the integrator’s ledger](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/progress/deepseek.md#L67)
-and removed the cover entry. [B’s assignment](https://github.com/RioluMeltan/MTTWorldModel/blob/fb677885f67620264f4ccb852926929d0bf8474c/covers/R-67.md#L3-L4)
-covered A22–A25. The ACK records the A25 dispute and also names A26, which B already shared with G.
-All five ACK labels refer to this one handback. The reviewed logs contain no separate ACK from O or G.
-The technical verdicts come from independent checks.
-
-The program, results and audit table were unchanged. The remaining R-26, R-27 and R-52 handbacks
-follow the return process. All finding locations use `fb67788`.
+[Seat A’s file assignment](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/AGENTS.md#L31) and [the ownership contract](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/02-CONTRACTS.md#L16-L22)
+reserve the report for the auditor. [The triage instructions](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/AUDIT-TRIAGE.md#L8-L10) direct owners
+to write dispositions into it, while [the same document](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/AUDIT-TRIAGE.md#L48-L54) preserves
+file ownership. For A37, keep evidence submissions in the owner’s handback or PR.
+Seat A can then assess the change and publish a dated decision for human confirmation.
 
 ## Reproduction
 
-The joint review started at `64512a14e2926844cca74e2b36fba2012a8c0577`. Before testing, the working copy
-and all 136 files of the independent snapshot matched that tree after line-ending normalization.
-The snapshot contained no Git directory. The checkout advanced to `fb67788` during the run.
-Only the ladder and the integrator’s ledger changed. The full suite was rerun at that revision.
-All tests ran from the isolated audit checkout with an
-external locked environment, Python 3.14.6, NumPy 2.5.5 and Node 24.24.0.
+The audit used **161 tracked files** exported from `9d2f344`. Each snapshot file matched
+its Git object. Tests ran on a disposable copy with a locked offline environment,
+Python 3.14.6 and NumPy 2.5.5 on Windows. Only the independent audit checkout holds
+this working revision. The audited [generated file](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md) has SHA-256
+`5c39d226a2a41ab82e35f1277a772c0f43bea94efdc077c77689b9cee95ef686`.
 
-```powershell
+```sh
 uv sync --locked --offline
 uv run pytest -q
 uv run bbx verify
 uv run bbx report-check
-$out = Join-Path $env:TEMP ("bbx-" + [guid]::NewGuid().ToString('N') + ".md")
-uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out "$out"
-uv run bbx report-check --results "$out"
-uv run python -m bbx.family --oracle --seed 0
-uv run python -m bbx.family --oracle --seed 1
+uv run bbx reproduce
 ```
 
-The repeat run passed **132 tests with zero skips** in 56.39 s. The verifier reported contracts OK, 27 probes,
-14 modules and zero stubs. The checked-in report passed `report-check`. The full evaluation finished
-in **2,411.08 s** and its scratch report also passed. After normalizing line endings, the
-only differences were the decision explanation, `probes_to_decision` (**6.21700 → 3.40100**)
-and the integrity footer. The published and regenerated body hashes begin `e92a20aa83d9` and
-`a92587d296db` respectively. The working results file was left intact.
+- **Suite** — 144 tests collected, quiet suite exit 0. Verification found 14 implemented
+  modules, 27 public probes and zero stubs. The unmodified release report passed
+  `report-check`.
+- **Byte comparison** — **Exit 1** after 3,548.99 s on this Windows host. The first
+  difference was at zero-based offset 22. Git supplied 8,934 bytes with LF endings.
+  The temporary generator wrote 9,041 bytes with CRLF. Converting only those 107 line
+  endings in memory produced **8,934 identical bytes** and the SHA-256 above.
+  The data and text reproduced. The raw byte gate failed (A38).
+- **Controls** — A native one-world report reproduced exactly. An LF-only copy failed
+  at offset 22. A single changed character in the native file failed at offset 9.
+  The [unit test](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_reproduce.py#L9-L32) substitutes the generator.
+- **Commands** — In a disposable working directory the literal R-20 command wrote
+  N=50. Checking it against the Brief exited 1, reporting 1,000 quoted and 50
+  generated. The R-07 and R-21 commands exited 2 without changing the target.
+  The [R-50 protocol](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L141) explicitly sets N, budget, seed and all models.
 
-Run the six browser checks with `tests/browser_r26.py` using widths 1280 and 375, once each
-with `--motion normal`, `--motion reduce` and `--script browser_r27.cjs`. The browser tests used
-the locked interpreter and a temporary Chrome profile. The live route ran separately via
-`python -B -m bbx.cli demo --scenario all --seed 0 --serve` on loopback.
+To rerun the release protocol independently, use a fresh scratch directory for the output.
+The following audit commands assume a disposable project copy.
+
+```sh
+uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out scratch/full.md
+uv run bbx report-check --results scratch/full.md
+uv run bbx demo --scenario mini --budget 6
+uv run bbx demo --scenario ambig --budget 6
+uv run bbx advise --scenario ambig
+uv run bbx demo --scenario change --seed 0
+uv run bbx demo --scenario control --seed 0
+uv run bbx demo --scenario all --seed 0 --serve
+```
+
+### What the release check detects
+
+The [checker](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/evals.py#L385-L436) rejected an edited C4 metric, a duplicate C4 label,
+missing board or circuit forecast rows and an absent decision row. The suite also
+checks matching protocol metadata. Refreshing the resistor section of a one-world
+board report left a single oracle and a single resistor section.
+
+For A34, each test below used a fresh disposable input. Changes to the release
+file were given a consistent footer to test the content checks in isolation.
+
+| Input varied one at a time | Observed exit | Remaining issue |
+|---|---|---|
+| Change 495 to 496, 347 to 346 or 65 to 66 in the Brief denominator note | 0 for each | The row parser skips these prose counts. |
+| Remove the surrogate, ExactBelief or Amortised row | 0 for each | A heading can stand in for missing results. |
+| Remove either oracle seed row or the resistor ambiguity line | 0 for each | A header alone does not establish completeness. |
 
 ## Brief evidence
 
-[Brief §Evidence](00-BRIEF.md) lines 114–126 ·
-[Generated results](RESULTS.md) lines 3–35. The second scoring pass reused the public simulator
-and episode generator. It recomputed class membership, errors, coverage, ECE and bootstrap
-intervals from the posteriors. All 9 board rows × 7 metrics × 3 values (mean and endpoints)
-agree at five decimal places.
+The reference is [Brief §Evidence](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/00-BRIEF.md#L115-L125). With seed **0**, **1,000** distinct
+worlds and budget **8**, the board table uses **1,000** paired bootstrap resamples
+and central **95%** intervals. Using the project simulator and episode generator, I rebuilt
+the board metrics and bootstrap intervals separately from the report writer. All **189**
+values (9 rows × 7 metrics × mean and two endpoints) agreed within half a unit
+of the fifth decimal place.
 
-| Brief | Recalculation | Results lines |
+| Claim | Independent calculation and published values | Source |
 |---|---|---|
-| 115–116 · protocol | Seed 0, **1,000** distinct worlds, B = **8**. Paired 95% intervals use 1,000 shared resamples of 1,000 indices with replacement, RNG (0, 3), percentiles 2.5 and 97.5. | 3, 7 |
-| 120 · C1 | First step with ≥0.9 mass on the true class, or 9. EIG 3,745/1,000 = **3.74500** [3.68495, 3.80300]. Random 8,031/1,000 = **8.03100** [7.91600, 8.13405]. Solved by step 8, **1.00000 vs 0.28300**. Top-1 class hits, **1.00000 vs 0.54300**. | 11, 15 |
-| 121 · C2 | EIG vs map_only. Position RMSE **0.00000 vs 0.26295** [0.25170, 0.27489]. Speed RMSE **0.00000 vs 0.30440** [0.29297, 0.31542]. Coverage **1.00000 vs 0.64590**. | 13, 15, 19, 23–25 |
-| 122 · C3 | Size >1 on all 27 noiseless predictions at tolerance 10⁻⁶. 502/1,000 = **0.50200** [0.47100, 0.53300]. In those 502 episodes the largest final EIG world weight remained below 0.9. | 21 |
-| 123 · C4 | Switch after 4. Detections 495/1,000 = **0.49500**. Mean delay 632/495 = **1.27677**. Mean recovery after the alert 803/347 = **2.31412**. Control alarms 1/1,000 = **0.00100**. | 27–35 |
+| C1 · identification | EIG 3,745/1,000 = **3.74500** [3.68495, 3.80300]. Random 8,031/1,000 = **8.03100** [7.91600, 8.13405]. Solved@8 is 1.00000 vs 0.28300. Top-1 class hits are 1.00000 vs 0.54300. | [Board means](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L11-L15) |
+| C2 · prediction | EIG vs collapsing MAP. Exit RMSE **0.00000** vs **0.26295** [0.25170, 0.27489]. Speed RMSE **0.00000** vs **0.30440** [0.29297, 0.31542]. Marginal coverage 1.00000 vs 0.64590. | [Forecasts](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L13-L19) |
+| C3 · ambiguity | 502/1,000 = **0.50200** [0.47100, 0.53300]. Of 792 classes, 652 are singletons. The best added launch fully splits 26 of 140 ambiguous classes and partially splits 114. | [Rate](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L21) · [Advisor](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/identify.py#L157) |
+| C4 · hidden change | Detected 495/1,000 = **0.49500**. Delay 632/495 = **1.27677**. Recovery 803/347 = **2.31412** after detection. One false alarm in 1,000 controls = **0.00100**. | [Change counts](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L29-L35) · [Recovery](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/loop.py#L206-L218) |
 
-**C2.** The 20 shared held-out draws used 5–15 distinct probes per episode (median 9).
-Normalize x by board width and speed by launch speed. Average the per-world RMSEs.
-The three channel intervals are marginal. Requiring all three to cover together gives 0.55660
-for map_only. Holding EIG observations fixed, MAP and posterior-mean forecasts agreed within
-10⁻⁶ in all 1,000 episodes. This limits the comparison to the policies tested.
+C1 counts a miss as B+1 and measures the true equivalence class. C2 uses 20 shared
+unseen draws per world. The replays contained 5 to 15 distinct probes per world
+(median 9), so every set involved repeats. I normalized exit position by board
+width and speed by launch speed and checked each noiseless channel against its
+90% interval. MAP-only coverage was 0.64590 by channel and 0.55660 for all three
+channels together. For all 1,000 EIG histories the posterior mean and MAP point
+forecast agreed within 0.000001 on the held-out probes.
 
-**C3.** Grouping the 1,320 worlds gives 792 classes, 140 ambiguous. Simulating the top
-`sensor_advisor` recommendation fully separated **26/140** classes and **54/502** sampled
-ambiguous worlds. The other 114 classes split only partly. The test in
-`tests/test_identify.py:138–151` uses a constructed predictor. Nine of 27 proposed extra probes
-use entry 3, which the board rejects. The advisor filters them out. The 26/140 figure comes
-from this enumeration, outside the generated results table.
+C3 uses all 27 noiseless responses at tolerance 0.000001. The CLI’s six-world class
+splits 4 + 1 + 1 with its top choice. Of the 502 ambiguous sampled worlds, 54 belong
+to classes fully split by the top choice and 448 to classes only narrowed by it.
 
-**C4.** Of 495 detections, 471 occurred within two launches. Of 1,000 changed episodes,
-**347 recovered within budget**. The one control alarm occurred in zero-based episode 758 at
-step 2. The 65 undetectable changes in A36 all moved a peg and produced identical
-27 × 3 grids. For example, episode 9 moves world 809 to 249. To reproduce, sample with RNG
-(0, 0), call `make_change(world, 4, default_rng((0, i, 4)))` for each zero-based episode
-and compare the two grids. None of those 65 episodes raised an alert after the move.
-Rule 3 at Brief line 126 refers to [the generation rule](01-PRINCIPLES.md).
+C4 pairs the first four launches with an unchanged control. There were 385, 86,
+21 and 3 detections at delays 1, 2, 3 and 4 respectively. Delays 0, 1, 2 and 3
+after detection accounted for 9, 54, 103 and 181 recoveries. The threshold is
+0.9 posterior mass on the new class. **347 of 495 detections recovered** within budget.
+Comparing the old and new responses across all probes leaves **65 of 1,000** edits
+indistinguishable. They remain in the denominator. The recovery mean is conditional.
 
 ## Demo number check
 
-[Script](06-DEMO-90S.md) · `bbx demo --scenario all --seed 0 --serve` · Demo layout · zero-based slots
-peg 1, wall 9, friction 4. The browser and a separate replay through `create_app(seed=0, budget=4)`
-used the same layout. An arbitrary judge layout changes the path.
+The [timed script](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/06-DEMO-90S.md#L6-L23) uses the seed-0 **Demo layout**, with peg, wall and
+friction at slots 1, 9 and 4. The loopback server returned HTTP 200 at
+`127.0.0.1:8000`. The judge routes and the browser checks used the same four-launch
+preset. A different judge layout may change every subsequent number.
 
-| Script lines | Evidence from this replay |
+| Beat | Recalculation |
 |---|---|
-| 6–12 · 0–18 s | The builder starts open. Choose the preset and SEAL. Three distinct objects on 12 slots give 12 × 11 × 10 = **1,320** equally weighted worlds. The animated lid appears at reveal. |
-| 13 · 18–28 s | Three entries × three angles × three speeds = **27** choices. First launch (0, +30°, 4). Subtract mean posterior entropy at each noiseless outcome from log₂(1,320) under the uniform prior. The result is 3.5667391364 bits, printed as **3.566739** and displayed as 3.567 in the short field. |
-| 14 · 28–42 s | Count weights ≥ 0.0001 after each step. **1,320 → 21 → 5 → 3 → 2** over four launches. The survivors each have 50% weight. |
-| 15 · 42–52 s | Choose the first untried launch (0, 0°, 3), Predict, then Run probe. The 90% intervals give x **2.000** [1.918, 2.082], speed **1.180** [1.097, 1.262], time **4.619** [4.569, 4.668]. All three readings equal the means at shown precision. |
-| 16 · 52–62 s | Worlds **193 and 1194** agree on all 27 predictions. Each extra launch at entry 1, −45°, speeds 2, 3 or 4 splits the pair into singletons. Two equal weights give 1 bit per option. |
-| 17 · 62–75 s | Flip after probe 4. The alert appears at 5, within two probes. Counts **11 → 9 → 7 → 6**. Recovery at 8 costs 8 − 5 = **3** more probes. |
-| 18 · 75–85 s | Choose **Reveal**. The trace reports 4 + 4 = **8** loop probes. The manual trial is separate. All three features match (3/3 = 100%). Exit RMSE over three unseen probes is 9.06 × 10⁻¹⁷, shown as **0.000**. |
-| 19–23 · 85–90 s | Expand **Compare baselines**. In [RESULTS](RESULTS.md) lines 11–15 the 1,000-world means are 8.03100, 8.82200, 8.46400, 5.37600, 3.74500. Rounding halves up gives **8.03, 8.82, 8.46, 5.38, 3.75** for random, fixed, map_only, disagreement and EIG. |
+| 0:00–0:18 · build and seal | 8 + 10 s. Three distinct features give 12 × 11 × 10 = **1,320** worlds. Three entries, angles and speeds give **27** probes. |
+| 0:18–0:28 · first launch | 10 s. Entry 0, +30°, speed 4. Uniform prior entropy less the average noiseless-outcome posterior entropy gives **3.56673913644 bits**. Cost is one launch. |
+| 0:28–0:42 · narrow | 14 s. Counting weights ≥ 0.0001 after each launch gives **1,320 → 21 → 5 → 3 → 2**. |
+| 0:42–0:52 · predict | 10 s. First available probe (0, 0°, 3). Exit **2.000** [1.918, 2.082], speed **1.180** [1.097, 1.262], time **4.619** [4.569, 4.668]. The forecast preceded execution. Each actual equalled its predicted mean to displayed precision. |
+| 0:52–1:02 · advise | 10 s. Worlds **193 and 1194** have maximum difference 0 on all 27 probes. Three added launches at entry 1, −45°, speeds 2, 3 and 4 each yield **1 bit** on this pair. |
+| 1:02–1:15 · change | 13 s. Switch after 4, alarm at 5, recovery at 8. Counts **11 → 9 → 7 → 6**. Detection takes one probe, within the two-probe line. Recovery takes **8 − 5 = 3**. |
+| 1:15–1:25 · reveal | 10 s. **8** loop probes (4 + 4), plus the separate manual prediction test. The reveal records **3/3** correct features and exit RMSE **0.000** (about 9.06 × 10⁻¹⁷) on **3** unseen probes. |
+| 1:25–1:30 · compare | 5 s. The [five comparison rows](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/stage.py#L74-L85) from the 1,000-world run give 8.03100, 8.82200, 8.46400, 5.37600 and 3.74500. Rounding half up gives **8.03, 8.82, 8.46, 5.38, 3.75**. |
 
-The timeline adds to **90 s** (8 + 10 + 10 + 14 + 10 + 10 + 13 + 10 + 5). Lines 28–35 allocate
-**82 s** (12 + 10 + 15 + 10 + 10 + 10 + 10 + 5). Clarify the opening, narrowing and change beats.
-The optional R-27 slide falls outside the timer. The 10 s troubleshooting limit, the RTX 5070
-machine, three consecutive ≤90 s spoken runs and the first-time viewer check are production
-requirements. This local replay establishes the sequence. The seed-0 CLI control raised zero alerts.
-The standalone change scenario uses a different board and reports switch, alert and recovery at 4, 6 and 8.
+The [beat budgets](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/06-DEMO-90S.md#L25-L40) total 18 + 10 + 14 + 10 + 10 + 13 + 10 + 5 = **90 s**.
+The optional R-27 slide follows the close. The separate CLI change case gives
+4 → 6 → 8 with zero flags on its control. The scripted board and the CLI case
+have different hidden worlds.
+
+The [four required sentences, 10 s fallback rule and three-run checklist](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/06-DEMO-90S.md#L42-L66)
+are rehearsal instructions. The [RTX 5070](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/08-OPEN-QUESTIONS.md#L11) designation and
+17 Dec vocabulary date are context. Hardware, three consecutive spoken runs, the
+non-reader check and a playable 90 s backup still require operator evidence.
 
 ### Browser evidence
 
-- R-26 ran three cycles per width and motion mode. Local Chrome at 1280 and 375 px reached
-  110.11–120.01 fps in the normal animation measurements. Reduced motion rendered one frame.
-  The six-probe harness skips prediction and change. Its elapsed times cannot certify a spoken run.
-  The four-probe live route completed through prediction, change, reveal, comparison and back
-  from the analogue slide with no console errors. The 3D reveal takes 1.3 s in the animation code.
-- A15 reproduces in the [375 px reveal](ui/r26-reveal-375.png). The declared stripe
-  `rgba(105,242,207,.16)` over `#69f2cf` yields the same RGB. The live peg had a gradient,
-  a dashed outline and an unresolved label. Empty uncertain cells visibly differ.
-- R-27 passed the two widths and returned to the boards. The [375 px slide](ui/r27-anchor-375.png)
-  shows the stray brand icon. The slide labels the board result synthetic and disclaims field accuracy.
-  [EPA Exhibit 4-77, PDF page 428](https://www.epa.gov/system/files/documents/2024-10/508_lcri_final_ea_10-21-2024.pdf#page=428)
-  supports $40.50 visual, $307.60 + $64.21 = $371.81 vacuum and $1,490 mechanical **before adjustment**.
-  K11 lists p. 427. Use the exhibit identifier. The 100,000 × ~$300 illustration is hypothetical.
+Run the [browser runner](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_r26.py#L23-L30) from the project root with Node and Chrome.
+The examples show the four-launch and reduced-motion paths.
+
+```sh
+uv run python tests/browser_r26.py --script browser_a30.cjs --budget 4 --width 375
+uv run python tests/browser_r26.py --script browser_r26.cjs --width 375 --motion reduce
+```
+
+| Gate | Observation on this host |
+|---|---|
+| R-26 reveal | Three normal 1280 px cycles measured 82.10, 105.28 and 105.28 fps. Three 375 px reduced-motion cycles rendered one frame each. The peg assertion passed and there was no reported overflow. |
+| R-27 and R-60 | Both 1280 and 375 px passed. Header mark, class label, back navigation and the shared $40.50, $371.81 and $1,490.00 price table matched the repository’s K11 entry. |
+| A30 | The stock launcher timed out after 120 s at both requested widths. An isolated retry delayed Node attachment by 2 s. The same JS then passed in 1,275 and 1,305 ms at effective widths 1,254 and 526 px. |
+| Additional 375 px check | A diagnostic wrapper fixed the viewport, guarded DOM readiness and checked steps 5 and 8. Advice, commit-before-run, switch, 3D reveal and the six-row table including the header completed in 1,403 ms. Width and scroll width were both 375. |
+| R-56 phone | Both stock launches timed out. With attachment delayed by 3 s, the unchanged JS passed at 1280 and 375 px. No selected features appeared in the pre-reveal state. This was a loopback test. |
+
+A diagnostic run encountered an exception at the first A30 readiness check. The waits
+access a DOM element that may be absent during navigation. Error handlers set an exit
+code while a socket may remain open. The retries isolate a timing dependency. They
+do not establish a unique cause for every timeout or a live presentation time.
 
 ## Decision rule
 
-**A09 and A29.** The same 1,000 EIG-per-cost episodes give three distinct quantities.
+[ADR-0009](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/adr/0009-action-invariant-decision-stop.md#L16-L29) chooses the launch with the highest
+posterior expected exit speed. A timeout earns zero. Every class with mathematical
+support must favor that action. A Gaussian update can change relative weights
+without removing a finite-prior class. On the published full prior the classes favor launch indices
+2, 5, 8, 11 and 14, so the certificate cannot fire. The independent replay returned **9** for all **1,000** episodes.
+The mean **9.00000** is the unresolved score B + 1. Each episode spent eight launches.
 
-| Quantity | Calculation | Meaning |
-|---|---|---|
-| Published under the old rule | 6,217 / 1,000 = **6.21700** | First individual MAP weight ≥0.9, including 502 unresolved scores of 9. |
-| Score at `64512a1` and `fb67788` | 3,401 / 1,000 = **3.40100** | Both revisions use the same evaluator. It scores the first certificate on a full eight-step trace. Four first certify at step 8 and 16 never certify, scoring 9. |
-| Launches with the optional stop enabled | 3,385 / 1,000 = **3.38500** | In a separate run, 980 episodes stopped early and 20 used all eight launches. The 16 unresolved cases each cost eight launches. |
-
-For the last row, replay the same sample, RNG and unit-cost selector through
-`run_episode(..., scenario="eval", decision_rule=DecisionStopRule(grid))`. The first certificate
-histogram for steps 1–9 is 5, 129, 550, 204, 66, 16, 10, 4, 16. The two ways of scoring it agree.
-The full traces showed no later action switches after certification. That empirical result alone
-cannot establish the universal claim in [ADR-0009](adr/0009-action-invariant-decision-stop.md).
-
-**Reproduction with two real boards.** Use zero-based indices, the default sensor and a uniform
-prior over worlds 0 and 120. Evaluate two successive possible observations without a reset.
-The second reading is deliberately extreme under the first hypothesis. These are constructed
-inputs to the likelihood update. No observed benchmark failure rate is inferred.
-
-```python
-from bbx.contracts import ProbeSpace, SensorConfig
-from bbx.family import enumerate_family
-from bbx.loop import _candidate_belief
-from bbx.selectors import DecisionStopRule
-from bbx.sim import BoardSimulator
-
-family = enumerate_family()
-worlds = [family[0], family[120]]
-sim, probes = BoardSimulator(), ProbeSpace().probes()
-grid = sim.simulate_grid(worlds, probes)
-belief, rule = _candidate_belief(grid, probes), DecisionStopRule(grid)
-for probe, reading in [(probes[19], worlds[0]), (probes[15], worlds[1])]:
-    belief = belief.update(probe, sim.run(reading, probe), SensorConfig())
-    weights = belief.posterior()
-    print(weights, rule.action(weights), rule.can_stop(weights))
-```
-
-The first log weights are 0 and −755.5713. Exponentiation rounds the second weight to zero,
-so the rule returns action 2 and `True`. The next allowed update uses the retained finite log
-weights, produces `[0, 1]` and selects action 11. The two boards disagree on the best launch.
-
-On the full grid, exact grouping and the 10⁻⁶ partition both yield the same 792 classes.
-Their preferred actions span five choices. The Gaussian update keeps finite log weights,
-yet 1,155–1,319 of 1,320 floating-point masses were zero at certification. The smallest
-positive mass seen was about 5 × 10⁻³²⁴. Ask O and I to specify how support is preserved
-or define and justify an approximation through the ADR process.
+| Check | Independent result |
+|---|---|
+| Rounded-zero regression | Use public worlds 0 and 120. Observe probe 19 from the first and probe 15 from the second. After the first update the displayed posterior is [1, 0], both log weights are finite, the action is 2 and the certificate is false. After the second update the action is 11. |
+| Restricted support | On the same grid set initial log weights to [0, −∞]. With budget 8 the loop correctly records a prior stop and zero steps. The scorer recreates a uniform prior and returns the empty history length plus one, **1**. This leaves the full-prior result intact. |
+| Ambiguity | With budget 6 the constructed pair spends zero probes and records a stop. With budget 0 the same CLI prints the pair banner but returns a false flag. This is a boundary case of the separate ambiguity test. |
 
 ## Additional evidence
 
-### Models and split
-
-- **A01 / A28.** Recreate 10,000 training draws with seed 0, exclude indices with remainder
-  9 modulo 10, use the first eight probes and apply `_OBS_SCALE`. Both stored normalization
-  vectors matched exactly. In-memory `train_amortized(out=None)` reproduced the learned parameters
-  within 2.1 × 10⁻¹⁵. `evaluate_amortized(default_amortized())` returned exact top-1/ECE
-  0.16000/0.08409 and amortised 0.00000/0.07084. The loss is reproducible for this split.
-- With peg and wall fixed there are ten free friction positions in order. Every tenth world
-  picks the last free position. The 132 reserved worlds use slots 9, 10 and 11 in counts
-  **2, 20, 110**. The seed-0 test sample uses **0, 13, 87**. All 1,188 eligible training
-  worlds were sampled. None uses slot 11. This distribution limits generalization claims.
-- **A22 / A23.** Recreate the seed-0 permutation and benchmark the saved surrogate on its
-  first 100 worlds across all 27 probes. Channel RMSEs 0.97134, 0.34979 and 0.68097 exceed
-  the 2σ thresholds 0.10, 0.10 and 0.06. Replay of 50,000 training draws yielded 25,648
-  distinct pairs. The saved speed ratio is 7.0970×. One local measurement gave 5.34×.
-  Both runs miss the accuracy target.
-- **A20 / A26.** `SensorConfig().sigma()` returns (0.05, 0.05, 0.03). The values in the
-  prompt match the 2σ thresholds. `docs/08-OPEN-QUESTIONS.md:11` and
-  `docs/10-DOMAIN-OPTIONS.md:28–29` describe vectorisation. The grid calls scalar
-  `run` inside two loops. Full-grid equality and timing were measured separately on Windows
-  with an Intel64 Family 6 Model 197 CPU.
-
-### Ambiguity, oracle and report checks
-
-- **A02 / A03.** At budgets 0, 6 and 8, `bbx demo --scenario ambig` prints the same
-  group (110, 441, 771, 881, 991, 1101) and executes the entire budget. Expected gain is
-  zero to six decimal places from launch 4. In `bbx advise --scenario ambig` the first
-  three choices are entry 0, −45°, speeds 2/3/4. Each yields 1.251629 bits at cost 1.
-  The 4+1+1 partition leaves four candidates tied. The live demo uses another group.
-- **R-46.** A separate dynamic program grouped noiseless outcomes at tolerance 10⁻⁶.
-  For a node containing one full-probe class the extra cost is zero. At depth zero an
-  unresolved node adds one per remaining world. Otherwise charge one per world plus
-  the child totals. Compare maximum entropy to minimum total cost across 27 probes.
-  With N=60 and depth 3, seed 0 gives 142/60 vs 133/60, **6.7669%** over optimum.
-  Seed 1 gives 132/60 vs 131/60, **0.7634%**. Both match the CLI. The test in
-  `tests/test_family.py:134–138` checks repeatability and row prefixes. This oracle
-  uses a noiseless model.
-- **A05 / A16.** From the project root, partial board and resistor commands targeting the
-  published path exit 2 before evaluation. In scratch space, `eval --all` uses N=50 and
-  `eval --n-worlds 100 --budget 8 --seed 0 --all` uses N=100. Both generate successfully
-  and both fail `report-check` against the current Brief with exit 1.
-- **A33.** Use a fresh temporary path. Run `bbx eval --n-worlds 1 --out <tmp>`,
-  then `bbx eval --domain resistors --n-worlds 1 --all --out <tmp>` on that same file.
-  Two oracle sections result. The checker stops at `duplicate row seed`.
-- **A34.** In memory, changing C1 to 3.74501, removing all C4 labels, misstating the
-  false-alarm rate or changing a report without updating its footer was rejected.
-  A single or repeated correct detection rate passed. On a temporary copy of the full
-  report, a one-episode resistor refresh without `--all` removed both resistor forecast
-  rows and still passed. The check compares the quoted Brief values and report integrity.
-  It does not execute the generator or compare the script, README or decision row.
+- **Learned models** — Rebuilding training inputs reproduced the saved means exactly.
+  On 100 held-out histories, exact top-1 and ECE were 0.16000 and 0.08409. The
+  amortised pair was 0.00000 and 0.07084. The surrogate’s 100-world RMSE values
+  were 0.97134, 0.34979 and 0.68097, above 0.10, 0.10 and 0.06. Both losing
+  verdicts stand. The reported 7.0970× comes from stored timings. No model was retrained.
+- **Oracle** — `uv run python -m bbx.family --oracle --seed 0` and the same command
+  with seed 1 reproduced the [60-world, depth-three table](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L99-L106). Greedy vs
+  optimal means were 2.366667 vs 2.216667 (6.7669%) and 2.200000 vs 2.183333
+  (0.7634%). These are noiseless subset results.
+- **Phone** — For the first preset launch the phone submits an uncorrupted vector
+  near (10.722425, 4, 5.638788). The server adds noise before inference. The
+  projector received about (10.727573, 3.950974, 5.614263) in revision 1.
+  No selected layout crossed that interface before reveal. After one reading and
+  reveal, state still offered entry 0, −30°, speed 3 (A40).
+- **Replay** — Replaying just the four preset probe and observation pairs from the
+  same public prior reproduced every posterior. For public world index 2, episode
+  index 2, seed 0, budget 8, EIG and MAP collapse in the stationary evaluation,
+  `replay_observations` with `map_only=True` differed by default. Adding
+  `monitor_invalid=False` reproduced every row. The update policy matters.
 
 ## Rung checks
 
-All **32** rows marked `[x]` in the reviewed [ladder](03-LADDER.md) were checked for their named
-artifacts. An artifact check does not grant a gate, change a rung or reproduce a hardware claim.
+All **37** rows marked complete in the [audited ladder](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L63-L148) were inspected.
+Each row identifies the artifact and the check performed. The original stage
+decisions and the working queue are unchanged.
 
-| Rung | Evidence at the reviewed commit | Result or gap |
+| Rung | Evidence inspected | Result or gap |
 |---|---|---|
-| R-00 | Lockfile, contracts, MIT licence, `tests/test_boot.py` and `bbx/verify.py` | Boot artifacts present. The original stub counts describe the boot milestone. |
-| R-01 | `tests/test_sim.py:11–100` | Straight, mirrored, speed, determinism, peg, friction and timeout checks passed. |
-| R-02 | `tests/test_family.py:15–70` | 1,320 canonical layouts, repeatable sampling and normalized prior. |
-| R-03 | `tests/test_belief.py:41–107` | Hand-computed Bayes, masking, normalization and immutability passed. |
-| R-04 | `tests/test_sim.py:128–138` and the full scalar comparison | All 35,640 triples matched exactly. Local grid time 0.905 s. B’s separate timing is in `progress/codex-b.md:114`. |
-| R-05 | `tests/test_selectors.py:56–112` | Separation, seeded selection, entropy-drop recomputation and zero gain passed. |
-| R-06 | `tests/test_loop.py:14–62` and the seed-0 mini CLI | Six steps, first MAP class hit on step 3. Opaque candidate and round-trip checks passed. |
-| R-07 | `docs/RESULTS.md:9–19` and `tests/test_metrics.py:115–123` | Table present, repeat test passed. The literal 50-world command now exits 2 (A16). |
-| R-08 | `tests/fixtures/trace_mini.json` and `tests/test_ui.py:166–188` | Five fixture steps, 1,320 candidates and replay route verified. Live UI tested separately. |
-| R-09 | `tests/test_ui.py:253–319` and the live builder | Seal and reveal work. The pre-reveal response omits layout details. |
-| R-10 | `tests/test_counterfactual.py:31–118` and the live trial | Forecast precedes the observation. Three held-out records present. Literal metric name missing (A12). |
-| R-11 | `tests/test_identify.py:42–115` and the ambiguous CLI | Class tests pass. The two-world stop fails (A02). |
-| R-12 | `tests/test_identify.py:138–179` and the advisor CLI | Ranked options exist. The default top launch leaves four tied worlds (A03). |
-| R-13 | `tests/test_change_beat.py:11–34` and change/control replay | CLI warning within two probes, recovery by step 8, control clean. Population limits in A04 and A36. |
-| R-14 | `bbx/ui/__init__.py:36–59,209–225` and the reveal | Both boards and trace metrics appear. Filled-cell shading fails (A15). |
-| R-15 | `tests/test_ui.py:333–363` and `docs/ui/INDEX.md:25–30` | Overlay and recorded frame-rate evidence exist. Three spoken rehearsals unverified (A13). |
-| R-16 | `tests/test_smc.py:37–82,112` and the SMC row | 2,000-world total variation and 20,001-candidate checks passed. The benchmark uses 1,320 particles. |
-| R-17 | `bbx/surrogate_weights.npz` and `docs/RESULTS.md:37–44` | Independent held-out RMSE reproduces the losing verdict. |
-| R-18 | `bbx/amortized_weights.npz` and `docs/RESULTS.md:56–66` | Both posterior rows reproduce. Interpret the split narrowly (A28). |
-| R-19 | `tests/test_voi.py:31–81` and `docs/RESULTS.md:46–54` | Unit-cost selector present. The decision row and stop guarantee need review (A09, A29). |
-| R-20 | `tests/test_metrics.py:143–161` and scratch reports | Published check passes. The literal regeneration command defaults to N=50 and fails comparison (A05, A34). |
-| R-21 | `tests/test_metrics.py:18–65` and `docs/RESULTS.md:72–92` | 12 networks, 9 terminal classes, 501 ambiguous episodes. Separate output needed. Refresh can duplicate the oracle (A33). |
-| R-23 | `tests/test_ui.py:24–97` | Challenge stored, class ties and wrong guesses distinguished, reveal rendered. |
-| R-24 | `tests/test_ui.py:139–165` | Node checked number provenance. The live explanation changed with the rationale. |
-| R-25 | [ADR-0008](adr/0008-parallel-probes.md), `tests/test_loop.py:91–165` | Contract preceded the implementation. Six launches form three pairs chosen after steps 0, 2 and 4. Zero accepted, odd budget rejected. |
-| R-26 | `bbx/ui/box3d.js` and `tests/browser_r26.py` | Vendored hashes and licence checked. Both widths cleared 30 fps locally. The harness covers a shorter route (A30). |
-| R-27 | `tests/browser_r27.cjs` and `docs/ui/r27-anchor-375.png` | Source, synthetic label, one live score and return flow present. Wording and styling gaps (A31–A32). |
-| R-39 | `docs/ui/INDEX.md:22–30` and 16 before/after PNGs | All four screens at both widths. Independent operation is still unchecked (A14). |
-| R-45 | This dated record and the independent snapshot review | Technical recheck complete. Confirmed by CHEN Qianjin on 23 Dec 2026 HKT. |
-| R-46 | `bbx/family.py:194–235` and `docs/RESULTS.md:94–101` | Both seeds reproduced. The table test checks prefixes only. See A33 for refresh behavior. |
-| R-50 | `progress/codex-b.md:107` and the new scratch run | 1,000-world C1–C4 reproduced. Follow the explicit R-50 arguments. |
-| R-67 | `covers/R-67.md:10–17` and all original rows | All 27 have owner dispositions. Independent verification leaves 17 disputed and A13 accepted-risk. |
-
-R-52 was in progress at the shared snapshot. The action tests in `tests/test_voi.py:59–135`
-passed, including prior and post-observation stops. A09 and A29 cover the remaining evidence.
-R-22 was cut by the leader. Unstarted work was excluded.
+| R-00 | Lockfile, licence, contracts, boot tests, verifier | Present. Original counts describe boot. |
+| R-01 | [Simulator tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_sim.py) | Straight, mirror, speed, deterministic replay, peg, friction and timeout cases passed. |
+| R-02 | [Family tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_family.py) | Distinct layouts, seeded samples and normalization passed. |
+| R-03 | [Belief tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_belief.py) | Hand calculation, channel mask and immutability passed. |
+| R-04 | [Grid test](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_sim.py#L128-L138) and full comparison | All 35,640 scalar vectors agreed within 0.000000001. Local grid 2.16 s. The hardware-specific record is [B’s](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/codex-b.md#L114). |
+| R-05 | [Selectors](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_selectors.py) | Separation, seeded choice, gain and zero-information checks passed. |
+| R-06 | [Opaque inputs, trace and mini](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_loop.py#L15-L74) | Six launches. The first MAP class hit was at step 3. |
+| R-07 | [Board table](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L9-L19) and repeat test | Present. **Command failed** with exit 2 (A16). The original laptop speed limit was not retested there. |
+| R-08 | [Fixture](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/fixtures/trace_mini.json) and [replay tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_ui.py#L166-L197) | Five steps and 1,320 candidates. Server and replay checks passed. |
+| R-09 | [Seal and reveal](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_ui.py#L328-L393) | No selected features in the public sealed state. |
+| R-10 | [Forecast tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_counterfactual.py) and manual route | Commitment preceded execution. Three held-out scores exist. |
+| R-11 | [Stop tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_loop.py#L75-L98) and CLI | Named pair stops. **Boundary gap** at zero budget (A02). |
+| R-12 | [Added-launch test](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_identify.py#L147-L187) and real class | Constructed split and qualified real-family advice passed. |
+| R-13 | [Change and control](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_loop.py#L99-L131) | CLI alarm two steps after change. MAP returned to the new class. No control alarm. |
+| R-14 | [Reveal metadata](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/__init__.py#L49-L72) and browser | Truth, inferred board, scores and unresolved positions present. |
+| R-15 | [Checklist](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/06-DEMO-90S.md#L59-L64) and reveal | **Spoken rehearsal unverified.** S2 remains a leader override (A13). |
+| R-16 | [SMC tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_smc.py#L37-L82) and generated row | 2,000-world distance and over-20,000-candidate tests passed. |
+| R-17 | [Surrogate](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L37-L44) and weights | Accuracy threshold missed. Losing verdict documented as required. |
+| R-18 | [Amortised results](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L61-L71) and weights | Both models scored, split disclosed, losing verdict reproduced. |
+| R-19 | [Unit costs and decision score](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L46-L59) | Rows and arithmetic present. Uniform costs imply no dollar claim. |
+| R-20 | [Checker tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_metrics.py#L144-L209) and temporary generation | **Command failed to reproduce the Brief.** Default N=50, checker gaps A05 and A34. |
+| R-21 | [Circuit tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_metrics.py#L19-L78) and [circuit section](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/RESULTS.md#L77-L97) | 12 networks, 9 classes. **Literal command exits 2**. Scratch output works (A16). |
+| R-23 | [Challenge tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_ui.py#L24-L138) | Recorded challenge, ties, wrong classes and reveal passed. |
+| R-24 | [Rationale test](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_ui.py#L140-L164) | The explanation follows the supplied numbers. |
+| R-25 | [ADR-0008](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/adr/0008-parallel-probes.md) and [batch tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_loop.py#L132-L210) | Three pairs from six launches. Pair choices precede readings. |
+| R-26 | [3D renderer](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/ui/box3d.js) and [browser gate](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_r26.cjs#L55-L83) | Animation passed locally. **Live test gaps** A30 and A44. Human timing remains open. |
+| R-27 | [Anchor gate](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_r27.cjs#L51-L67) | Both widths passed. The class wording, result and K11 locator agree. |
+| R-39 | [UI checklist](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/ui/INDEX.md#L18-L30) and 16 before/after PNGs | All four screens at both widths. **Non-reader acceptance missing** (A14). |
+| R-45 | [Acceptance](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L122) and this report | CHEN Qianjin confirmed this edition on 24 Dec 2026 HKT. |
+| R-46 | [Oracle](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/family.py#L194-L224) and both seeds | Means and gaps reproduced. |
+| R-50 | [Recorded wall time](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/codex-b.md#L107-L109) and full protocol | C1–C4 checked. See R-64 for the file comparison. |
+| R-52 | [Certificate tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_voi.py#L113-L176) | Constructed stop and reversible action checks passed. **Restricted support mis-scored** (A39). |
+| R-56 | [Phone tests](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_ui.py#L198-L242) and [fallback](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/README.md#L73-L86) | No selected layout before reveal. **Stale state and startup failures** (A40, A44). No physical LAN trial. |
+| R-60 | [Cost ladder gate](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/browser_r60.cjs#L45-L57) | Shared constants and analogue label passed at both widths. Qualifier gap A43. |
+| R-64 | [Byte comparison](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/cli.py#L188-L222) and [instructions](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/README.md#L66-L71) | **Windows LF comparison failed** (A38). An edited byte was rejected. |
+| R-65 | [Proof pack](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/04-ARCHITECTURE.md#L45-L56) and [replay](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/tests/test_loop.py#L45-L56) | Preset replay passed. **Policy needs clarification** (A41). |
+| R-67 | [Handback](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/covers/R-67.md#L10-L17) and original 27 entries | All have dispositions. Ownership conflict remains A37. |
 
 ## References and ownership
 
-Checked all 64 tracked Markdown files, their local links, table shapes, command examples,
-path-like tokens and rung IDs. All 68 IDs from R-00 to R-67 occur in the ladder, including
-parked entries. Local Markdown destinations resolve. Remaining exceptions and scope follow.
+Scanned 75 tracked Markdown files in the input snapshot. Checked relative links and
+heading fragments, file-like references, command options in context, and all 68 distinct
+rung IDs against the ladder, including its backlog and parking sections. Relative
+link destinations resolve. The remaining exceptions are listed here for the owners.
 
-| Where | Disposition for the owner |
+| Kind | Locations and disposition |
 |---|---|
-| `AGENTS.md:96`, `docs/03-LADDER.md:78,109`, `docs/04-ARCHITECTURE.md:56`, `docs/11-ROADMAP.md:67`, `.agents/skills/eval-gate/SKILL.md:11–12` | Partial runs need explicit scratch output. A16 lists the exit code. The R-21 handback records an older invocation. |
-| `docs/03-LADDER.md:108,144`, `prompts/08-auditor.md:30` and A05 | Only the explicit R-50 protocol regenerates the current sample here. The 50-world scratch example is a smoke test. |
-| `docs/03-LADDER.md:131,148–149,172–173` | `--profile` and `bbx reproduce` are future work and exit 2 today. R-62 depends on parked R-42. The demo and wrap docs explicitly rule out `--record`. |
-| `docs/07-WORKFLOW.md:160,181`, `docs/adr/0002-single-repo-contract-first.md:29`, `progress/codex-b.md:77` | `covers/R-14.md` is a worked example, `STATUS.md` a rejected design and `demo-out/r21-return-acceptance.md` a local receipt unavailable here. |
-| `docs/learn/README.md:10–14,19`, `prompts/05-learn-packs.md:5,21`, `docs/03-LADDER.md:157` | The learning-pack sources and PDFs and `demo-out/90s.mp4` are planned R-38 outputs. The fallback is ignored by `.gitignore:8`. Check delivery separately. |
-| `AGENTS.md:27–31`, `docs/02-CONTRACTS.md:12–16`, `docs/adr/0006-self-sustaining-loop.md:24` | Clarify ownership of `tests/test_counterfactual.py`, `tests/test_change_beat.py` and `tests/browser_r26.py` plus the two CJS files. Leader retains CUT. |
-| `tests/test_boot.py:15–16`, `bbx/verify.py:12–27` | The import list is a subset. The verifier scans 14 modules for stubs. The model, resistor and UI tests supply behavior checks. |
+| Incompatible commands | [Quick commands](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/AGENTS.md#L96), [eval skill](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/.agents/skills/eval-gate/SKILL.md#L11), [R-07](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L75), [R-21](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L106), [architecture](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/04-ARCHITECTURE.md#L72), [CLI example](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/bbx/cli.py#L5) and [roadmap](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/11-ROADMAP.md#L67) still direct partial runs at the default or published path. [The audit prompt](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/prompts/08-auditor.md#L30) uses 50 worlds for a scratch check. It cannot establish the published 1,000-world figures. See A05 and A16. |
+| Missing deliverable | The team’s `demo-out/90s.mp4` and README playback link remain pending at R-38 (A07). Five learning PDFs and their Markdown drafts are tracked. Human teach-back remains outside this check. |
+| Historical and illustrative paths | [The R-21 log](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/progress/codex-b.md#L77) cites an untracked local `demo-out/r21-return-acceptance.md`. [The cover example](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/07-WORKFLOW.md#L160) uses `covers/R-14.md`. [ADR-0002](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/adr/0002-single-repo-contract-first.md#L29) rejects a proposed `STATUS.md`. The R-64 scratch files are temporary. None serves as current release evidence. |
+| Flags | [Recording guidance](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/06-DEMO-90S.md#L55-L56) explicitly says `--record` is unavailable. [R-36](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/03-LADDER.md#L128) proposes `--profile`. Neither is a supported current demo option. `--oracle` belongs to the family module. |
+| Status and old references | The domain page still says [open](https://github.com/RioluMeltan/MTTWorldModel/blob/9d2f34416f197d63d10408d81f560da0d2579638/docs/10-DOMAIN-OPTIONS.md#L3) (A35). The ladder summary is A42. The R-39 object remains unresolved (A25). |
 
 ## Questions
 
-1. **O, G and I.** Which reproducible two-world case should drive R-11 and R-12? Should partial
-   splits state exactly how many candidates remain?
-2. **O and I.** How should R-52 handle finite log weights that round to zero? Does R-18
-   intend to test a withheld friction position? Record any change in definition through an ADR.
-3. **G, B and I.** Should C4 show invisible changes separately and state both detection and
-   recovery denominators in the Brief? Which checks must a release report enforce?
-4. **I and leader.** Can the team reconcile the wrap commands, cut authority, Q2 and remaining
-   cover acknowledgements under `docs/07-WORKFLOW.md:172–184`? The active cover itself
-   provides no evidence of a failed handback.
-5. **Leader and demo operator.** Where are the three consecutive spoken runs on the stage
-   laptop and the unaided builder trial? At R-38, where will the playable backup be delivered?
+1. **Leader and I** — Will owner replies go to handbacks or PRs so that A alone
+   changes the reviewed dispositions and the auditor approves each new edition?
+2. **G and I** — What line-ending policy should the release use across Windows and
+   Linux, and which C4 counts and data rows must be enforced by the release checker?
+3. **O and G** — Should the decision scorer accept restricted priors, and should zero
+   budget inspect the prior or be rejected for the ambiguity demo?
+4. **G and I** — Does the phone boundary permit raw outcomes at the judge server
+   before sensor noise is added? The phone sends a raw outcome and the projector
+   sees a noisy observation. Clarify the boundary and the replay flags for each mode.
+5. **Leader and demo operator** — Where will the three spoken runs, unassisted
+   builder trial and offline backup playback be documented? Who can supply the
+   historical R-39 object?
 
 ## Sign-off
 
-Signed by **CHEN Qianjin** ([@KevinQianjin](https://github.com/KevinQianjin)) · Auditor · 2026-12-23 HKT
+Signed by **CHEN Qianjin** ([@KevinQianjin](https://github.com/KevinQianjin)) · Auditor · 2026-12-24 HKT
 
-I confirm the results of this audit, including all 36 findings and the checks of 32 completed
-rungs. My recommendation to defer release sign-off stands.
+I confirm the 44 findings, their recorded statuses and the checks of 37 completed rungs
+for the audited program at `9d2f344`. I continue to recommend deferring release approval.
 
-**Verification method** · Codex replayed the experiments, checked Git history and tested the UI.
-Antigravity independently reviewed the `64512a1` snapshot.
+> [!IMPORTANT]
+> **Only CHEN Qianjin may edit `docs/AUDIT.md`.** Please submit corrections and supporting
+> evidence in a pull request comment or in the responsible seat’s handback.
+>
+> **Scope of my signature.** I take responsibility only for the exact version of this
+> report that I personally commit. My signature does not cover subsequent edits, even
+> if my name and this sign-off remain in the file. Each revised version requires my
+> separate review and signature.
+
+### How we checked the report
+
+```mermaid
+flowchart LR
+    S["Freeze program<br/>snapshot 9d2f344<br/>Use signed report<br/>910bf91 as the baseline"]
+    S --> C["Codex · Primary audit<br/>Run tests and the demo,<br/>recompute metrics<br/>and check completed rungs"]
+    S --> A["Antigravity · First review<br/>Independently inspect<br/>the frozen sources<br/>and proposed fixes"]
+    C --> M["Codex · Reconcile<br/>both reviews<br/>Check disputed claims<br/>and integrate<br/>the findings"]
+    A --> M
+    M --> R["Antigravity · Second review<br/>Cross-check the integrated<br/>report against the evidence"]
+    R --> V["Codex · Verify the four<br/>citation corrections<br/>and recheck all<br/>report links"]
+    V --> H(["CHEN Qianjin · Final review<br/>Confirm the findings<br/>and sign the report"])
+```
