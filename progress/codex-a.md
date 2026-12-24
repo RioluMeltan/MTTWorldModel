@@ -79,3 +79,4 @@ ACK COVER R-56 (B, 306d5be) — verified phone_session, lan_flag, browser_r56 at
 ACK COVER R-60 (B, 0096d6f) — verified cost_ladder, real_anchor, browser_r60 at 1280 and 375 and three automated reveal cycles. Live rehearsal pending.
 ACK COVER R-64 (B, 21711d3 + 034a3e3) — uv run bbx reproduce matched published N=1000 report byte for byte. Scratch copy matched, one-byte change exited 1.
 ACK COVER R-65 (B, 8cfa9c7) — verified observations_only, change_and_control and phone_session, projector inbox and architecture proof. Full suite 144 passed, bbx verify zero stubs.
+SYNC 2026-12-24T02:01:44Z main=6f394cd tree=clean delayed=2026-12-24(09:30) HKT
