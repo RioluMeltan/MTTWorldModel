@@ -25,7 +25,7 @@ demoable live*? *real use*? — plus our own four claims (C1–C4) and the **28 
 ### A — 2D hidden-physics board (current, ADR-0001)
 Judge fills 1 peg + 1 wall + 1 friction cell on a 4 × 3 lattice → **1 320 worlds**; 27 allowed probes
 (3 entries × 3 angles × 3 speeds); observation = `[exit_x, exit_speed, flight_time]` + timeout.
-Grid per episode = 1320 × 27 = **35 640 rollouts** of an event-driven analytic trajectory (each ends at the exit or T_MAX = 12 s), vectorised in
+Grid per episode = 1320 × 27 = **35 640 rollouts** of an event-driven analytic trajectory (each ends at the exit or T_MAX = 12 s), evaluated in nested loops in
 numpy → a second or two. No external dependency. Exact Bayes works from day one.
 **Lose:** the word "step into" is not literal — it is a board you probe. A sceptic can call it a
 puzzle unless the baselines are shown.

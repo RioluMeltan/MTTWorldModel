@@ -12,6 +12,7 @@ Everything here is a definition. Definitions are frozen: changing one is a contr
   `--n-worlds 1000` run (R-50; seed 0). The board table carries paired bootstrap 95 % CIs; the
   change table and the counts below it are point estimates (no CI).
 - No baseline may use information another does not have. The hidden world is never shown to any of them.
+- The change benchmark keeps every injected event in the detected-rate denominator, including 65/1000 seeded changes whose noiseless public response is identical on all allowed probes. Change latency is averaged over detected episodes; recovery probes over episodes that recovered within budget. These are conditional means, not population-wide rates.
 
 ## Baselines
 | name | rule |
@@ -33,19 +34,24 @@ Everything here is a definition. Definitions are frozen: changing one is a contr
 | `cf_coverage` (target 0.90) | fraction of held-out probes whose true value falls in the posterior-predictive 90 % interval |
 | `ece` ↓ | expected calibration error (10 bins) of MAP confidence `max_i w_i` against whether MAP ∈ true class |
 | `identifiability_rate` | fraction of sampled worlds whose equivalence class (27 probes, noiseless, `atol=1e-6`) has size > 1 — how often the allowed probes *cannot* pin the world down |
-| `change_detection_latency` ↓ | probes after the change until the agent flags "model invalid" (scenario `change`) |
-| `change_recovery_probes` ↓ | probes after the flag until posterior mass on the new class ≥ 0.9 |
+| `change_latency` ↓ | probes after the change until the agent flags "model invalid" (scenario `change`) |
+| `recovery_probes` ↓ | probes after the flag until posterior mass on the new class ≥ 0.9 |
 | `false_alarm_rate` ↓ | fraction of control episodes (no change) where the agent flags invalid |
 | `probes_to_decision` | R-52: first step when every mathematically possible observational equivalence class favors the same launch by expected exit-speed utility (timeout = 0). A rounded floating-point posterior zero does not exclude a class. This certifies that no allowed probe can change the action; prior stop = 0, unresolved = B + 1. It replaces R-19's MAP-confidence proxy. |
 
 `cf_rmse_*` and `cf_coverage` are the operational meaning of "predicts an unseen intervention". They
 are what makes claim C2 more than a posterior-matching exercise.
 
+`bbx demo --scenario ambig` uses a constructed prior restricted to an observationally
+equivalent pair from the default family. The loop checks its public predictions and stops
+before probing because every allowed launch has the same noiseless response. This demo
+does not claim that a full-family Gaussian posterior collapses to that pair exactly.
+
 **Estimand notes (audit A10–A12).** `cf_coverage` is marginal: each of the three channels is scored
 separately and the interval is the posterior predictive one, which includes sensor noise while the
 held-out target is noiseless (`bbx/belief.py` — the predictive mean and the 90 % interval). `ece`
 compares one world's MAP confidence — `max_i w_i`, a single-world quantity — with the binary event
-"MAP lies in the true equivalence class"; a correct tie can therefore look over-confident. The
+"MAP lies in the true equivalence class"; a correct two-way tie with confidence 0.5 and hit 1 therefore looks underconfident by 0.5. The
 column names are `cf_rmse_x` and `cf_rmse_speed` (not `counterfactual_rmse`), and change metrics are
 `detected_rate / change_latency / recovery_probes / false_alarm_rate`.
 
@@ -55,6 +61,13 @@ training draws world–probe pairs with replacement, and its saved speed ratio b
 that produced the weights. The SMC evaluator uses a particle count equal to the full candidate
 family and the default zero jitter. These rows compare the stated saved models and settings; they
 are not fresh training benchmarks or evidence of scaling to a smaller particle budget.
+
+**Amortised holdout distribution (audit A28).** R-18 reserves every tenth world in
+canonical family order. That index split is strongly structured: none of the 1,188
+training worlds has friction in slot 11, while 110 of 132 holdout worlds do. The
+seed-0 evaluation sample has 87 slot-11 worlds among 100 cases. The reported
+amortised score measures this shifted holdout and should not be read as a
+random-world generalisation estimate.
 
 ## RESULTS.md table (generated — never edited by hand)
 ```
@@ -75,7 +88,7 @@ config, and the bbx version, so a reader can tell two runs apart.
 |---|---|---|
 | K1 | `eig` ≈ `random` on `probes_to_identify` (95 % CIs overlap) | drop the "fewer probes" wording from the claim; the demo becomes the identifiability + change story; the write-up reports the negative result |
 | K2 | `identifiability_rate` ≈ 0 — every world is a singleton under the 27 probes | the C3 beat is vacuous. Find a probe space / sensor mask that *does* create ambiguity (this is a legitimate design parameter, not cheating — state it) or cut C3 from the demo |
-| K3 | posterior and `map_only` have the same `cf_rmse` within CI | "keeping multiple worlds buys nothing here" — say it, and re-scope C2 to identifiability only |
+| K3 | posterior and `map_only` have the same `cf_rmse_x` and `cf_rmse_speed` within CI | "keeping multiple worlds buys nothing here" — say it, and re-scope C2 to identifiability only |
 | K4 | `false_alarm_rate` high or latency > 3 probes | change detection is noise, not signal — tune the threshold or cut the beat from the 90-second script (never fake it) |
 
 The point of K1–K4 is that each claim has an experiment that could kill it *before* a judge sees it.
@@ -84,8 +97,14 @@ A claim whose kill criterion never fired is reported with the criterion beside i
 ## Commands
 ```
 uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out $TMP/results.md   # quick check — scratch --out, never the published file (A16)
-uv run bbx eval --n-worlds 100 --budget 8 --seed 0 --all     # RESULTS.md, R-20
+uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md   # published R-50 protocol
 uv run bbx eval --domain resistors --all --out $TMP/results.md   # R-21 section only — keep --all and a scratch --out (A16)
 uv run bbx advise --scenario ambig                           # R-12
 uv run bbx demo --scenario {mini,ambig,change,all} --seed 0  # R-06 … R-15
 ```
+
+`bbx report-check` is the release integrity gate for a complete `--all` report: it
+checks the signed file, the Brief's quoted metrics (including all four C4 fields),
+the board, resistor, forecast-ablation and oracle sections, and matching seed,
+episode count and budget across domains. `bbx reproduce` is the separate byte-for-byte
+regeneration check.

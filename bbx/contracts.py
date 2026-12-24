@@ -386,7 +386,7 @@ def check_parallel_batches(trace: EpisodeTrace) -> None:
 
 @runtime_checkable
 class Belief(Protocol):
-    """Posterior over an explicit candidate set (codex-a owns implementations)."""
+    """Posterior over an explicit candidate set (seat O owns implementations)."""
 
     worlds: Sequence[WorldSpec]
 

@@ -339,7 +339,9 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
     path = Path(out)
     if domain == "resistors":
         existing = _verified_body(path) if path.exists() and path.stat().st_size else ""
-        report = existing.partition("## Resistors")[0].rstrip()
+        # A board-only report already ends with the oracle. Remove that footer
+        # before appending the refreshed circuit section and one new oracle.
+        report = existing.partition("## Resistors")[0].partition("## optimal-policy oracle")[0].rstrip()
     elif domain == "board":
         report = _evaluate(n_worlds, budget, seed, all_models)
     else:
@@ -381,16 +383,32 @@ def _compare(label, quoted, expected):
 
 
 def check_report(brief: Path, results: Path) -> None:
-    """Check file integrity and each published claim at the precision it quotes."""
+    """Check the complete release report and published claims at quoted precision."""
     body = _verified_body(results)
     section = brief.read_text(encoding="utf8").partition("## Evidence")[2].split("\n## ", 1)[0]
     claims = _rows(section)
     table = _rows(body)
+    required_sections = ("change", "surrogate", "cost / value of information",
+                         "amortised posterior", "Forecast ablations", "Resistors",
+                         "optimal-policy oracle")
+    for section_name in required_sections:
+        if body.count(f"## {section_name}\n") != 1:
+            raise ValueError(f"expected one {section_name} section in the full report")
+    required_rows = (*BASELINES, "random_map_forecast", "eig_map_forecast")
+    for row_name in required_rows:
+        if row_name not in table or f"resistors/{row_name}" not in table:
+            raise ValueError(f"missing board or resistor row {row_name}")
+    if "probes_to_decision" not in table or "seed" not in table:
+        raise ValueError("missing decision or oracle row")
     config = re.search(r"seed=(\d+)  N=(\d+)  B=(\d+)", body)
+    resistor_config = re.search(r"seed=(\d+)  N=(\d+) episodes  B=(\d+)",
+                                body.partition("## Resistors")[2])
     bootstrap = re.search(r"(\d+)% bootstrap intervals \(([\d,]+) resamples\)", body)
     rate = re.search(r"identifiability_rate = (.+)", body)
-    if not (config and bootstrap and rate):
+    if not (config and bootstrap and rate and resistor_config):
         raise ValueError("missing run metadata or identifiability rate")
+    if resistor_config.groups() != config.groups():
+        raise ValueError("resistor section seed, N, or budget differs from the board run")
     header = section.partition("Source:")[2].partition("| Claim")[0]
     _compare("protocol", _numbers(re.sub(r"(?<=\d) (?=\d{3})", "", header)),
              [*config.groups(), bootstrap[1], bootstrap[2].replace(",", "")])
@@ -411,8 +429,8 @@ def check_report(brief: Path, results: Path) -> None:
         change = dict(zip(table["change scenario"], table["change vs control"], strict=True))
         cell = claims["C4"][1]
         labels = re.findall(r"\b(?:detected_rate|change_latency|recovery_probes|false_alarm_rate)\b", cell)
-        if not labels:
-            raise ValueError("C4 quotes none of detected_rate, change_latency, recovery_probes, false_alarm_rate")
+        if len(labels) != 4 or set(labels) != set(change):
+            raise ValueError("C4 must quote detected_rate, change_latency, recovery_probes, and false_alarm_rate exactly once")
         _compare("C4", _numbers(cell), [change[name] for name in labels])
     except (KeyError, IndexError, ArithmeticError) as exc:
         raise ValueError(f"missing or malformed evidence: {exc}") from exc

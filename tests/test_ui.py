@@ -266,6 +266,11 @@ console.log(JSON.stringify({probes:byId('anchor-probes').textContent,
     assert "Source [K11]" in page
     assert "not field accuracy" in page
     assert "pre-adjustment survey average" in page
+    assert "true observational equivalence class" in page
+    assert "printed p. 427; PDF p. 428" in page
+    assert "header strong:before" in page
+    assert not re.search(r"(?m)^strong:before", page)
+    assert ".board .uncertain[data-kind=peg]" in page
 
 
 @pytest.mark.skipif(not shutil.which('node'), reason='Node checks the cost ladder renderer')

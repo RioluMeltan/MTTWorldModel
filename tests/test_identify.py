@@ -14,6 +14,15 @@ from bbx.contracts import Probe, ProbeSpace, WorldSpec
 from bbx.identify import equivalence_classes, sensor_advisor, unresolved
 
 
+def test_real_family_advice_reports_partial_split(capsys):
+    from bbx.cli import main
+
+    assert main(["advise", "--scenario", "ambig"]) == 0
+    out = capsys.readouterr().out
+    assert "ambiguous class: 6 worlds" in out
+    assert "narrows this class but does not uniquely identify its world" in out
+
+
 class StubPredictor:
     """Dictionary-backed predictor with an optional fallback rule for extra probes."""
 

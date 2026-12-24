@@ -9,6 +9,18 @@ it works out which worlds could be inside, keeps several when they cannot be tol
 predicts probes it has never run, and notices when the inside changes. Then the box opens and
 the truth is put next to the inference.
 
+**Try the live box:**
+
+```bash
+uv sync
+uv run bbx report-check
+uv run bbx demo --serve --scenario all --seed 0
+```
+
+Open the local address printed by the demo command. The [submission write-up](docs/SUBMISSION.md)
+states the measured claims and their limits; the [generated results](docs/RESULTS.md) are the
+source for its numbers. The team-recorded demo video and its link are still pending R-38.
+
 | | |
 |---|---|
 | Track | World Model |
@@ -73,7 +85,4 @@ no authentication.
 judge builder at `http://127.0.0.1:8000/`. This preserves the scripted demo if phone or LAN
 access is unavailable.
 
-**Status: gates S1 and S3 verified; stage 4 open; Tier 6 (extra time) opened by the leader.** R-00 … R-25
-(R-22 cut), R-39, R-45, R-46 and R-50 are `[x]`; `bbx verify` reports zero stubs; `docs/RESULTS.md` is
-the N = 1000 run (eig `probes_to_identify` 3.75 vs random 8.03; R-50). Next: R-26, R-27 and the rest of
-Tier 6. See `docs/03-LADDER.md` and `docs/11-ROADMAP.md`.
+**Status:** `bbx verify` reports zero stubs. `docs/RESULTS.md` contains the published N = 1000 run; use `bbx report-check` to check the current Brief evidence against it. The live rung status and next gate are in the `STATE` line and rows of `docs/03-LADDER.md`; `docs/11-ROADMAP.md` explains the gate order. This avoids a second queue that can drift from the ladder.

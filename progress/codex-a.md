@@ -73,3 +73,10 @@ BLOCKED R-25 end-to-end waiting on BoardSimulator.run_parallel (B). uv run bbx d
 SYNC 2026-12-22T01:51:58Z main=e6c0e8a tree=clean delayed=2026-12-22(09:30) HKT
 SYNC 2026-12-22T14:03:59Z main=9ef6306 tree=clean skipped=2026-12-22(14:00) HKT delayed=2026-12-22(21:00) HKT R-25=verified(real CLI trace, Chrome paired timing, back, restart)
 SYNC 2026-12-23T01:52:28Z main=9ae71a9 tree=clean delayed=2026-12-23(09:30) HKT
+SYNC 2026-12-23T14:33:16Z main=7d69f51 tree=clean skipped=2026-12-23(14:00) HKT delayed=2026-12-23(21:00) HKT
+ACK COVER R-27 (B, a43a4ac + 2bdbc61) — verified browser_r27 at 1280 and 375, report-check OK.
+ACK COVER R-56 (B, 306d5be) — verified phone_session, lan_flag, browser_r56 at 375 and README fallback. Physical phone on LAN untested.
+ACK COVER R-60 (B, 0096d6f) — verified cost_ladder, real_anchor, browser_r60 at 1280 and 375 and three automated reveal cycles. Live rehearsal pending.
+ACK COVER R-64 (B, 21711d3 + 034a3e3) — uv run bbx reproduce matched published N=1000 report byte for byte. Scratch copy matched, one-byte change exited 1.
+ACK COVER R-65 (B, 8cfa9c7) — verified observations_only, change_and_control and phone_session, projector inbox and architecture proof. Full suite 144 passed, bbx verify zero stubs.
+SYNC 2026-12-24T02:01:44Z main=6f394cd tree=clean delayed=2026-12-24(09:30) HKT

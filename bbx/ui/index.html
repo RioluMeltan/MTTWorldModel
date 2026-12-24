@@ -102,8 +102,8 @@ body { margin:0 auto; max-width:var(--content-max); padding:var(--space-6) var(-
   font-family:var(--font-sans); font-size:var(--text-md); line-height:var(--leading-normal) }
 header,nav,.line { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3) }
 header { padding-bottom:var(--space-5); border-bottom:1px solid var(--color-border) }
-strong { letter-spacing:.14em; font-size:var(--text-sm) }
-strong:before { content:"◩"; color:var(--color-primary); margin-right:var(--space-3) }
+header strong { letter-spacing:.14em; font-size:var(--text-sm) }
+header strong:before { content:"◩"; color:var(--color-primary); margin-right:var(--space-3) }
 small,output,button,select,.line { font-family:var(--font-mono); font-size:var(--text-sm); line-height:var(--leading-normal) }
 small { color:var(--color-text-muted) }
 h1 { margin:var(--space-5) 0 var(--space-2); font-size:var(--text-display); line-height:var(--leading-tight); letter-spacing:-.03em }
@@ -155,6 +155,7 @@ progress { display:block; width:100%; height:10px; accent-color:var(--color-prim
 .board button:hover,.board button:focus-visible { outline:2px solid var(--color-focus); outline-offset:2px }
 .board .uncertain { background-image:repeating-linear-gradient(135deg,var(--color-uncertain-fill) 0 5px,transparent 5px 10px);
   outline:2px dashed var(--color-warning); outline-offset:-2px }
+.board .uncertain[data-kind=peg] { background-image:repeating-linear-gradient(135deg,rgba(6,33,27,.55) 0 5px,transparent 5px 10px) }
 .board [data-kind=peg] { background-color:var(--color-peg); color:var(--color-peg-ink) }
 .board [data-kind=wall] { background-color:var(--color-wall); color:var(--color-wall-ink) }
 .board [data-kind=friction] { background-color:var(--color-friction); color:var(--color-friction-ink) }
@@ -262,8 +263,8 @@ tr:last-child { color:var(--color-primary) }
 <div><span>Vacuum excavation</span><output id="cost-vacuum"></output></div>
 <div><span>Mechanical excavation</span><output id="cost-mechanical"></output></div>
 </div>
-<small>EPA 2024, Exhibit 4-77. Mechanical cost is the pre-adjustment survey average. <a href="https://www.epa.gov/system/files/documents/2024-10/508_lcri_final_ea_10-21-2024.pdf#page=428" target="_blank" rel="noopener noreferrer">Source [K11]</a>.</small>
-<p id="anchor-result">In the synthetic board evaluation, active probing identified the world after <output id="anchor-probes"></output> probes on average. This is a board result, not field accuracy for service lines.</p>
+<small>EPA 2024, Exhibit 4-77 (printed p. 427; PDF p. 428). Mechanical cost is the pre-adjustment survey average. <a href="https://www.epa.gov/system/files/documents/2024-10/508_lcri_final_ea_10-21-2024.pdf#page=428" target="_blank" rel="noopener noreferrer">Source [K11]</a>.</small>
+<p id="anchor-result">In the synthetic board evaluation, active probing reached the true observational equivalence class after <output id="anchor-probes"></output> probes on average. This is a board result, not field accuracy for service lines.</p>
 <p><strong>Decision:</strong> choose the next investigation and when to escalate. The field costs are an analogue for why probe choice matters.</p>
 <button id="anchor-back" class="secondary">Back to reveal</button>
 </section>

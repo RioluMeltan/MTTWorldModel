@@ -1,4 +1,5 @@
 from pathlib import Path
+from hashlib import sha256
 import re
 import ast
 
@@ -7,7 +8,7 @@ import pytest
 
 from bbx.contracts import EpisodeTrace, ProbeSpace
 from bbx.cli import main
-from bbx.evals import BASELINES, held_out, run_eval
+from bbx.evals import BASELINES, check_report, held_out, run_eval
 from bbx.family import enumerate_family
 from bbx.loop import run_episode
 from bbx.metrics import change_latency, counterfactual_error, expected_calibration_error, probes_to_identify
@@ -161,3 +162,48 @@ def test_report_check_rejects_edited_evidence_and_results(tmp_path, capsys):
     report.write_text(edited, encoding="utf8")
     assert main(args) == 1
     assert "changed" in capsys.readouterr().err
+
+
+def test_resistor_refresh_after_board_only_report_has_one_oracle(tmp_path):
+    out = tmp_path / "results.md"
+    run_eval(1, 2, 0, out)
+    refreshed = run_eval(1, 2, 0, out, domain="resistors")
+    assert refreshed.count("## optimal-policy oracle\n") == 1
+    assert refreshed.count("## Resistors\n") == 1
+
+
+def test_release_check_requires_all_c4_metrics_and_full_sections(tmp_path):
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    brief = tmp_path / "brief.md"
+    results = tmp_path / "results.md"
+    original_brief = (docs / "00-BRIEF.md").read_text(encoding="utf8")
+    original_report = (docs / "RESULTS.md").read_text(encoding="utf8")
+    body = original_report.rpartition("\n<!-- sha256: ")[0]
+
+    def write_signed(content):
+        results.write_text(content + f"\n<!-- sha256: {sha256(content.encode()).hexdigest()} -->\n",
+                           encoding="utf8")
+
+    brief.write_text(original_brief, encoding="utf8")
+    write_signed(body)
+    check_report(brief, results)
+
+    c4 = next(line for line in original_brief.splitlines() if line.startswith("| C4 | detection latency;"))
+    cell = c4.split(" | ")[2]
+    brief.write_text(original_brief.replace(c4, c4.replace(cell, cell.split(" · ")[0])),
+                     encoding="utf8")
+    with pytest.raises(ValueError, match="C4 must quote"):
+        check_report(brief, results)
+    brief.write_text(original_brief, encoding="utf8")
+
+    board, marker, resistor = body.partition("## Resistors")
+    assert marker
+    write_signed(board + marker + re.sub(r"N=\d+ episodes", "N=1 episodes", resistor, count=1))
+    with pytest.raises(ValueError, match="resistor section seed, N, or budget"):
+        check_report(brief, results)
+
+    missing = "\n".join(line for line in body.splitlines()
+                        if not line.startswith("| resistors/eig_map_forecast |"))
+    write_signed(missing)
+    with pytest.raises(ValueError, match="missing board or resistor row"):
+        check_report(brief, results)

@@ -50,3 +50,6 @@ CLAIM R-19 2026-12-17T15:07:24Z
 NOTE R-19: eig_per_cost selector (uniform cost=1; heterogeneous costs parked R-42) + probes_to_decision metric + RESULTS row/section.
 NOTE R-19: RESULTS row eig_per_cost matches eig (3.48 probes, cf_rmse 0, top1 1.0); probes_to_decision mean 5.98; cost-section states net VOI arithmetic and defers dollar anchors to R-27.
 DONE R-19 2026-12-17T15:13:11Z ec2b754 pytest -q 101 passed
+SYNC 2026-12-24T01:56:07Z main=1acfc3e tree=clean
+ACK COVER R-52 (B, 78072f1) - verified tests/test_voi.py 6 passed, bbx report-check OK, RESULTS probes_to_decision 9.00000, full pytest 144 passed, verify 0 stubs; removed R-52 COVERS line. Human stage rehearsal unverified.
+ACK COVER R-26 (B, 2bdbc61) - verified browser_r26 1280 normal (88.98/115.89/164.69 fps, errors []) and 375 reduce (1 frame, no overflow, errors []), full pytest 144 passed, verify 0 stubs; removed R-26 COVERS line. Human-spoken rehearsal unverified.

@@ -57,11 +57,15 @@ async function main() {
   const sourceMetric=await evaluate(`fetch('/reveal?expected=${sealed.revision}').then(r=>r.json()).then(t=>t.meta.results.find(row=>row[0]==='eig')[1])`);
   await evaluate("document.getElementById('show-anchor').click()");
   await wait("!document.getElementById('anchor').hidden && document.getElementById('truth').hidden");
-  const slide=await evaluate("({title:document.getElementById('title').textContent,eyebrow:document.querySelector('#anchor .eyebrow').textContent,metric:document.getElementById('anchor-probes').textContent,costs:['cost-visual','cost-vacuum','cost-mechanical'].map(id=>document.getElementById(id).textContent),source:document.querySelector('#anchor a').textContent,href:document.querySelector('#anchor a').href,disclaimer:document.getElementById('anchor-result').textContent,viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth})");
+  const slide=await evaluate("({title:document.getElementById('title').textContent,eyebrow:document.querySelector('#anchor .eyebrow').textContent,metric:document.getElementById('anchor-probes').textContent,costs:['cost-visual','cost-vacuum','cost-mechanical'].map(id=>document.getElementById(id).textContent),source:document.querySelector('#anchor a').textContent,href:document.querySelector('#anchor a').href,locator:document.querySelector('#anchor small a').parentElement.textContent,disclaimer:document.getElementById('anchor-result').textContent,headerMark:getComputedStyle(document.querySelector('header strong'),'::before').content,decisionMark:getComputedStyle(document.querySelector('#anchor p strong'),'::before').content,viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth})");
   if (slide.title!=='The real-world analogue' || slide.eyebrow!=='Analogue / synthetic' ||
       slide.metric!==sourceMetric || slide.costs.join('|')!=='$40.50|$371.81|$1,490.00' ||
       slide.source!=='Source [K11]' || !slide.href.includes('epa.gov/') ||
-      !slide.disclaimer.includes('not field accuracy') || slide.scrollWidth>slide.viewport)
+      !slide.locator.includes('printed p. 427; PDF p. 428') ||
+      !slide.disclaimer.includes('true observational equivalence class') ||
+      !slide.disclaimer.includes('not field accuracy') ||
+      !slide.headerMark.includes('◩') || slide.decisionMark.includes('◩') ||
+      slide.scrollWidth>slide.viewport)
     throw Error('R-27 slide acceptance failed: '+JSON.stringify(slide));
   if (screenshotPath) {
     const screenshot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});

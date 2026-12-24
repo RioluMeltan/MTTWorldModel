@@ -33,11 +33,10 @@ That the hidden world is *inside our simulator* but *not inside our agent* is th
 | C1 | Active probe selection reaches a confident posterior in fewer probes than random probing | `probes_to_identify` over random / fixed / disagreement / eig |
 | C2 | Keeping a posterior over worlds predicts unseen probes more accurately than committing to one best-fit world — **against `map_only`, which collapses after *every* observation (a different probe history)**; with EIG's observations held fixed the posterior-mean and MAP point forecasts tie (audit A08) | `cf_rmse_x`, `cf_rmse_speed`: posterior (eig) vs `map_only` |
 | C3 | The agent distinguishes "not yet known" from "not knowable with the allowed probes", and names an added measurement (a new probe, not a board sensor) that splits the class — **where one exists**: the top advice fully splits 26 of 140 ambiguous classes (audit A03) | `identifiability_rate`; advice verified by simulation in `tests/test_identify.py` |
-| C4 | When the hidden world changes, the agent notices, says its model is invalid, re-probes and recovers | detection latency, recovery probes, false-alarm rate |
+| C4 | On some injected changes the agent flags an invalid model and recovers; report detection over all changed episodes and recovery over the episodes that recovered within budget | detected_rate, change_latency, recovery_probes, false_alarm_rate |
 
 **C3 is the beat nobody else will have** and the one the prior conversation called the project's
-most distinctive moment ("There are two worlds consistent with everything I observed. No available
-experiment can distinguish them. Give me one additional sensor and I can tell you which is real").
+most distinctive moment: the agent can say when allowed probes cannot distinguish worlds and suggest an added measurement that narrows the class. It promises a unique answer only when that measurement separates every class member in noiseless simulation.
 Protect it: no tier-1 or tier-2 rung may be dropped in a way that removes it.
 
 **Prior art to cite, not to claim:** closed-loop battery optimisation (Stanford et al. 2020 — 224
@@ -54,9 +53,9 @@ however informative it sounds. The selector computes expected information gain p
 (a timeout has zero utility). `probes_to_decision` counts probes until every observationally
 distinct class with mathematical posterior support favors that same launch, even if its
 floating-point weight rounds to zero. This is a conservative certificate:
-no allowed probe can change the action. C3 is its sharpest form: *no available probe can resolve the two
-surviving worlds; one added sensor can* — a statement about the value of a measurement we do not own
-yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
+no allowed probe can change the action. The generated seed-0, N=1000, B=8 board report gives
+`probes_to_decision = 9.00000` (unresolved score B+1), so this strict certificate shows no
+early decision stop or decision-probe savings in that run. C3 is its sharpest form: *no available probe can resolve the surviving class; an added measurement may split it* — a statement about the value of a measurement we do not own yet. The full brainstorm behind this frame (12 problems, six kinds of unknowability, the VOI formula)
 is digested in `knowledge/INFORMATION-COST.md` — a post-hackathon research agenda, not a rung.
 
 **The anchor we quote — underground service-line surveys** (leader decision, 22 Dec 2026): EPA 2024
@@ -119,9 +118,11 @@ intervals (1 000 resamples).
 | Claim | Metric | Value | Where |
 |---|---|---|---|
 | C1 | probes_to_identify, eig vs random | **3.74500** [3.68495, 3.80300] vs **8.03100** [7.91600, 8.13405]; solved@8 1.00000 vs 0.28300; top1_acc 1.00000 vs 0.54300 | RESULTS.md |
-| C2 | counterfactual_rmse, posterior (eig) vs map_only | cf_rmse_x **0.00000** vs **0.26295** [0.25170, 0.27489]; cf_rmse_speed 0.00000 vs 0.30440 [0.29297, 0.31542]; cf_coverage 1.00000 vs 0.64590 | RESULTS.md |
+| C2 | cf_rmse_x and cf_rmse_speed, posterior (eig) vs map_only | cf_rmse_x **0.00000** vs **0.26295** [0.25170, 0.27489]; cf_rmse_speed 0.00000 vs 0.30440 [0.29297, 0.31542]; cf_coverage 1.00000 vs 0.64590 | RESULTS.md |
 | C3 | identifiability_rate | **0.50200** [0.47100, 0.53300] — about half the worlds have an ambiguous twin; the advice splitting a class is verified in `tests/test_identify.py` (no RESULTS row yet) | RESULTS.md |
 | C4 | detection latency; recovery probes | detected_rate **0.49500** · change_latency **1.27677** · recovery_probes **2.31412** · false_alarm_rate **0.00100** | RESULTS.md |
+
+C4 denominator note: detection was observed in 495 of 1,000 changed episodes. The recovery mean uses the 347 episodes that recovered within budget, among the 495 detected. All 1,000 changes remain in the detection-rate denominator, including 65 whose noiseless response is identical on every allowed probe; the control false-alarm count was 1 of 1,000.
 
 Every number here is copied from `docs/RESULTS.md`, which is generated by `uv run bbx eval`
 (docs/01-PRINCIPLES.md rule 3). Re-run the command before quoting one; re-copy if it moved.
