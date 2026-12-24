@@ -11,10 +11,11 @@ separate owner updates from audit approval, and obtain the outstanding human evi
 
 | Scope | Independent assessment |
 |---|---|
-| Original 27 at the auditor's reviewed commit | **9 verified fixes** · 11 partial · 5 failed · 2 unverified |
-| New A28–A36 | **9 findings** · 2 high · 5 medium · 2 low |
-| Current status cells, all 36 | **32 fixed** · 3 disputed · 1 leader-accepted risk; later owner fixes still await independent review |
-| Evidence | [Brief](#brief-evidence) · [Demo](#demo-number-check) · [Decision rule](#decision-rule) · [32 completed rungs](#rung-checks) |
+| 23 Dec baseline | All 36 rechecked. The 9 previously verified fixes held. Of 23 later owner claims, 17 now pass and **6 remain partial**. |
+| A01–A36 today | **26 fixed** · 9 disputed · 1 leader-accepted risk |
+| A37–A44 | **8 new disputes** · 2 high · 4 medium · 2 low |
+| All 44 | **26 fixed** · **17 disputed** · **1 accepted-risk**. Open by severity — 5 high, 9 medium, 4 low. |
+| Coverage | [Reproduction](#reproduction) · [Brief](#brief-evidence) · [Demo](#demo-number-check) · [Decision rule](#decision-rule) · [37 completed rungs](#rung-checks) |
 
 ## Findings
 
