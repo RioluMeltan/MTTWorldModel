@@ -4,10 +4,12 @@ R-67 is a **multi-owner** rung: 27 findings in `docs/AUDIT.md`, each with its ow
 no single seat can resolve findings that live in another seat's files. This is the split, taken from
 that Owner column. A finding belongs to every seat listed; the **first** seat is its coordinator.
 
-**Before doing anything: re-check the finding on current `main`.** The audit reviewed `4d1d1ac`;
-several merges landed since (N=100 results, C4 filled, the `--record` command removed, the anchor
-decision, Tier 6). If it is already fixed → write `fixed <sha>` in `docs/AUDIT.md`; if not → fix it in
-your own files, or write the argument.
+**Before doing anything: re-check the finding on current `main`.** This allocation was written
+for the original audit; the current signed report in `docs/AUDIT.md` is the review baseline.
+Owners record proposed fixes, commit IDs, commands, outputs and remaining gaps in their own
+progress log or a handback. They do not edit the signed audit's findings, review cells or
+signature. Seat A assesses that evidence and publishes a dated disposition for human
+confirmation. An owner saying a fix passes does not confer independent audit approval.
 
 ## Who does what (from the audit's Owner column)
 
@@ -38,15 +40,15 @@ A06 (I, G) · A07 (G, I, demo operator).
 
 - **A13** is already `accepted-risk` (the leader's earlier exception). **A18** (I, leader) — ownership
   wording in `docs/02-CONTRACTS.md` vs Q15.
-- **Policy:** only the leader marks a finding `accepted-risk`; everyone else files `fixed` or
-  `disputed` with an argument.
+- **Policy:** only the leader authorizes `accepted-risk`. Owners submit fix evidence or a
+  dispute argument in their own log or handback; the auditor records reviewed dispositions.
 - `docs/AUDIT.md` §Questions 5 (leader / demo operator): target-laptop frame rate, the three spoken
   runs, the non-reader check, the playable offline backup — human evidence, not an agent's.
 
 ## Rules
 
-- One finding = one line in `docs/AUDIT.md`: status set to `fixed <sha>` / `disputed` (argument) /
-  `accepted-risk` (leader only).
+- One finding = one evidence entry in the owner's progress log or handback. The auditor alone
+  updates the signed report's status and review cells after assessing that evidence.
 - A change to a number, a claim or a contract goes through an ADR first (I lands the contract); never
   hand-edit `docs/RESULTS.md`.
 - A doc edit alone does not close a finding the auditor asked evidence for — cite the command output.
