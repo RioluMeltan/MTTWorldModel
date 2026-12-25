@@ -55,6 +55,14 @@ are `tests/test_loop.py::test_selector_only_sees_opaque_candidates`,
 `tests/test_ui.py::test_judge_seal_and_reveal`, and
 `tests/test_ui.py::test_phone_session_keeps_selected_world_off_projector_until_reveal`.
 
+Replay also needs the source episode's public prior, sensor settings and update policy.
+For new episode traces call `replay_observations(readings, prior, sensor,
+**trace.meta["update_policy"])`. Stationary evaluation uses `monitor_invalid=False`;
+mini/change/control demos use `True`. The MAP-only baseline additionally uses `map_only=True`.
+These switches control belief updates, not access to truth. Replaying with a different policy
+need not reproduce the same posterior. The stationary MAP-only regression is
+`tests/test_loop.py::test_stationary_map_only_replay_uses_recorded_update_policy`.
+
 ## Rejected alternatives (and why)
 | Alternative | Why rejected |
 |---|---|
@@ -69,5 +77,6 @@ are `tests/test_loop.py::test_selector_only_sees_opaque_candidates`,
 ## What runs where
 - `uv run bbx verify` — contract self-check + a per-module stub table (works today).
 - `uv run bbx demo --scenario {mini,ambig,change,all} [--seed 0] [--serve]` — R-06 / R-08.
-- `uv run bbx eval --n-worlds N --budget B --seed S --out docs/RESULTS.md` — R-07 / R-20.
+- `uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out demo-out/results-quick.md` — R-07 scratch check.
+- `uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md` — R-20 / R-50 release protocol.
 - `uv run pytest` — contracts + boot today; per-owner test files as rungs land.

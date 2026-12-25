@@ -54,6 +54,20 @@ def test_observations_only_replay_reproduces_episode_posteriors():
     assert replay_observations(readings, prior) == trace.meta['posteriors']
 
 
+def test_stationary_map_only_replay_uses_recorded_update_policy():
+    family = enumerate_family()
+    sim, probes = BoardSimulator(), ProbeSpace().probes()
+    prior = _candidate_belief(sim.simulate_grid(family, probes), probes)
+    trace = run_episode(family[2], sim, ExpectedInfoGainSelector(), family=family,
+                        prior=prior, budget=8, seed=0, episode_index=2,
+                        scenario='eval', map_only=True)
+    replay = EpisodeTrace.from_json(trace.to_json())
+    readings = [(step.probe, step.observation) for step in replay.steps]
+    assert replay.meta['update_policy'] == {'monitor_invalid': False, 'map_only': True}
+    assert replay_observations(readings, prior, **replay.meta['update_policy']) == replay.meta['posteriors']
+    assert replay_observations(readings, prior, map_only=True) != replay.meta['posteriors']
+
+
 def test_mini_demo(capsys):
     assert main(["demo", "--scenario", "mini", "--budget", "6"]) == 0
     trace = EpisodeTrace.from_json(capsys.readouterr().out)

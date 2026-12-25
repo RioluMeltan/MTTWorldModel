@@ -38,6 +38,9 @@ def replay_observations(
 
     This proof path has no simulator or hidden-world argument. It repeats the
     same invalid-model reset and optional MAP collapse as the episode loop.
+    Use the same public prior and SensorConfig as the source episode and pass
+    **trace.meta["update_policy"] for traces made by run_episode. Stationary
+    evaluation disables invalidation; mini/change/control demos enable it.
     """
     sensor = sensor or SensorConfig()
     belief = prior
@@ -231,6 +234,7 @@ def run_episode(
             "invalid_steps": invalid_steps,
             "n_worlds": len(family),
             "posteriors": posteriors,
+            "update_policy": {"monitor_invalid": scenario != "eval", "map_only": map_only},
             "initial_posterior": {str(i): float(p) for i, p in enumerate(initial.posterior()) if p > 0},
             "initial_possible": np.flatnonzero(np.isfinite(initial._log_weights)).tolist(),
             "possible_rows": possible_rows,
