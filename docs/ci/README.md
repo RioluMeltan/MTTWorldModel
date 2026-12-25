@@ -21,6 +21,10 @@ The connected GitHub integration was also checked: it reports repository push
 permission, but creating this workflow through it returned HTTP 403, “Resource
 not accessible by integration.” No workflow file was published by that attempt.
 
-Local Windows verification is running separately. WSL is not installed on the local
-machine, so no local Linux result is claimed. Independent audit approval remains
-with seat A; do not modify the signed audit based on this draft.
+The original full local Windows `bbx reproduce` session exited with status 0.
+A tool transport/runtime restart lost its final console text; the recovered
+terminal status is the evidence retained. The evaluator is no longer running,
+`bbx report-check` passes, and the committed report remains byte-identical to Git
+with LF line endings. WSL is not installed locally, so no Linux result is claimed.
+Independent audit approval remains with seat A; do not modify the signed audit
+based on this draft or the owner's verification.

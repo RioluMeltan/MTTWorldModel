@@ -13,7 +13,7 @@ Detailed command output and limitations are in `progress/codex-b.md`.
 | A34 | `a70b714` requires model/oracle data rows and checks C4 counts, rates, and quoted denominators. | Regression rejects each removed required row, count edits, and detection/recovery/control prose edits. Focused check: 1 passed, 9 deselected in 0.52s; published report-check passes. |
 | A35, A42 | `f959dd7` distinguishes implemented scope from historical options and reconciles the STATE summary with completed rows and acknowledged handbacks. | Status ticks and gate exceptions preserved; stage 5 remains unopened, R-62 blocked, R-38 incomplete. Signed audit unchanged. |
 | A37 | `d387c51` reserves signed audit dispositions for the auditor and directs owner evidence to logs or handbacks. | Conflicting triage instructions removed; current signed audit is preserved. Independent assessment and human confirmation remain with A. |
-| A38 | `a6170c0` writes canonical UTF-8/LF report bytes and preserves LF in Git checkout. | Real small-report regeneration and CRLF-tamper rejection: 2 passed in 84.86s. Full Windows reproduction is still pending. No Linux result; workflow draft in `docs/ci/` is inactive. |
+| A38 | `a6170c0` writes canonical UTF-8/LF report bytes and preserves LF in Git checkout. | Real small-report regeneration and CRLF-tamper rejection: 2 passed in 84.86s. Original full Windows reproduction session exited 0; final console text was lost during a tool transport/runtime restart. Report-check passes and committed report bytes remain unchanged. No Linux result; workflow draft in `docs/ci/` is inactive. |
 | A40 | `b89e593` clears the pending probe at phone reveal, renders terminal state, and resets it at a new seal. | API tests cover early reveal, rejected stale readings/replacement, and reseal. Browser phone/projector reveal and restart pass at both widths. Physical phone use remains unverified. |
 | A41 | `feb25e3` records public update policy and documents matching replay options. | Auditor's stationary MAP-only case reproduces with the recorded policy after trace roundtrip and differs with the mismatched default monitor. Focused replay: 2 passed, 10 deselected in 35.26s. |
 | A43 | `f04485f` labels the live mechanical price as a pre-adjustment survey average. | Narrow cost-ladder gate passes at width 375 with no overflow or console errors; costs remain from the same constant table. |
@@ -30,7 +30,7 @@ replay changes. These checks support the owner submissions; they are not audit a
 - A13: consecutive spoken rehearsals on the demo laptop; leader's existing exception remains.
 - A14: an unassisted builder test by someone who has not read the docs, with recorded observation.
 - A25: original unresolved R-39 object or an explicit durable mapping from its author; preserve the historical entry.
-- A38: complete the live Windows reproduction and obtain a real Linux result. A workflow draft or a queued run does not satisfy this.
+- A38: obtain a real Linux result and independent review of the recovered Windows exit-status evidence. A workflow draft or a queued run does not satisfy this.
 - R-38: human learning-pack teach-back, final team review, tag, and submission.
 
 The agent has not manufactured human evidence, recorded the team video, changed
