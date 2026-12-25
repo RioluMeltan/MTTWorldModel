@@ -402,6 +402,10 @@ def check_report(brief: Path, results: Path) -> None:
             raise ValueError(f"missing board or resistor row {row_name}")
     if "probes_to_decision" not in table or "seed" not in table:
         raise ValueError("missing decision or oracle row")
+    for name, size in (("surrogate", 6), ("ExactBelief", 2), ("Amortised", 2),
+                       ("0", 5), ("1", 5)):
+        if name not in table or len(table[name]) != size:
+            raise ValueError(f"missing or malformed required data row {name}")
     config = re.search(r"seed=(\d+)  N=(\d+)  B=(\d+)", body)
     resistor_config = re.search(r"seed=(\d+)  N=(\d+) episodes  B=(\d+)",
                                 body.partition("## Resistors")[2])
@@ -434,5 +438,28 @@ def check_report(brief: Path, results: Path) -> None:
         if len(labels) != 4 or set(labels) != set(change):
             raise ValueError("C4 must quote detected_rate, change_latency, recovery_probes, and false_alarm_rate exactly once")
         _compare("C4", _numbers(cell), [change[name] for name in labels])
+        counts = re.search(
+            r"counts: detected (\d+)/(\d+) · change_latency over (\d+) detected · "
+            r"recovery_probes mean over (\d+) recovered \(of (\d+) detected, within budget\) · "
+            r"false alarms (\d+)/(\d+) control episodes", body)
+        if counts is None:
+            raise ValueError("missing C4 counts")
+        detected, total, latency_n, recovered, recovery_n, alarms, controls = map(int, counts.groups())
+        if not (total == controls == int(config[2]) and
+                0 <= recovered <= detected <= total and
+                latency_n == recovery_n == detected and 0 <= alarms <= controls):
+            raise ValueError("inconsistent C4 counts")
+        _compare("C4 detected count", [change["detected_rate"]], [str(Decimal(detected) / total)])
+        _compare("C4 false alarm count", [change["false_alarm_rate"]], [str(Decimal(alarms) / controls)])
+        note = section.replace(",", "")
+        note_detection = re.search(r"detection was observed in (\d+) of (\d+) changed episodes", note)
+        note_recovery = re.search(r"recovery mean uses the (\d+) episodes.*?among the (\d+) detected", note)
+        note_control = re.search(r"control false-alarm count was (\d+) of (\d+)", note)
+        if not (note_detection and note_recovery and note_control):
+            raise ValueError("missing C4 denominator note")
+        quoted_counts = tuple(map(int, (*note_detection.groups(), *note_recovery.groups(),
+                                       *note_control.groups())))
+        if quoted_counts != (detected, total, recovered, detected, alarms, controls):
+            raise ValueError("C4 denominator note disagrees with generated counts")
     except (KeyError, IndexError, ArithmeticError) as exc:
         raise ValueError(f"missing or malformed evidence: {exc}") from exc

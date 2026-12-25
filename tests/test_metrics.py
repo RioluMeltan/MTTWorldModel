@@ -207,3 +207,22 @@ def test_release_check_requires_all_c4_metrics_and_full_sections(tmp_path):
     write_signed(missing)
     with pytest.raises(ValueError, match="missing board or resistor row"):
         check_report(brief, results)
+
+    for row in ("surrogate", "ExactBelief", "Amortised", "0", "1"):
+        missing = "\n".join(line for line in body.splitlines()
+                            if not line.startswith(f"| {row} |"))
+        write_signed(missing)
+        with pytest.raises(ValueError, match="required data row"):
+            check_report(brief, results)
+
+    write_signed(body.replace("counts: detected 495/1000", "counts: detected 494/1000"))
+    with pytest.raises(ValueError, match="C4"):
+        check_report(brief, results)
+    write_signed(body)
+    for old, new in (("495 of 1,000", "494 of 1,000"),
+                     ("347 episodes", "346 episodes"),
+                     ("1 of 1,000", "2 of 1,000")):
+        assert old in original_brief
+        brief.write_text(original_brief.replace(old, new), encoding="utf8")
+        with pytest.raises(ValueError, match="C4 denominator note"):
+            check_report(brief, results)
