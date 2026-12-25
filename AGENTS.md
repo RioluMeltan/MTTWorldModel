@@ -93,7 +93,9 @@ waiting for another seat to be at a keyboard.
 - Gate evidence counts only rows `[x]` **on `origin/main`** (merged), never "on my branch".
 
 ## Commands
-`uv sync` · `uv run pytest` · `uv run bbx verify` · `uv run bbx demo --scenario mini --budget 6` · `uv run bbx eval --n-worlds 50 --budget 8 --seed 0`
+`uv sync` · `uv run pytest` · `uv run bbx verify` · `uv run bbx demo --scenario mini --budget 6` · `uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out demo-out/results-quick.md`
+
+Published report: `uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md`, then `uv run bbx report-check`. Quick and domain-only checks use ignored `demo-out/` scratch paths.
 
 ## When you finish a rung
 Run the acceptance test. Commit. Push the branch; open a PR titled `[R-05] <rung>` with body: what

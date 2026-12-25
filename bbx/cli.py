@@ -2,7 +2,7 @@
 
     uv run bbx verify                          contracts + module status        (works)
     uv run bbx demo --scenario mini --budget 6 closed-loop episode + trace     (R-06)
-    uv run bbx eval --n-worlds 50 --budget 8   baselines -> docs/RESULTS.md    (R-07)
+    uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out demo-out/results-quick.md
 """
 
 from __future__ import annotations
@@ -33,7 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     p_demo.add_argument("--trace", type=Path, help="EpisodeTrace JSON for --serve")
 
     p_eval = sub.add_parser("eval", help="run baselines and write docs/RESULTS.md")
-    p_eval.add_argument("--n-worlds", type=int, default=50)
+    p_eval.add_argument("--n-worlds", type=int, default=1000,
+                        help="sampled worlds (default: published release count 1000)")
     p_eval.add_argument("--budget", type=int, default=8)
     p_eval.add_argument("--seed", type=int, default=0)
     p_eval.add_argument("--out", default="docs/RESULTS.md")

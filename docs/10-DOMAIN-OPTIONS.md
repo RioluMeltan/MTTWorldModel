@@ -1,7 +1,9 @@
 # 10 · Domain options — scored, for the team's decision (17 Dec 2026)
 
-**Status: open (docs/08 Q2).** The user asked for an evaluation of the alternatives before the team
-picks. Nothing in the inference stack depends on the answer: `Belief`, `Selector`, `run_episode`
+**Status: historical options; implemented MVP scope is settled (docs/08 Q2, ADR-0001).**
+The core is the 2D board, R-26 adds its 3D reveal, and R-21 supplies the resistor second domain.
+The scoring and schedule estimates below record the 17 Dec comparison, not an open redesign
+or the current queue. Nothing in the inference stack depends on that comparison: `Belief`, `Selector`, `run_episode`
 and the eval protocol take a `Predictor` callable, so a domain change rewrites the `B` modules
 (`sim.py`, `family.py`, `changes.py`) and the world-builder panel — not the posterior, the
 selectors, the ladder tiers 2–3 beats, or the evaluation.

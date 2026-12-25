@@ -27,7 +27,8 @@ uv run pytest -q                                  # the full suite
 uv run bbx verify                                 # contract check + module status
 uv run bbx report-check                           # Brief evidence vs generated RESULTS.md
 uv run bbx demo --scenario all --serve            # the judge UI at http://127.0.0.1:8000
-uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out "$TEMP/results.md"   # re-derive numbers without touching docs/RESULTS.md
+uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out demo-out/results-quick.md   # scratch smoke check, not the published evidence
+uv run bbx reproduce                              # re-derive the full published protocol and compare bytes
 ```
 
 Record in `progress/auditor.md` (JOIN / SYNC / NOTE / DONE R-45 <sha> …) and tick your row R-45 in

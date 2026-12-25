@@ -16,6 +16,18 @@ from bbx.selectors import RandomSelector
 from bbx.sim import BoardSimulator
 
 
+def test_cli_release_default_and_explicit_quick_sample(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr('bbx.evals.run_eval', lambda **kwargs: calls.append(kwargs))
+    assert main(['eval', '--all']) == 0
+    assert calls[-1] == dict(n_worlds=1000, budget=8, seed=0, out='docs/RESULTS.md',
+                             all_models=True, domain='board')
+    scratch = str(tmp_path / 'quick.md')
+    assert main(['eval', '--n-worlds', '50', '--out', scratch]) == 0
+    assert calls[-1] == dict(n_worlds=50, budget=8, seed=0, out=scratch,
+                             all_models=False, domain='board')
+
+
 def test_resistor_physics_and_identifiability():
     from bbx.contracts import Simulator
     from bbx.identify import equivalence_classes

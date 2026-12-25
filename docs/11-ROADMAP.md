@@ -64,7 +64,7 @@ Evidence: `uv run pytest` 19 passed, `uv run bbx verify` lists 9 stubs, docs 00�
 
 **Gate S1 evidence (the seat that lands the 8th rung runs this):**
 `uv run bbx demo --scenario mini --budget 6` (true class in ≤ 6 probes, seed 0) ·
-`uv run bbx eval --n-worlds 50 --budget 8 --seed 0` writes RESULTS.md with the four baselines in
+`uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out demo-out/results-quick.md` writes a scratch table with the four baselines in
 < 5 min on the generalist's laptop, twice with the same numbers · `uv run bbx demo --serve --trace
 tests/fixtures/trace_mini.json` renders · `uv run pytest -q` green · `uv run bbx verify` shows
 R-01…R-08 implemented.

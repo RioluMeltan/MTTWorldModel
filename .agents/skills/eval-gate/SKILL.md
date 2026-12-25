@@ -8,8 +8,11 @@ description: Use before reporting any number, before changing a selector or the 
 0. **Sync first.** `git fetch origin && git status -sb`; if behind, `git pull --rebase` and
    `uv run pytest -q`. A number produced on a stale checkout is not evidence.
 1. **Regenerate, do not remember:**
-   `uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out docs/RESULTS.md`
-   (a rung may add `--n-worlds 100`, `--all`, or `--domain resistors`).
+   `uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md`
+   This is the published release protocol. For a quick check use
+   `uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out demo-out/results-quick.md`;
+   for resistor-only work use `uv run bbx eval --domain resistors --n-worlds 50 --budget 8 --seed 0 --out demo-out/results-resistors.md`.
+   Scratch output does not establish the published figures and must not replace the release file.
 2. **Quote only from docs/RESULTS.md**, with `N`, `budget` and `seed` beside the number. A number
    typed by hand into prose is a bug (docs/01-PRINCIPLES.md rule 3).
 3. **Paired comparisons only:** every baseline on the same worlds, same budget, same sensor noise,
