@@ -219,6 +219,35 @@ def test_phone_session_keeps_selected_world_off_projector_until_reveal(judge):
     revealed = judge('/phone/reveal?expected=' + str(sealed['revision']), {'world_index': chosen})
     assert {f['kind']: f['slot'] for f in revealed['truth']['features']} == layout
     assert judge('/phone/state') == revealed
+    assert revealed['next_probe'] is None
+    assert revealed['sealed'] is True
+
+
+def test_phone_early_reveal_is_terminal_and_new_seal_resets_it(judge):
+    catalog = judge('/phone/catalog')
+    sealed = judge('/phone/seal', {})
+    revealed = judge('/phone/reveal?expected=' + str(sealed['revision']), {'world_index': 0})
+    assert revealed['sealed'] is True
+    assert revealed['steps'] == []
+    assert revealed['next_probe'] is None
+    assert judge('/phone/state') == revealed
+    x, speed, flight_time = catalog['predictions'][0][catalog['probes'].index(sealed['next_probe'])]
+    reading = {'exit_x': x, 'exit_speed': speed, 'flight_time': flight_time, 'timeout': x < 0}
+    with pytest.raises(HTTPError) as rejected:
+        judge('/phone/reading?expected=' + str(sealed['revision']), reading)
+    assert rejected.value.code == 409
+    with pytest.raises(HTTPError) as rejected:
+        judge('/phone/reveal?expected=' + str(sealed['revision']), {'world_index': 1})
+    assert rejected.value.code == 409
+    assert judge('/phone/state') == revealed
+    restarted = judge('/phone/seal', {})
+    assert restarted['revision'] > sealed['revision']
+    assert restarted['next_probe'] is not None
+    assert restarted['steps'] == []
+    assert 'truth' not in restarted
+    with pytest.raises(HTTPError) as rejected:
+        judge('/phone/reading?expected=' + str(sealed['revision']), reading)
+    assert rejected.value.code == 409
 
 
 def test_lan_flag_serves_phone_and_projector(monkeypatch):

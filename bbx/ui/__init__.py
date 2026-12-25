@@ -157,7 +157,7 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
 
     def phone_snapshot():
         result = {
-            "sealed": phone_next is not None or bool(phone_steps),
+            "sealed": phone_truth is not None or phone_next is not None or bool(phone_steps),
             "revision": phone_revision,
             "steps": list(phone_steps),
             "next_probe": phone_next.to_dict() if phone_next is not None else None,
@@ -210,13 +210,15 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
 
     @app.post("/phone/reveal")
     def phone_reveal(choice: PhoneReveal, expected: int):
-        nonlocal phone_truth
+        nonlocal phone_truth, phone_next
         with lock:
-            if expected != phone_revision or not (phone_next is not None or phone_steps):
+            if (expected != phone_revision or phone_truth is not None
+                    or not (phone_next is not None or phone_steps)):
                 raise HTTPException(409, "No matching phone session.")
             if not 0 <= choice.world_index < len(family):
                 raise HTTPException(422, "Unknown public-family row.")
             phone_truth = family[choice.world_index]
+            phone_next = None
             return phone_snapshot()
 
     @app.get("/world")

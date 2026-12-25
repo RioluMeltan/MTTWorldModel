@@ -60,7 +60,7 @@ function probeIndex(probe){
 }
 function renderSession(){
   const probe=session.next_probe;
-  $('next').textContent=probe
+  $('next').textContent=session.truth ? 'Box revealed. This session is complete.' : probe
     ? `Next probe: entry ${probe.entry}, angle ${probe.angle}°, speed ${probe.speed}`
     : 'Probe budget complete. Reveal when ready.';
   $('answer').disabled=!probe||!!session.truth;

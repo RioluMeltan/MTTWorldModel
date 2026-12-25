@@ -22,8 +22,8 @@ async function refresh(){
     const response=await fetch('/phone/state',{cache:'no-store'});
     if(!response.ok) throw Error('Phone session unavailable');
     const state=await response.json();
-    $('status').textContent=state.sealed?'Box sealed · '+state.steps.length+' outcomes received':'Waiting for the phone to seal a box';
-    const probe=state.next_probe;
+    $('status').textContent=state.truth?'Box revealed · '+state.steps.length+' outcomes received':state.sealed?'Box sealed · '+state.steps.length+' outcomes received':'Waiting for the phone to seal a box';
+    const probe=state.truth?null:state.next_probe;
     $('next').textContent=probe?`Next probe: entry ${probe.entry}, angle ${probe.angle}°, speed ${probe.speed}`:'';
     $('readings').replaceChildren();
     for(const [index,step] of state.steps.entries()){
