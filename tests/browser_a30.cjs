@@ -1,7 +1,9 @@
 // A30: complete live demo path, launched by browser_r26.py --script browser_a30.cjs --budget 4.
-const [wsUrl] = process.argv.slice(2);
+const [wsUrl, screenshotPath, widthText] = process.argv.slice(2);
+const width = Number(widthText);
+let activeSocket;
 async function main(){
-  const ws=new WebSocket(wsUrl),pending=new Map(),errors=[];
+  const ws=activeSocket=new WebSocket(wsUrl),pending=new Map(),errors=[];
   let nextId=1;
   ws.onmessage=event=>{
     const message=JSON.parse(event.data);
@@ -33,8 +35,9 @@ async function main(){
     throw Error('Timed out waiting for '+expression);
   }
   await command('Runtime.enable');await command('Page.enable');
+  await command('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});
   const started=Date.now();
-  await wait("document.readyState==='complete' && !!document.getElementById('preset').onclick");
+  await wait("document.readyState==='complete' && !!document.getElementById('preset')?.onclick");
   await evaluate("document.getElementById('preset').click();document.getElementById('seal').click()");
   await wait("!document.querySelector('main').hidden && document.getElementById('truth').hidden");
   const sealed=await evaluate("fetch('/trace').then(r=>r.json()).then(t=>({steps:t.steps.length,revision:t.meta.revision,hasTruth:['peg','wall','friction','slot'].some(word=>JSON.stringify(t).includes(word))}))");
@@ -50,7 +53,7 @@ async function main(){
   await evaluate("document.getElementById('change').click()");
   await wait("document.getElementById('position').textContent==='Probe 5 / 8'");
   const changed=await evaluate("fetch('/trace').then(r=>r.json()).then(t=>({steps:t.steps.length,changedAt:t.changed_at,detectedAt:t.detected_at,recoveredAt:t.recovered_at,invalid:t.meta.invalid_steps,hasTruth:['peg','wall','friction','slot'].some(word=>JSON.stringify(t).includes(word))}))");
-  if(changed.steps!==8||changed.changedAt!==4||!changed.invalid.includes(5)||changed.hasTruth)
+  if(changed.steps!==8||changed.changedAt!==4||changed.detectedAt!==5||changed.recoveredAt!==8||!changed.invalid.includes(5)||changed.hasTruth)
     throw Error('Change and recovery trace is incorrect: '+JSON.stringify(changed));
   for(let i=0;i<3;i++) await evaluate("document.getElementById('next').click()");
   await wait("document.getElementById('position').textContent==='Probe 8 / 8'");
@@ -59,9 +62,9 @@ async function main(){
   await evaluate("document.querySelector('#results summary').click()");
   const revealed=await evaluate("({tableOpen:document.getElementById('results').open,rows:document.querySelectorAll('#results table tr').length,viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth})");
   const elapsedMs=Date.now()-started;
-  if(!revealed.tableOpen||revealed.rows<2||revealed.scrollWidth>revealed.viewport||elapsedMs>90000||errors.length)
+  if(!revealed.tableOpen||revealed.rows<2||revealed.viewport!==width||revealed.scrollWidth>revealed.viewport||elapsedMs>90000||errors.length)
     throw Error('Live demo gate failed: '+JSON.stringify({revealed,elapsedMs,errors}));
   console.log(JSON.stringify({sealed,committed,changed,revealed,elapsedMs,errors}));
   ws.close();
 }
-main().catch(error=>{console.error(error);process.exitCode=1;});
+main().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>activeSocket?.close());

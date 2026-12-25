@@ -2,9 +2,10 @@
 const fs = require('node:fs');
 const [wsUrl, screenshotPath, widthText] = process.argv.slice(2);
 const width = Number(widthText);
+let activeSocket;
 
 async function main() {
-  const ws = new WebSocket(wsUrl);
+  const ws = activeSocket = new WebSocket(wsUrl);
   const pending = new Map();
   const errors = [];
   let nextId = 1;
@@ -42,8 +43,8 @@ async function main() {
   }
   await command('Runtime.enable');
   await command('Page.enable');
-  await command('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:width<600});
-  await wait("document.readyState==='complete' && !document.getElementById('preset').hidden && document.querySelectorAll('#grid button').length===12");
+  await command('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});
+  await wait("document.readyState==='complete' && !!document.getElementById('preset') && !!document.getElementById('seal')?.onclick && document.querySelectorAll('#grid button').length===12");
   await evaluate("document.getElementById('preset').click()");
   await evaluate("document.getElementById('seal').click()");
   await wait("document.getElementById('builder').hidden && !document.getElementById('session').hidden");
@@ -64,11 +65,20 @@ async function main() {
   await evaluate("document.getElementById('reveal').click()");
   await wait("document.getElementById('heading').textContent==='Box revealed'");
   const revealed=await evaluate("fetch('/phone/state').then(r=>r.json())");
+  if(revealed.next_probe!==null || !await evaluate("document.getElementById('next').textContent==='Box revealed. This session is complete.' && document.getElementById('answer').disabled"))
+    throw Error('Revealed phone session still requests a launch');
   const layout=Object.fromEntries(revealed.truth.features.map(f=>[f.kind,f.slot]));
   const viewport=await evaluate("({width:innerWidth,scrollWidth:document.documentElement.scrollWidth})");
-  if(layout.peg!==1 || layout.wall!==9 || layout.friction!==4 || viewport.scrollWidth>viewport.width || errors.length)
+  if(layout.peg!==1 || layout.wall!==9 || layout.friction!==4 || viewport.width!==width || viewport.scrollWidth>viewport.width || errors.length)
     throw Error('Phone browser acceptance failed: '+JSON.stringify({layout,viewport,errors}));
-  console.log(JSON.stringify({sealedSteps:sealed.steps.length,observedSteps:observed.steps.length,layout,viewport,errors}));
+  const projector=await evaluate("location.origin+'/projector'");
+  await command('Page.navigate',{url:projector});
+  await wait("document.getElementById('status')?.textContent.startsWith('Box revealed') && document.getElementById('truth') && !document.getElementById('truth').hidden");
+  if(!await evaluate("document.getElementById('next').textContent===''") )
+    throw Error('Revealed projector still requests a launch');
+  await evaluate("fetch('/phone/seal',{method:'POST'}).then(r=>r.json())");
+  await wait("document.getElementById('status')?.textContent.startsWith('Box sealed') && document.getElementById('truth').hidden && document.getElementById('next').textContent.startsWith('Next probe:')");
+  console.log(JSON.stringify({sealedSteps:sealed.steps.length,observedSteps:observed.steps.length,layout,viewport,projectorReveal:true,projectorRestart:true,errors}));
   ws.close();
 }
-main().catch(error => {console.error(error);process.exitCode=1;});
+main().catch(error => {console.error(error);process.exitCode=1;}).finally(()=>activeSocket?.close());
