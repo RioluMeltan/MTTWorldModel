@@ -17,6 +17,10 @@ and dispatch it with `full_report=true`. Keep the run URL, commit SHA, and each
 platform's result in the owner evidence. A draft, a successful push, or a queued
 job is not a passing result.
 
+The connected GitHub integration was also checked: it reports repository push
+permission, but creating this workflow through it returned HTTP 403, “Resource
+not accessible by integration.” No workflow file was published by that attempt.
+
 Local Windows verification is running separately. WSL is not installed on the local
 machine, so no local Linux result is claimed. Independent audit approval remains
 with seat A; do not modify the signed audit based on this draft.
