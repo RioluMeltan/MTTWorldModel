@@ -125,6 +125,7 @@ def run_episode(
     invalid_steps = []
     steps = []
     posteriors = []
+    possible_rows = []
     batches = []
     width = 2 if parallel else 1
     if decision_rule is not None and (parallel or change is not None):
@@ -133,7 +134,9 @@ def run_episode(
         raise ValueError("ambiguity stop is available only for stationary sequential episodes")
     stopped_for_decision = False
     stopped_for_ambiguity = False
-    for after in range(0, budget, width):
+    # Evaluate stopping certificates at every observation boundary, including
+    # the prior with a zero budget and the boundary after the final launch.
+    for after in range(0, budget + 1, width):
         if stop_on_unidentifiable:
             possible = np.flatnonzero(np.isfinite(belief._log_weights))
             if len(possible) > 1:
@@ -145,6 +148,8 @@ def run_episode(
             belief.posterior(), possible=np.isfinite(belief._log_weights)
         ):
             stopped_for_decision = True
+            break
+        if after == budget:
             break
         # Freeze all choices at the same observation boundary.
         choices = []
@@ -189,6 +194,7 @@ def run_episode(
             ))
             weights = belief.posterior()
             posteriors.append({str(i): float(weights[i]) for i in np.flatnonzero(weights)})
+            possible_rows.append(np.flatnonzero(np.isfinite(belief._log_weights)).tolist())
 
     executed = {step.probe for step in steps}
     unexecuted = [probe for probe in probes if probe not in executed]
@@ -225,6 +231,9 @@ def run_episode(
             "invalid_steps": invalid_steps,
             "n_worlds": len(family),
             "posteriors": posteriors,
+            "initial_posterior": {str(i): float(p) for i, p in enumerate(initial.posterior()) if p > 0},
+            "initial_possible": np.flatnonzero(np.isfinite(initial._log_weights)).tolist(),
+            "possible_rows": possible_rows,
             "episode_index": episode_index,
             **({"stopped_for_decision": stopped_for_decision,
                 "decision_action": decision_rule.action(belief.posterior())}

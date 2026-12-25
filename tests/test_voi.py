@@ -174,3 +174,26 @@ def test_a29_real_board_counterexample_never_certifies_rounded_zero():
     assert not rule.can_stop(first.posterior(), possible=np.isfinite(first._log_weights))
     second = first.update(probes[15], sim.run(worlds[1], probes[15]), SensorConfig())
     assert rule.action(second.posterior()) == 11
+
+
+@pytest.mark.parametrize("budget", [0, 1])
+def test_restricted_prior_stop_agrees_with_scoring_after_trace_roundtrip(budget):
+    from bbx.family import enumerate_family
+    from bbx.loop import _candidate_belief
+    from bbx.sim import BoardSimulator
+
+    family = enumerate_family()
+    worlds = [family[0], family[120]]
+    sim, probes = BoardSimulator(), ProbeSpace().probes()
+    grid = sim.simulate_grid(worlds, probes)
+    public = _candidate_belief(grid, probes)
+    prior = ExactBelief(public.worlds, public.predictor, np.array([0., -np.inf]))
+    rule = DecisionStopRule(grid)
+    assert not rule.can_stop(np.array([.5, .5]))
+    trace = run_episode(worlds[0], sim, ExpectedInfoGainSelector(), family=worlds,
+                        budget=budget, prior=prior, decision_rule=rule)
+    assert trace.steps == ()
+    assert trace.meta["stopped_for_decision"] is True
+    assert trace.meta["initial_possible"] == [0]
+    replay = EpisodeTrace.from_json(trace.to_json())
+    assert probes_to_decision(replay, rule=rule) == 0

@@ -72,8 +72,9 @@ def test_mini_demo(capsys):
     ) == [[0, 1]]
 
 
-def test_ambiguous_pair_stops_without_spending_a_probe(capsys):
-    assert main(["demo", "--scenario", "ambig", "--budget", "6"]) == 0
+@pytest.mark.parametrize("budget", [0, 6])
+def test_ambiguous_pair_stops_without_spending_a_probe(capsys, budget):
+    assert main(["demo", "--scenario", "ambig", "--budget", str(budget)]) == 0
     output = capsys.readouterr().out
     assert "constructed prior restricted" in output
     assert "NO PROBE IN PROBE SPACE SEPARATES 2 WORLDS" in output
@@ -85,14 +86,15 @@ def test_ambiguous_pair_stops_without_spending_a_probe(capsys):
     assert trace.meta["counterfactuals"] == []
 
 
-def test_ambiguity_stop_keeps_probing_distinguishable_worlds():
+@pytest.mark.parametrize("budget", [0, 1])
+def test_ambiguity_stop_keeps_probing_distinguishable_worlds(budget):
     worlds = enumerate_family()
     pair = [worlds[0], worlds[-1]]
     sim = BoardSimulator()
     assert equivalence_classes(pair, ProbeSpace().probes(), sim.simulate_grid) == [[0], [1]]
     trace = run_episode(pair[0], sim, ExpectedInfoGainSelector(), family=pair,
-                        budget=1, scenario="ambig", stop_on_unidentifiable=True)
-    assert len(trace.steps) == 1
+                        budget=budget, scenario="ambig", stop_on_unidentifiable=True)
+    assert len(trace.steps) == budget
     assert trace.meta["stopped_for_ambiguity"] is False
 
 

@@ -54,13 +54,24 @@ def probes_to_decision(trace: EpisodeTrace, threshold: float = 0.9, *, rule=None
     rows = trace.meta["posteriors"]
     if rule is not None:
         weights = np.full(len(rule.utility), 1.0 / len(rule.utility))
-        if rule.can_stop(weights):
+        if "initial_posterior" in trace.meta:
+            weights.fill(0.0)
+            for index, mass in trace.meta["initial_posterior"].items():
+                weights[int(index)] = mass
+        possible = np.ones(len(weights), dtype=bool)
+        if "initial_possible" in trace.meta:
+            possible.fill(False)
+            possible[trace.meta["initial_possible"]] = True
+        if rule.can_stop(weights, possible=possible):
             return 0
         for step, row in enumerate(rows, 1):
             weights.fill(0.0)
             for index, mass in row.items():
                 weights[int(index)] = mass
-            if rule.can_stop(weights):
+            if "possible_rows" in trace.meta:
+                possible.fill(False)
+                possible[trace.meta["possible_rows"][step - 1]] = True
+            if rule.can_stop(weights, possible=possible):
                 return step
         return len(rows) + 1
     for step, row in enumerate(rows, 1):
