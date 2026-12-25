@@ -1,5 +1,10 @@
 # AUDIT-TRIAGE — R-67: who resolves which finding (22 Dec)
 
+The allocation below is historical. For the signed 24 Dec audit, read the current
+Owner column in `docs/AUDIT.md` and the proposed repair evidence in
+[`covers/R-67-followup.md`](../covers/R-67-followup.md). The handback does not confer
+audit approval; its remaining human and cross-platform checks are explicit.
+
 R-67 is a **multi-owner** rung: 27 findings in `docs/AUDIT.md`, each with its own Owner column —
 no single seat can resolve findings that live in another seat's files. This is the split, taken from
 that Owner column. A finding belongs to every seat listed; the **first** seat is its coordinator.

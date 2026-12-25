@@ -1,0 +1,39 @@
+# Draft for .github/workflows/report-reproduction.yml. Not active in docs/ci/.
+name: Report reproduction across platforms
+
+on:
+  workflow_dispatch:
+    inputs:
+      full_report:
+        description: Reproduce the published full report on both operating systems
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+        with:
+          version: '0.14.0'
+          enable-cache: false
+      - run: uv python install 3.11
+      - run: uv sync --frozen --python 3.11
+      - name: Real small report regeneration and byte-tamper checks
+        run: uv run pytest tests/test_reproduce.py -q
+      - name: Check published report and module contracts
+        run: uv run bbx report-check
+      - run: uv run bbx verify
+      - name: Reproduce published report byte for byte
+        if: ${{ inputs.full_report }}
+        run: uv run bbx reproduce
