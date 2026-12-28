@@ -88,3 +88,10 @@ SYNC 2026-12-26T14:06:09Z main=e1d10ae tree=clean skipped=2026-12-26(14:00) HKT 
 SYNC 2026-12-27T11:53:13Z main=5d01acc tree=clean delayed=2026-12-27(09:30) HKT skipped=2026-12-27(14:00) HKT
 SYNC 2026-12-27T14:04:27Z main=76f347f tree=clean delayed=2026-12-27(21:00) HKT
 SYNC 2026-12-28T02:04:28Z main=488a6f4 tree=clean delayed=2026-12-28(09:30) HKT
+SYNC 2026-12-28T16:34:30Z main=1c14a43 tree=clean skipped=2026-12-28(14:00) HKT delayed=2026-12-28(21:00) HKT
+FINAL 2026-12-28T16:34:30Z branch=main commit=1c14a43
+DONE R-67 follow-up with leader authorization. A05/A16 scratch paths and publication guard, A34 generated C4 indistinguishable count 65/1000 and report checks, A45 reject MAP-only decision certificates, A47 budget validation. uv run pytest -q -o addopts= --tb=short 158 passed in 111.49s. bbx verify contracts OK, 0 stubs. bbx report-check OK. Both documented N=50 examples passed with no published diff.
+DONE A44 Chrome browser_a30 (budget 4), browser_r56 and browser_r60 (budget 6) passed at 375 and 1280. A46 submission includes tested board table and limits. A48 G and common PDFs rebuilt. A49 timed overview aligned.
+DONE A38 workflow a81072f, full report at 1c14a43 reproduced byte for byte on ubuntu-latest and windows-latest. https://github.com/RioluMeltan/MTTWorldModel/actions/runs/52328654255 success.
+HALF R-38 remains with integrator and team. No tag, submission or audit sign-off by G.
+NOT VERIFIED Team video and offline playback, spoken rehearsals, unassisted builder trial, teach-back, R-39 checklist and author mapping for 47df1f5. Independent review pending.

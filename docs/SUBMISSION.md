@@ -64,7 +64,8 @@ The live path is `uv run bbx demo --serve --scenario all --seed 0`; [the 90-seco
 
 The leader allowed work to continue past S2. Three consecutive spoken rehearsals
 on the demo laptop and an unassisted trial by someone new to the builder still
-need evidence. The independent auditor reproduced the published report on Windows.
-Full Linux reproduction remains unverified. The [full generated report](RESULTS.md) also gives the resistor results and change-detection denominators.
+need evidence. [Ubuntu and Windows CI](https://github.com/RioluMeltan/MTTWorldModel/actions/runs/52328654255)
+both regenerated the [full report](RESULTS.md) byte for byte at commit `1c14a43`.
+The updated evidence awaits independent review.
 
 **Still open for the submission package:** the team-recorded 90-second video, its README link and offline playback check, human teach-back of the learning packs, final team rehearsal and review, and the release tag. Do not mark final rung R-38 complete until its acceptance cell and the wrap-up checklist pass.
