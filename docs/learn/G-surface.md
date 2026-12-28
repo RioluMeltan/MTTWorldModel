@@ -32,7 +32,7 @@ An **episode** is one sequence of tests against one hidden board. The agent choo
 
 The **no-leak rule** means the agent sees only public probe definitions and observations during inference. The judge can seal a world through `/world`, but its response does not reveal the feature layout. `/reveal` is a separate step after the experiment. The phone mode keeps the selected world on the phone before reveal; the projector receives probe-and-outcome inbox entries, not the answer sheet. An observations-only replay rebuilds the posterior without the hidden world.
 
-**Worked example.** In `tests/test_ui.py::test_judge_seal_and_reveal`, the test seals a layout, checks the sealed `/world` response, and then calls `/reveal` with a matching revision. A wrong revision is rejected. The phone test separately checks that the selected world stays off the projector until reveal. These are executable boundaries; the UI wording alone would not prove blindness.
+**Worked example.** In `tests/test_ui.py::test_judge_seal_and_reveal`, the test seals a layout, checks the sealed `/world` response, and then calls `/reveal` with a matching revision. A wrong revision is rejected. The phone test separately checks that the selected world stays off the projector until reveal. The tests check what the user interface (UI) receives. Its wording alone cannot prove blindness.
 
 **Check yourself.**
 

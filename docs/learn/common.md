@@ -82,7 +82,7 @@ The **no-leak rule** is that the agent receives only probes and their observatio
 
 **Worked example.** An observations-only replay can rebuild the same posterior from a trace of probe results. If a probe trace includes 8 observations, replay needs those 8 results and the public model family; it does not need the hidden peg slot. The no-leak tests check this path.
 
-**Check yourself.** 1. What is withheld during inference? **The hidden layout.** 2. What does replay consume? **Probe and observation history.** 3. When may the UI show truth? **At the reveal step.**
+**Check yourself.** 1. What is withheld during inference? **The hidden layout.** 2. What does replay consume? **Probe and observation history.** 3. When may the user interface (UI) show the hidden layout? **At the reveal step.**
 
 ## 11. Ship line and minimum viable product
 

@@ -127,6 +127,7 @@ def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
     smc_eig = SharedEIG(smc_prior)
     change_eig = SharedEIG(prior)
     change_at = 4 if budget >= 5 else budget - 1
+    unchanged_responses = 0
     change_detected = []
     change_recovered = []
     change_latencies = []
@@ -162,6 +163,12 @@ def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
         if resistors:
             continue  # No board-specific change injection in a static circuit.
         event = make_change(hidden, change_at, np.random.default_rng((seed, i, 4)))
+        if event.world_after in classes:
+            unchanged_responses += classes[hidden] == classes[event.world_after]
+        else:
+            # A move can leave a restricted family. Compare both full response vectors.
+            before, after = sim.simulate_grid([hidden, event.world_after], probes)
+            unchanged_responses += int(np.all(np.abs(before - after) <= 1e-6))
         changed = run_episode(hidden, sim, change_eig, family=family, prior=prior,
                               budget=budget, seed=seed, episode_index=i,
                               scenario="change", change=event)
@@ -209,7 +216,7 @@ def _evaluate(n_worlds, budget, seed, all_models, *, resistors=False):
                           "in every episode. This run cannot establish a probe-count advantage.", ""])
         return "\n".join(lines)
     return _board_report(lines, rate, change_at, change_latencies, change_recovered,
-                         change_detected, false_alarms, all_models, decision_steps)
+                         change_detected, false_alarms, all_models, decision_steps, unchanged_responses)
 
 
 def _board_header(n_worlds, budget, seed, family):
@@ -225,7 +232,7 @@ def _board_header(n_worlds, budget, seed, family):
 
 
 def _board_report(lines, rate, change_at, change_latencies, change_recovered,
-                  change_detected, false_alarms, all_models, decision_steps=()):
+                  change_detected, false_alarms, all_models, decision_steps, unchanged_responses):
     mean_latency = (
         f"{float(np.mean(change_latencies)):.5f}" if change_latencies else "—"
     )
@@ -254,6 +261,7 @@ def _board_report(lines, rate, change_at, change_latencies, change_recovered,
         f"{len(change_latencies)} detected · recovery_probes mean over {len(change_recovered)} recovered "
         f"(of {len(change_latencies)} detected, within budget) · false alarms "
         f"{int(np.sum(false_alarms))}/{len(false_alarms)} control episodes",
+        f"Indistinguishable changes across all allowed probes: {unchanged_responses}/{len(change_detected)}",
         "",
     ])
     surrogate = default_surrogate()
@@ -337,11 +345,18 @@ def run_eval(n_worlds: int = 50, budget: int = 8, seed: int = 0,
     if n_worlds < 1 or budget < 1 or seed < 0:
         raise ValueError("expected positive world count and budget, nonnegative seed")
     path = Path(out)
+    if path.resolve() == Path("docs/RESULTS.md").resolve() and (
+        domain != "board" or not all_models or (n_worlds, budget, seed) != (1000, 8, 0)
+    ):
+        raise ValueError("publishing requires --all --n-worlds 1000 --budget 8 --seed 0. "
+                         "Use --out demo-out/scratch.md for other settings")
     if domain == "resistors":
         existing = _verified_body(path) if path.exists() and path.stat().st_size else ""
         # A board-only report already ends with the oracle. Remove that footer
         # before appending the refreshed circuit section and one new oracle.
         report = existing.partition("## Resistors")[0].partition("## optimal-policy oracle")[0].rstrip()
+        if report and f"seed={seed}  N={n_worlds}  B={budget}  " not in report:
+            raise ValueError("board and resistor protocols must match. Use a separate --out")
     elif domain == "board":
         report = _evaluate(n_worlds, budget, seed, all_models)
     else:
@@ -400,7 +415,12 @@ def check_report(brief: Path, results: Path) -> None:
     for row_name in required_rows:
         if row_name not in table or f"resistors/{row_name}" not in table:
             raise ValueError(f"missing board or resistor row {row_name}")
-    if "probes_to_decision" not in table or "seed" not in table:
+        for key in (row_name, f"resistors/{row_name}"):
+            if len(table[key]) != len(METRICS) or any(
+                len(_numbers(cell)) != 3 for cell in table[key]
+            ):
+                raise ValueError(f"incomplete baseline row {key}")
+    if len(table.get("probes_to_decision", [])) != 1 or "seed" not in table:
         raise ValueError("missing decision or oracle row")
     for name, size in (("surrogate", 6), ("ExactBelief", 2), ("Amortised", 2),
                        ("0", 5), ("1", 5)):
@@ -410,7 +430,10 @@ def check_report(brief: Path, results: Path) -> None:
     resistor_config = re.search(r"seed=(\d+)  N=(\d+) episodes  B=(\d+)",
                                 body.partition("## Resistors")[2])
     bootstrap = re.search(r"(\d+)% bootstrap intervals \(([\d,]+) resamples\)", body)
-    rate = re.search(r"identifiability_rate = (.+)", body)
+    rate = re.search(r"^identifiability_rate = (.+)$", body, re.M)
+    circuit_rate = re.findall(r"^resistors/identifiability_rate = (.+)$", body, re.M)
+    if len(circuit_rate) != 1 or len(_numbers(circuit_rate[0])) != 3:
+        raise ValueError("missing or malformed resistor identifiability rate")
     if not (config and bootstrap and rate and resistor_config):
         raise ValueError("missing run metadata or identifiability rate")
     if resistor_config.groups() != config.groups():
@@ -451,7 +474,15 @@ def check_report(brief: Path, results: Path) -> None:
             raise ValueError("inconsistent C4 counts")
         _compare("C4 detected count", [change["detected_rate"]], [str(Decimal(detected) / total)])
         _compare("C4 false alarm count", [change["false_alarm_rate"]], [str(Decimal(alarms) / controls)])
-        note = section.replace(",", "")
+        unchanged = re.search(r"^Indistinguishable changes across all allowed probes: (\d+)/(\d+)$",
+                              body, re.M)
+        if not unchanged or int(unchanged[2]) != total or int(unchanged[1]) > total:
+            raise ValueError("missing or inconsistent C4 indistinguishable count")
+        note = re.sub(r"(?<=\d),(?=\d{3}\b)", "", section)
+        included = re.search(r"All (\d+) changes remain in the detection-rate denominator, "
+                             r"including (\d+) whose noiseless response is identical", note)
+        if not included or included.groups() != (str(total), unchanged[1]):
+            raise ValueError("C4 denominator note disagrees with indistinguishable count")
         note_detection = re.search(r"detection was observed in (\d+) of (\d+) changed episodes", note)
         note_recovery = re.search(r"recovery mean uses the (\d+) episodes.*?among the (\d+) detected", note)
         note_control = re.search(r"control false-alarm count was (\d+) of (\d+)", note)

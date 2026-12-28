@@ -131,6 +131,8 @@ def run_episode(
     possible_rows = []
     batches = []
     width = 2 if parallel else 1
+    if decision_rule is not None and map_only:
+        raise ValueError("decision stopping requires full support, incompatible with map_only")
     if decision_rule is not None and (parallel or change is not None):
         raise ValueError("decision stop is available only for stationary sequential episodes")
     if stop_on_unidentifiable and (parallel or change is not None):

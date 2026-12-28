@@ -8,7 +8,8 @@ import threading
 import time
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from http.client import HTTPConnection
+from io import BytesIO
 
 import pytest
 import uvicorn
@@ -333,7 +334,7 @@ def judge():
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         base = f"http://127.0.0.1:{sock.getsockname()[1]}"
-        server = uvicorn.Server(uvicorn.Config(create_app(budget=1), log_level="error"))
+        server = uvicorn.Server(uvicorn.Config(create_app(budget=1), log_level="error", timeout_keep_alive=60))
         worker = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
         worker.start()
         try:
@@ -344,11 +345,21 @@ def judge():
 
             def request(path, body=None):
                 data = json.dumps(body).encode() if body is not None else None
-                req = Request(base + path, data, {"Content-Type": "application/json"})
-                with urlopen(req, timeout=60) as response:
-                    return json.load(response)
+                client.request("POST" if data is not None else "GET", path, data,
+                               {"Content-Type": "application/json"})
+                # Drain even rejected requests before the next operation. Never retry a POST.
+                with client.getresponse() as response:
+                    raw = response.read()
+                    if response.status >= 400:
+                        raise HTTPError(base + path, response.status, response.reason,
+                                        response.headers, BytesIO(raw))
+                    return json.loads(raw)
 
-            yield request
+            client = HTTPConnection(*sock.getsockname(), timeout=60)
+            try:
+                yield request
+            finally:
+                client.close()
         finally:
             server.should_exit = True
             worker.join(timeout=5)

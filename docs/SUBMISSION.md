@@ -36,6 +36,22 @@ The report also includes a resistor-network second domain. It uses the same beli
 
 The interface's seed-0 Demo layout is a scripted illustration. When a judge builds another legal board, its live observations and posterior can differ; the presenter should read those live values rather than recite the script's counts.
 
+### Generated board results
+
+Each cell gives the mean and paired 95% bootstrap interval. A score of nine for identification means the class remained unresolved after eight probes.
+
+| baseline | probes_to_identify | solved@B | top1_acc | cf_rmse_x | cf_rmse_speed | cf_coverage | ece |
+|---|---|---|---|---|---|---|---|
+| random | 8.03100 [7.91600, 8.13405] | 0.28300 [0.25900, 0.31000] | 0.54300 [0.51300, 0.57002] | 0.05087 [0.04588, 0.05634] | 0.05685 [0.05171, 0.06272] | 0.98703 [0.98433, 0.98935] | 0.21687 [0.19337, 0.24629] |
+| fixed | 8.82200 [8.76400, 8.87500] | 0.06000 [0.04600, 0.07500] | 0.26400 [0.23600, 0.29102] | 0.16204 [0.15470, 0.16893] | 0.19751 [0.19047, 0.20411] | 0.96218 [0.95776, 0.96635] | 0.14279 [0.11996, 0.16781] |
+| map_only | 8.46400 [8.33580, 8.57600] | 0.06700 [0.05300, 0.08302] | 0.06700 [0.05300, 0.08302] | 0.26295 [0.25170, 0.27489] | 0.30440 [0.29297, 0.31542] | 0.64590 [0.63193, 0.65975] | 0.93300 [0.91697, 0.94700] |
+| disagreement | 5.37600 [5.29898, 5.44703] | 0.97100 [0.96100, 0.98100] | 0.98000 [0.97200, 0.98800] | 0.00000 [0.00000, 0.00000] | 0.00432 [0.00272, 0.00592] | 0.99953 [0.99900, 0.99995] | 0.39260 [0.36845, 0.41639] |
+| eig | 3.74500 [3.68495, 3.80300] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.39605 [0.37214, 0.42021] |
+| eig_per_cost | 3.74500 [3.68495, 3.80300] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.39605 [0.37214, 0.42021] |
+| smc | 3.74500 [3.68400, 3.80700] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.38805 [0.36432, 0.41166] |
+| random_map_forecast | 8.03100 [7.91600, 8.13405] | 0.28300 [0.25900, 0.31000] | 0.54300 [0.51300, 0.57002] | 0.05024 [0.04324, 0.05797] | 0.05750 [0.04988, 0.06658] | 0.94323 [0.93523, 0.94977] | 0.21687 [0.19337, 0.24629] |
+| eig_map_forecast | 3.74500 [3.68495, 3.80300] | 1.00000 [1.00000, 1.00000] | 1.00000 [1.00000, 1.00000] | 0.00000 [0.00000, 0.00000] | 0.00000 [0.00000, 0.00000] | 1.00000 [1.00000, 1.00000] | 0.39605 [0.37214, 0.42021] |
+
 ## Real-world motivation
 
 The practical analogue is choosing which measurement to buy before an expensive decision. The [United States Environmental Protection Agency economic analysis](https://www.epa.gov/system/files/documents/2024-10/508_lcri_final_ea_10-21-2024.pdf#page=428) lists 2024 service-line survey unit costs including a `$40.50` visual check and `$371.81` vacuum excavation. These are external cost anchors, not BLACK BOX field-test results. The current probe contract uses uniform cost, and the project has not established a dollar saving or an early action-decision stop on its board evaluation.
@@ -43,5 +59,12 @@ The practical analogue is choosing which measurement to buy before an expensive 
 ## Demo and reproducibility
 
 The live path is `uv run bbx demo --serve --scenario all --seed 0`; [the 90-second script](06-DEMO-90S.md) covers build and seal, active probing, prediction, ambiguity, hidden change, reveal, and baseline comparison. `uv run bbx reproduce` regenerates the default full report and compares it byte for byte with the committed `docs/RESULTS.md`. `uv run bbx verify` checks contracts and implemented modules. The [learning packs](learn/README.md) explain the methods for each team seat.
+
+## Verification limits
+
+The leader allowed work to continue past S2. Three consecutive spoken rehearsals
+on the demo laptop and an unassisted trial by someone new to the builder still
+need evidence. The independent auditor reproduced the published report on Windows.
+Full Linux reproduction remains unverified. The [full generated report](RESULTS.md) also gives the resistor results and change-detection denominators.
 
 **Still open for the submission package:** the team-recorded 90-second video, its README link and offline playback check, human teach-back of the learning packs, final team rehearsal and review, and the release tag. Do not mark final rung R-38 complete until its acceptance cell and the wrap-up checklist pass.

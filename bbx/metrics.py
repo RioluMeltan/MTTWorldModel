@@ -53,6 +53,8 @@ def probes_to_decision(trace: EpisodeTrace, threshold: float = 0.9, *, rule=None
     """First action-invariant step, or legacy MAP-confidence step without a rule."""
     rows = trace.meta["posteriors"]
     if rule is not None:
+        if trace.meta.get("update_policy", {}).get("map_only"):
+            raise ValueError("a map_only trace cannot certify decision stopping")
         weights = np.full(len(rule.utility), 1.0 / len(rule.utility))
         if "initial_posterior" in trace.meta:
             weights.fill(0.0)

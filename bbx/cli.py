@@ -81,6 +81,8 @@ def main(argv: list[str] | None = None) -> int:
                 p_demo.error("use --scenario mini, change, control, parallel, ambig or all")
             if args.seed < 0 or budget < 0:
                 p_demo.error("seed and budget must be nonnegative")
+            if args.scenario == "change" and budget < 5:
+                p_demo.error("change requires at least 5 launches to observe the switch after probe 4")
             if args.scenario == "parallel":
                 if budget % 2:
                     p_demo.error("parallel mode requires an even launch budget")

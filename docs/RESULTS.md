@@ -33,6 +33,7 @@ Change at step 4; control is the same episode without a change event.
 | change vs control | 0.49500 | 1.27677 | 2.31412 | 0.00100 |
 
 counts: detected 495/1000 · change_latency over 495 detected · recovery_probes mean over 347 recovered (of 495 detected, within budget) · false alarms 1/1000 control episodes
+Indistinguishable changes across all allowed probes: 65/1000
 
 ## surrogate
 
@@ -104,4 +105,4 @@ Offline, uniform prior over a seeded sample of the public board family. The sear
 |---|---|---|---|---|---|
 | 0 | 60 | 3 | 2.366667 | 2.216667 | 6.7669 |
 | 1 | 60 | 3 | 2.200000 | 2.183333 | 0.7634 |
-<!-- sha256: df31b55420f004a9ee5f24063083bad58a32bf908870f9fe481afbed8cd599db -->
+<!-- sha256: cb5956d539e31886b57470e18d2abc0199529cc64f62edff89670fe752d9d1f2 -->

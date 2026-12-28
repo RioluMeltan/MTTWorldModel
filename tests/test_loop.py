@@ -68,6 +68,30 @@ def test_stationary_map_only_replay_uses_recorded_update_policy():
     assert replay_observations(readings, prior, map_only=True) != replay.meta['posteriors']
 
 
+def test_change_requires_a_post_switch_launch(capsys):
+    with pytest.raises(SystemExit) as error:
+        main(["demo", "--scenario", "change", "--budget", "4"])
+    assert error.value.code == 2
+    assert "at least 5 launches" in capsys.readouterr().err
+
+
+def test_map_only_cannot_certify_a_decision():
+    from bbx.selectors import DecisionStopRule, RandomSelector
+
+    sim = BoardSimulator()
+    family = enumerate_family()
+    pair = (family[0], family[120])
+    rule = DecisionStopRule(sim.simulate_grid(pair, ProbeSpace().probes()))
+    from bbx.metrics import probes_to_decision
+
+    trace = run_episode(pair[0], sim, RandomSelector(0), family=pair, budget=1, map_only=True)
+    with pytest.raises(ValueError, match="map_only"):
+        probes_to_decision(trace, rule=rule)
+    with pytest.raises(ValueError, match="map_only"):
+        run_episode(pair[0], sim, RandomSelector(0), family=pair, budget=1,
+                    decision_rule=rule, map_only=True)
+
+
 def test_mini_demo(capsys):
     assert main(["demo", "--scenario", "mini", "--budget", "6"]) == 0
     trace = EpisodeTrace.from_json(capsys.readouterr().out)

@@ -1,5 +1,6 @@
 """Local replay or a single live judge board."""
 
+from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 from typing import Literal
@@ -90,6 +91,14 @@ def challenge_result(prediction, truth_index, grid):
             "exact_layout": best == truth_index, "truth_index": truth_index}
 
 
+@lru_cache(maxsize=1)
+def _public_grid(board, family, probes):
+    """Share only immutable public predictions across local judge sessions."""
+    grid = BoardSimulator(board).simulate_grid(family, probes)
+    grid.setflags(write=False)
+    return grid
+
+
 def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int = 6) -> FastAPI:
     app = FastAPI(openapi_url=None)
     payload = trace.to_json() if trace is not None else "null"
@@ -115,7 +124,7 @@ def create_app(trace: EpisodeTrace | None = None, *, seed: int = 0, budget: int 
     family = enumerate_family()
     layouts = {frozenset((f.kind, f.slot) for f in w.features): w for w in family}
     probes = ProbeSpace().probes()
-    grid = sim.simulate_grid(family, probes)
+    grid = _public_grid(sim.board, tuple(family), probes)
     prior = _candidate_belief(grid, probes)
     selector = SharedEIG(prior)
     # Warm only the public, uniform-prior decision before the judge starts.

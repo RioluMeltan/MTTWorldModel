@@ -16,6 +16,13 @@ from bbx.selectors import RandomSelector
 from bbx.sim import BoardSimulator
 
 
+def test_submission_includes_generated_board_table():
+    report = Path("docs/RESULTS.md").read_text(encoding="utf8")
+    start = report.index("| baseline |")
+    table = report[start:].split("\n\n", 1)[0]
+    assert table in Path("docs/SUBMISSION.md").read_text(encoding="utf8")
+
+
 def test_cli_release_default_and_explicit_quick_sample(monkeypatch, tmp_path):
     calls = []
     monkeypatch.setattr('bbx.evals.run_eval', lambda **kwargs: calls.append(kwargs))
@@ -26,6 +33,18 @@ def test_cli_release_default_and_explicit_quick_sample(monkeypatch, tmp_path):
     assert main(['eval', '--n-worlds', '50', '--out', scratch]) == 0
     assert calls[-1] == dict(n_worlds=50, budget=8, seed=0, out=scratch,
                              all_models=False, domain='board')
+
+
+@pytest.mark.parametrize("flag,value", [("--n-worlds", "1"), ("--budget", "2"), ("--seed", "1")])
+def test_nonrelease_eval_cannot_overwrite_report(tmp_path, monkeypatch, flag, value):
+    monkeypatch.chdir(tmp_path)
+    published = Path("docs/RESULTS.md")
+    published.parent.mkdir()
+    published.write_bytes(b"keep")
+    with pytest.raises(SystemExit) as error:
+        main(["eval", "--all", flag, value])
+    assert error.value.code == 2
+    assert published.read_bytes() == b"keep"
 
 
 def test_resistor_physics_and_identifiability():
@@ -145,6 +164,9 @@ def test_small_eval_repeats(tmp_path, monkeypatch):
     assert expanded == run_eval(3, 2, 1, out, all_models=True)
     board, marker, _ = expanded.partition("## Resistors")
     assert marker and "| resistors/eig_map_forecast |" in expanded
+    with pytest.raises(ValueError, match="protocols must match"):
+        run_eval(4, 2, 1, out, domain="resistors")
+    assert out.read_text(encoding="utf8") == expanded
     refreshed = run_eval(3, 2, 1, out, domain="resistors")
     assert refreshed.startswith(board + marker)
     assert refreshed.count(marker) == 1
@@ -227,11 +249,15 @@ def test_release_check_requires_all_c4_metrics_and_full_sections(tmp_path):
         with pytest.raises(ValueError, match="required data row"):
             check_report(brief, results)
 
+    write_signed(re.sub(r"^resistors/identifiability_rate = .*", "", body, flags=re.M))
+    with pytest.raises(ValueError, match="resistor identifiability"):
+        check_report(brief, results)
     write_signed(body.replace("counts: detected 495/1000", "counts: detected 494/1000"))
     with pytest.raises(ValueError, match="C4"):
         check_report(brief, results)
     write_signed(body)
-    for old, new in (("495 of 1,000", "494 of 1,000"),
+    for old, new in (("including 65", "including 66"), ("All 1,000 changes", "All 999 changes"),
+                     ("495 of 1,000", "494 of 1,000"),
                      ("347 episodes", "346 episodes"),
                      ("1 of 1,000", "2 of 1,000")):
         assert old in original_brief

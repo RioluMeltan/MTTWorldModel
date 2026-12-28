@@ -96,11 +96,11 @@ A claim whose kill criterion never fired is reported with the criterion beside i
 
 ## Commands
 ```
-uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out $TMP/results.md   # quick check — scratch --out, never the published file (A16)
+uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out demo-out/results-quick.md   # quick check — scratch --out, never the published file (A16)
 uv run bbx eval --n-worlds 1000 --budget 8 --seed 0 --all --out docs/RESULTS.md   # published R-50 protocol
-uv run bbx eval --domain resistors --all --out $TMP/results.md   # R-21 section only — keep --all and a scratch --out (A16)
+uv run bbx eval --domain resistors --all --n-worlds 50 --budget 8 --seed 0 --out demo-out/results-resistors.md   # R-21 section only — keep --all and a scratch --out (A16)
 uv run bbx advise --scenario ambig                           # R-12
-uv run bbx demo --scenario {mini,ambig,change,all} --seed 0  # R-06 … R-15
+uv run bbx demo --scenario mini --seed 0  # R-06 … R-15
 ```
 
 `bbx report-check` is the release integrity gate for a complete `--all` report: it

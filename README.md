@@ -62,7 +62,7 @@ uv sync
 uv run pytest          # the full suite
 uv run bbx verify      # contracts OK + module status (0 stubs)
 uv run bbx demo --scenario mini --budget 6     # one closed-loop episode (R-06)
-uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out "$TMP/results.md"   # quick check into scratch (A16) — the published file is N=1000
+uv run bbx eval --n-worlds 50 --budget 8 --seed 0 --out demo-out/results-quick.md   # quick check into scratch (A16) — the published file is N=1000
 uv run bbx reproduce    # rerun the published seed/N/budget with --all; byte-diff docs/RESULTS.md
 ```
 
