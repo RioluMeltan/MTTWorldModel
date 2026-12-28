@@ -95,3 +95,6 @@ DONE A44 Chrome browser_a30 (budget 4), browser_r56 and browser_r60 (budget 6) p
 DONE A38 workflow a81072f, full report at 1c14a43 reproduced byte for byte on ubuntu-latest and windows-latest. https://github.com/RioluMeltan/MTTWorldModel/actions/runs/52328654255 success.
 HALF R-38 remains with integrator and team. No tag, submission or audit sign-off by G.
 NOT VERIFIED Team video and offline playback, spoken rehearsals, unassisted builder trial, teach-back, R-39 checklist and author mapping for 47df1f5. Independent review pending.
+SYNC 2026-12-28T16:41:31Z main=1bf03fb tree=dirty
+NOTE R-38 preflight. A30 now selects the four-launch preset by default. uv run python tests/browser_r26.py --script browser_a30.cjs --width 1280 passed. Chrome at 375 and 1280 matched the scripted counts, gain, forecast intervals, observations within intervals, ambiguity, warning, recovery, reveal scores and all displayed board table cells from docs/RESULTS.md. Seed 0 control had 0 alarms in 8 launches. pytest 158 passed in 100.05s. bbx verify and report-check OK. These are automated checks only. Human rehearsal, trial, teach-back, team video, independent review and release remain open.
+NOTE A25 GitHub returned 422 for 47df1f5. 75b5c38 contains R-39 implementation and ab51c77 records acceptance. Only the author can confirm a mapping.

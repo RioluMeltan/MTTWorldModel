@@ -23,12 +23,16 @@ from bbx.ui import create_app
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--width", type=int, default=1280)
-    parser.add_argument("--budget", type=int, default=6)
+    parser.add_argument("--budget", type=int, help="Defaults to 4 for A30 and 6 otherwise")
     parser.add_argument("--motion", choices=("normal", "reduce"), default="normal")
     parser.add_argument("--script", choices=("browser_r26.cjs", "browser_r27.cjs", "browser_r56.cjs", "browser_r60.cjs", "browser_a30.cjs"),
                         default="browser_r26.cjs")
     parser.add_argument("--screenshot", type=Path)
     args = parser.parse_args()
+    if args.budget is None:
+        args.budget = 4 if args.script == "browser_a30.cjs" else 6
+    if args.script == "browser_a30.cjs" and args.budget != 4:
+        parser.error("A30 follows the four-launch demo preset. Use --budget 4 or omit it.")
     chrome_path = os.environ.get("CHROME_PATH", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
