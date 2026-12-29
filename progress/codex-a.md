@@ -98,3 +98,4 @@ NOT VERIFIED Team video and offline playback, spoken rehearsals, unassisted buil
 SYNC 2026-12-28T16:41:31Z main=1bf03fb tree=dirty
 NOTE R-38 preflight. A30 now selects the four-launch preset by default. uv run python tests/browser_r26.py --script browser_a30.cjs --width 1280 passed. Chrome at 375 and 1280 matched the scripted counts, gain, forecast intervals, observations within intervals, ambiguity, warning, recovery, reveal scores and all displayed board table cells from docs/RESULTS.md. Seed 0 control had 0 alarms in 8 launches. pytest 158 passed in 100.05s. bbx verify and report-check OK. These are automated checks only. Human rehearsal, trial, teach-back, team video, independent review and release remain open.
 NOTE A25 GitHub returned 422 for 47df1f5. 75b5c38 contains R-39 implementation and ab51c77 records acceptance. Only the author can confirm a mapping.
+SYNC 2026-12-29T06:04:46Z main=ead751d tree=clean delayed=2026-12-29(12:00) HKT
